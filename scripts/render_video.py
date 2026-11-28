@@ -296,6 +296,13 @@ def resolve_visual_style_prompt(style: str, niche: str = "") -> tuple[str, bool]
             "crisp modern vector 2D animation art, ultra sharp"
         )
         return base, True
+    if "gta" in st or "comic" in st or "كوميكس" in st:
+        base = (
+            "Trendy modern viral GTA and neo-noir graphic novel comic art illustration, "
+            "bold crisp black ink outlines, vibrant cel-shaded sunset and neon colors, expressive stylized character faces, "
+            "sharp modern digital comic book cover art, high contrast"
+        )
+        return base, True
     if "pixar" in st or "disney" in st or "بيكسار" in st:
         base = (
             "3D Pixar and Disney animated movie still, bright cheerful daylight lighting, "
@@ -693,13 +700,28 @@ def generate_story_package(
 # ==============================================================================
 # Step 2: Parallel Scene Image Generation (Runware FLUX.1 schnell)
 # ==============================================================================
-def generate_single_image(prompt: str, width: int, height: int, out_path: Path, reference_image_url: str = "") -> str:
+def get_style_negative_prompt(style: str) -> str:
+    st = str(style or "").lower()
+    base = "blurry, ugly, deformed face, extra limbs, watermark, text, signature, cropped head, low quality, dated stock photo"
+    if "stickman" in st or "ستيك" in st:
+        return base + ", 3D render, Pixar, photorealistic, realistic human photography, oil painting, dark moody shadows"
+    if "gta" in st or "comic" in st or "كوميكس" in st:
+        return base + ", photorealistic photograph, 3D Pixar toy look, watercolor, blurry soft edges"
+    if "storybook" in st or "قصص مصورة" in st:
+        return base + ", 3D CGI render, Pixar 3D, photorealistic photography, dark horror shadows"
+    if "anime" in st or "ghibli" in st or "أنمي" in st:
+        return base + ", photorealistic photograph, 3D CGI render, western cartoon, dark faceless silhouette"
+    if "pixar" in st or "disney" in st or "بيكسار" in st:
+        return base + ", 2D flat sketch, stickman, realistic photography, dark gloomy horror, faceless silhouette"
+    if "historical" in st or "تاريخي" in st:
+        return base + ", modern clothing, neon cyberpunk, cartoon, stickman, anime"
+    return base + ", cartoon, stickman, anime, faceless silhouette"
+
+
+def generate_single_image(prompt: str, width: int, height: int, out_path: Path, reference_image_url: str = "", style_neg: str = "") -> str:
     # 1. Primary: Modern 2026 FLUX.2 [klein] 9B (runware:400@2 — $0.00143/img, trendy crisp 2026 art) with FLUX.1 fallback
     if RUNWARE_API_KEY:
-        neg_prompt = (
-            "blurry, ugly, deformed face, extra limbs, dark faceless silhouette, gloomy muddy lighting, "
-            "low quality, dated stock photo, watermark, text, signature, cropped head"
-        )
+        neg_prompt = style_neg or "blurry, ugly, deformed face, extra limbs, dark faceless silhouette, low quality, watermark, text"
         for rw_model in ("runware:400@2", "runware:100@1"):
             task_obj = {
                 "taskType": "imageInference",
@@ -836,7 +858,7 @@ def generate_all_scenes(scenes: list, style: str, is_vertical: bool, work_dir: P
     # Step 1: Generate Scene #1 first to establish the consistent main character visual reference
     if total >= 1:
         p0 = work_dir / "scene_0000.jpg"
-        u0 = generate_single_image(_build_prompt(0), w, h, p0, reference_image_url="")
+        u0 = generate_single_image(_build_prompt(0), w, h, p0, reference_image_url="", style_neg=get_style_negative_prompt(style))
         paths[0] = p0
         urls_by_idx[0] = u0
         if str(u0).startswith("http"):
@@ -852,7 +874,7 @@ def generate_all_scenes(scenes: list, style: str, is_vertical: bool, work_dir: P
     # Step 2: Generate Scenes #2..N in parallel using Scene #1 as visual character reference!
     def _worker(i: int):
         p = work_dir / f"scene_{i:04d}.jpg"
-        url = generate_single_image(_build_prompt(i), w, h, p, reference_image_url=char_ref_url)
+        url = generate_single_image(_build_prompt(i), w, h, p, reference_image_url=char_ref_url, style_neg=get_style_negative_prompt(style))
         return i, p, url
 
     if total > 1:
