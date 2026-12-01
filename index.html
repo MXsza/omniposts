@@ -340,21 +340,21 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
  <header class="apple-nav-glass sticky top-0 z-40">
-  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
-   <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-    <button type="button" id="hamburger-menu-btn" onclick="toggleDrawerMenu()" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full apple-glass items-center justify-center hover:bg-white/15 transition shrink-0" title="Main Menu" data-title-en="Main Menu" data-title-ar="القائمة الرئيسية">
+  <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-4 overflow-hidden">
+   <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">
+    <button type="button" id="hamburger-menu-btn" onclick="toggleDrawerMenu()" class="hidden w-8 h-8 sm:w-10 sm:h-10 rounded-full apple-glass items-center justify-center hover:bg-white/15 transition shrink-0" title="Main Menu" data-title-en="Main Menu" data-title-ar="القائمة الرئيسية">
      <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
      </svg>
     </button>
-    <button type="button" onclick="navigateView('landing')" class="flex items-center gap-2 sm:gap-2.5 text-start group shrink-0">
-     <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/25 shrink-0">
-      <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+    <button type="button" onclick="navigateView('landing')" class="flex items-center gap-1.5 sm:gap-2.5 text-start group min-w-0">
+     <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/25 shrink-0">
+      <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
        <path d="M8 5v14l11-7z"/>
       </svg>
      </div>
-     <div>
-      <span class="text-sm sm:text-lg font-bold tracking-tight text-white block leading-none whitespace-nowrap">Omniposts<span class="text-blue-400">.online</span></span>
+     <div class="min-w-0">
+      <span class="text-[13px] sm:text-lg font-bold tracking-tight text-white block leading-none whitespace-nowrap">Omniposts<span class="hidden xs:inline sm:inline text-blue-400">.online</span></span>
       <span class="hidden sm:block text-[10px] text-zinc-400 tracking-wider uppercase mt-0.5 whitespace-nowrap" data-en="AI Video Autopilot" data-ar="أتمتة الفيديو بالذكاء الاصطناعي">AI Video Autopilot</span>
      </div>
     </button>
@@ -372,13 +372,13 @@
     <button type="button" onclick="openPolicyTab('terms')" class="hover:text-white transition" data-en="Policies" data-ar="سياسات المنصة">Policies</button>
     <button type="button" onclick="openPolicyTab('contact')" class="hover:text-white transition" data-en="Contact Us" data-ar="اتصل بنا">Contact Us</button>
    </nav>
-   <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-    <div class="flex items-center bg-white/5 border border-white/10 rounded-full p-0.5 text-[11px] sm:text-xs shrink-0">
-     <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="px-2 sm:px-2.5 py-1 rounded-full bg-blue-600 text-white font-semibold transition whitespace-nowrap">EN</button>
-     <button type="button" id="lang-btn-ar" onclick="setLanguage('ar')" class="px-2 sm:px-2.5 py-1 rounded-full text-zinc-400 hover:text-white transition whitespace-nowrap">العربية</button>
+   <div class="flex items-center gap-1 sm:gap-3 shrink-0">
+    <div class="flex items-center bg-white/5 border border-white/10 rounded-full p-0.5 text-[10px] sm:text-xs shrink-0">
+     <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="px-1.5 sm:px-2.5 py-1 rounded-full bg-blue-600 text-white font-semibold transition whitespace-nowrap">EN</button>
+     <button type="button" id="lang-btn-ar" onclick="setLanguage('ar')" class="px-1.5 sm:px-2.5 py-1 rounded-full text-zinc-400 hover:text-white transition whitespace-nowrap"><span class="sm:hidden">ع</span><span class="hidden sm:inline">العربية</span></button>
     </div>
-    <button type="button" id="header-login-btn" onclick="navigateView('login')" class="apple-btn-secondary px-2.5 sm:px-4 py-1.5 text-[11px] sm:text-sm font-medium whitespace-nowrap shrink-0" data-en="Log In" data-ar="تسجيل دخول">Log In</button>
-    <button type="button" id="header-register-btn" onclick="navigateView('register')" class="apple-btn-primary px-3 sm:px-4 py-1.5 text-[11px] sm:text-sm font-semibold whitespace-nowrap shrink-0" data-en="Sign Up" data-ar="حساب جديد">Sign Up</button>
+    <button type="button" id="header-login-btn" onclick="navigateView('login')" class="apple-btn-secondary px-2 sm:px-4 py-1.5 text-[10px] sm:text-sm font-medium whitespace-nowrap shrink-0" data-en="Log In" data-ar="دخول">Log In</button>
+    <button type="button" id="header-register-btn" onclick="navigateView('register')" class="apple-btn-primary px-2.5 sm:px-4 py-1.5 text-[10px] sm:text-sm font-semibold whitespace-nowrap shrink-0" data-en="Sign Up" data-ar="حساب جديد">Sign Up</button>
     <button type="button" id="header-admin-quick-btn" onclick="navigateView('admin')" class="hidden px-3 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/50 text-amber-300 text-xs font-extrabold transition flex items-center gap-1"><span>👑</span><span data-en="Admin" data-ar="الأدمن">الأدمن</span></button>
      <button type="button" id="header-logout-btn" onclick="handleLogout()" class="hidden apple-btn-secondary px-3 sm:px-4 py-1.5 text-[11px] sm:text-sm font-medium text-red-300 border-red-500/30 hover:bg-red-500/20 whitespace-nowrap shrink-0" data-en="Log Out" data-ar="تسجيل خروج">Log Out</button>
     <div id="three-dots-wrapper" class="relative hidden shrink-0">
@@ -4476,28 +4476,38 @@
     submitBtn.textContent = t('⏳ Creating Account...', '⏳ جاري إنشاء الحساب...');
    }
    const isOwner = (email === OWNER_ADMIN_EMAIL.toLowerCase());
-   const checkPromise = supabaseClient
-    ? sbExec(supabaseClient.from('profiles').select('*').ilike('email', email).maybeSingle())
-    : Promise.resolve({ data: null, error: null });
-   checkPromise.then(function(existingRes) {
-    const existingProfile = existingRes && existingRes.data ? existingRes.data : null;
-    const existingPass = existingProfile ? extractPassFromCountryField(existingProfile.country) : null;
-    if (existingProfile && existingPass) {
+   const authPromise = supabaseClient
+    ? sbExec(supabaseClient.auth.signUp({
+      email: email,
+      password: pass,
+      options: {
+       emailRedirectTo: 'https://omniposts.online',
+       data: { full_name: fullName, username: username }
+      }
+     }))
+    : Promise.resolve({ data: { user: { email: email } }, error: null });
+   authPromise.then(function(authRes) {
+    if (authRes && authRes.error) {
+     const emsg = String(authRes.error.message || '').toLowerCase();
      if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.textContent = t('Sign Up', 'تسجيل');
      }
-     showToast(t('⚠️ This email address is already registered! Please log in with your email and password.', '⚠️ هذا البريد الإلكتروني مسجل بالفعل في المنصة! يرجى تسجيل الدخول بحسابك.'), 'warn');
-     navigateView('login');
-     const loginEmailEl = document.getElementById('login-email');
-     if (loginEmailEl) loginEmailEl.value = email;
+     if (emsg.indexOf('already') !== -1 || emsg.indexOf('registered') !== -1) {
+      showToast(t('⚠️ This email address is already registered! Please log in with your email and password.', '⚠️ هذا البريد الإلكتروني مسجل بالفعل في المنصة! يرجى تسجيل الدخول بحسابك.'), 'warn');
+      navigateView('login');
+      const loginEmailEl = document.getElementById('login-email');
+      if (loginEmailEl) loginEmailEl.value = email;
+     } else {
+      showToast(t('⚠️ Signup error: ', '⚠️ تعذر إنشاء الحساب: ') + authRes.error.message, 'warn');
+     }
      return;
     }
     const profilePayload = {
      email: email,
      full_name: fullName,
      username: username,
-     country: encodePassTag(pass),
+     country: 'Egypt',
      subscribed: isOwner ? true : false,
      plan_name: isOwner ? 'Owner Lifetime Admin' : 'Unsubscribed',
      remaining_days: isOwner ? 9999 : 0,
@@ -4512,20 +4522,10 @@
      localReg[email] = profilePayload;
      localStorage.setItem('omniposts_users_db', JSON.stringify(localReg));
     } catch (err) {}
-    const authPromise = supabaseClient
-     ? sbExec(supabaseClient.auth.signUp({
-       email: email,
-       password: pass,
-       options: {
-        emailRedirectTo: 'https://omniposts.online',
-        data: { full_name: fullName, username: username }
-       }
-      }))
-     : Promise.resolve();
     const dbPromise = supabaseClient
      ? sbExec(supabaseClient.from('profiles').upsert(profilePayload, { onConflict: 'email' }))
      : Promise.resolve();
-    return Promise.all([authPromise, dbPromise]).then(function() {
+    return dbPromise.then(function() {
      if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.textContent = t('Sign Up', 'تسجيل');
@@ -4606,15 +4606,23 @@
     loginBtn.disabled = true;
     loginBtn.textContent = t('⏳ Verifying Account...', '⏳ جاري التحقق من الحساب...');
    }
-   const profilePromise = supabaseClient
-    ? sbExec(supabaseClient.from('profiles').select('*').ilike('email', email).maybeSingle())
-    : Promise.resolve({ data: null, error: null });
    const authSignInPromise = supabaseClient
     ? sbExec(supabaseClient.auth.signInWithPassword({ email: email, password: pass }))
     : Promise.resolve({ data: null, error: { message: 'No auth' } });
-   Promise.all([profilePromise, authSignInPromise]).then(function(results) {
-    const profRes = results[0];
-    const authRes = results[1];
+   authSignInPromise.then(function(authRes) {
+    const authSucceeded = Boolean(authRes && authRes.data && authRes.data.user && !authRes.error);
+    if (!authSucceeded) {
+     if (loginBtn) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = t('Log In to Dashboard', 'تسجيل الدخول إلى لوحة التحكم');
+     }
+     showToast(t('❌ Incorrect email or password! Please check your credentials.', '❌ البريد الإلكتروني أو كلمة السر غير صحيحة! تأكد من البيانات أو اضغط "نسيت كلمة السر؟".'), 'warn');
+     return Promise.reject('AUTH_FAILED');
+    }
+    return supabaseClient
+     ? sbExec(supabaseClient.from('profiles').select('*').ilike('email', email).maybeSingle())
+     : Promise.resolve({ data: null, error: null });
+   }).then(function(profRes) {
     let profileRow = (profRes && profRes.data) ? profRes.data : null;
     if (!profileRow) {
      try {
@@ -4622,41 +4630,7 @@
       if (localReg[email]) profileRow = localReg[email];
      } catch (err) {}
     }
-    const authSucceeded = Boolean(authRes && authRes.data && authRes.data.user && !authRes.error);
-    const isOwnerEarly = (email === OWNER_ADMIN_EMAIL.toLowerCase());
-    if (!profileRow && !authSucceeded && !isOwnerEarly) {
-     if (loginBtn) {
-      loginBtn.disabled = false;
-      loginBtn.textContent = t('Log In to Dashboard', 'تسجيل الدخول إلى لوحة التحكم');
-     }
-     showToast(t('❌ This email address is not registered! Please create a new account first.', '❌ هذا البريد الإلكتروني غير مسجل في المنصة! يرجى إنشاء حساب جديد أولاً.'), 'warn');
-     return;
-    }
-    const storedPass = profileRow ? extractPassFromCountryField(profileRow.country) : null;
     const isOwner = (email === OWNER_ADMIN_EMAIL.toLowerCase());
-    if (!authSucceeded) {
-     if (storedPass !== null) {
-      if (storedPass !== pass) {
-       if (loginBtn) {
-        loginBtn.disabled = false;
-        loginBtn.textContent = t('Log In to Dashboard', 'تسجيل الدخول إلى لوحة التحكم');
-       }
-       showToast(t('❌ Incorrect password! Please check your password or click "Forgot Password?".', '❌ كلمة السر غير صحيحة! يرجى التأكد من كلمة السر أو الضغط على "نسيت كلمة السر؟".'), 'warn');
-       return;
-      }
-     } else if (isOwner) {
-      if (supabaseClient) {
-       sbExec(supabaseClient.from('profiles').update({ country: encodePassTag(pass) }).ilike('email', email));
-      }
-     } else {
-      if (loginBtn) {
-       loginBtn.disabled = false;
-       loginBtn.textContent = t('Log In to Dashboard', 'تسجيل الدخول إلى لوحة التحكم');
-      }
-      showToast(t('❌ Incorrect email or password! Please verify your credentials.', '❌ البريد الإلكتروني أو كلمة السر غير صحيحة!'), 'warn');
-      return;
-     }
-    }
     const fullName = (profileRow && profileRow.full_name) ? profileRow.full_name : (isOwner ? 'Owner Admin' : email.split('@')[0]);
     const username = (profileRow && profileRow.username) ? profileRow.username : email.split('@')[0];
     const isSubscribed = isOwner || Boolean(profileRow && profileRow.subscribed);
@@ -7278,26 +7252,11 @@
   }
 
   function bindPendingReferralForUser(newUserEmail) {
-   const cleanEmail = String(newUserEmail || '').trim().toLowerCase();
    const refCode = getStoredAffiliateRefCode();
-   if (!cleanEmail || !refCode || !supabaseClient) return Promise.resolve();
+   if (!refCode || !supabaseClient) return Promise.resolve();
    return sbExec(
-    supabaseClient.from('affiliate_accounts').select('user_email, ref_code').eq('ref_code', refCode).maybeSingle()
-   ).then(function(res) {
-    const acc = res && res.data ? res.data : null;
-    if (!acc || !acc.user_email) return;
-    const referrerEmail = String(acc.user_email).trim().toLowerCase();
-    if (referrerEmail === cleanEmail) return; // Block self-referral
-    return sbExec(
-     supabaseClient.from('affiliate_referrals').upsert({
-      referred_email: cleanEmail,
-      ref_code: acc.ref_code,
-      referrer_email: referrerEmail,
-      status: 'registered',
-      first_plan_name: ''
-     }, { onConflict: 'referred_email', ignoreDuplicates: true })
-    );
-   }).catch(function() {});
+    supabaseClient.rpc('bind_referral_by_code', { p_ref_code: refCode })
+   ).catch(function() {});
   }
 
   function maskEmailForAffiliatePrivacy(email) {
