@@ -109,8 +109,147 @@
     return { ok: true, url: data.publicUrl, path };
   }
 
+  
+  // ---------------------------------------------------------------------------
+  // Live assets from Supabase Storage, with automatic fallback to the local file
+  // ---------------------------------------------------------------------------
+  function storageBase(){
+    if (!cfg.USE_STORAGE_FOR_ASSETS || !isConfigured()) return null;
+    return cfg.SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/object/public/' + cfg.STORAGE_BUCKET + '/';
+  }
+
+  function storageUrlFor(value, base){
+    if (!value || typeof value !== 'string') return null;
+    if (/^https?:\/\//i.test(value) || value.indexOf('data:') === 0) return null;
+    const m = value.match(/assets\/img\/(.+)$/);
+    return m ? base + m[1] : null;
+  }
+
+  function fixElement(el, base){
+    if (!el || el.nodeType !== 1) return;
+    const tag = el.tagName;
+    if (tag === 'IMG' || tag === 'VIDEO' || tag === 'SOURCE'){
+      const attr = (tag === 'VIDEO' && el.getAttribute('poster')) ? 'poster' : 'src';
+      const current = el.getAttribute(attr);
+      if (current && !el.getAttribute('data-omni-local') && !el.getAttribute('data-omni-fallback')){
+        const next = storageUrlFor(current, base);
+        if (next){
+          el.setAttribute('data-omni-local', current);
+          el.addEventListener('error', function(){
+            const local = el.getAttribute('data-omni-local');
+            el.setAttribute('data-omni-fallback', '1');
+            if (local && el.getAttribute(attr) !== local) el.setAttribute(attr, local);
+          }, { once: true });
+          el.setAttribute(attr, next);
+        }
+      }
+    }
+    const style = el.getAttribute && el.getAttribute('style');
+    if (style && style.indexOf('assets/img/') !== -1){
+      el.setAttribute('style', style.replace(/assets\/img\/([^"')\s]+)/g, function(_, p){ return base + p; }));
+    }
+  }
+
+  function rewriteTree(root, base){
+    if (!root || !base) return;
+    const sel = 'img,video,source,[style*="assets/img/"]';
+    if (root.nodeType === 1 && root.matches && root.matches(sel)) fixElement(root, base);
+    if (root.querySelectorAll){
+      Array.prototype.forEach.call(root.querySelectorAll(sel), function(el){ fixElement(el, base); });
+    }
+  }
+
+  function rewriteStyleSheets(doc, base){
+    try {
+      Array.prototype.forEach.call(doc.styleSheets, function(sheet){
+        let rules;
+        try { rules = sheet.cssRules; } catch (e) { return; }
+        if (!rules) return;
+        Array.prototype.forEach.call(rules, function(rule){
+          const text = rule.cssText || '';
+          if (text.indexOf('assets/img/') === -1) return;
+          try {
+            rule.cssText = text.replace(/(?:\.\.\/)?assets\/img\/([^"')\s]+)/g, function(_, p){ return base + p; });
+          } catch (e) {}
+        });
+      });
+    } catch (e) {}
+  }
+
+  function applyStorageAssets(doc){
+    const base = storageBase();
+    if (!base || !doc || !doc.documentElement) return;
+    rewriteTree(doc.documentElement, base);
+    rewriteStyleSheets(doc, base);
+    if (doc.__omniAssetsObserved) return;
+    doc.__omniAssetsObserved = true;
+    try {
+      new MutationObserver(function(muts){
+        muts.forEach(function(m){
+          if (m.type === 'childList'){
+            Array.prototype.forEach.call(m.addedNodes, function(n){ if (n.nodeType === 1) rewriteTree(n, base); });
+          } else if (m.target && m.target.nodeType === 1){
+            fixElement(m.target, base);
+          }
+        });
+      }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'poster', 'style'] });
+    } catch (e) {}
+  }
+
+  // ---------------------------------------------------------------------------
+  // Guest RSVP bridge: templates keep saving to localStorage, and when a guest
+  // opens a real invitation (?id=<uuid>) the RSVP is also stored in Postgres.
+  // ---------------------------------------------------------------------------
+  function attachRsvpBridge(doc, win){
+    if (!doc || doc.__omniRsvpBridge) return;
+    doc.__omniRsvpBridge = true;
+    doc.addEventListener('submit', function(ev){
+      try {
+        const form = ev.target;
+        if (!form || !form.querySelector) return;
+        const name = form.querySelector('#rName');
+        const status = form.querySelector('#rStatus');
+        const count = form.querySelector('#rCount');
+        const wish = form.querySelector('#rWish');
+        if (!name || !status) return;
+        let invId = null;
+        try { invId = new URLSearchParams(win.location.search).get('id'); } catch (e) {}
+        if (!invId) invId = win.__omniActiveInvId || null;
+        if (!invId || !window.OmniSupabase || !window.OmniSupabase.submitRsvpRemote) return;
+        const st = status.value === 'no' ? 'no' : 'yes';
+        let guests = parseInt((count && count.value) || '1', 10);
+        if (!(guests >= 1)) guests = 1;
+        if (guests > 20) guests = 20;
+        const entry = {
+          name: String(name.value || '').trim().slice(0, 120),
+          status: st,
+          count: guests,
+          wish: String((wish && wish.value) || '').trim().slice(0, 600)
+        };
+        if (!entry.name) return;
+        window.OmniSupabase.submitRsvpRemote(invId, entry).catch(function(){});
+      } catch (e) {}
+    }, true);
+  }
+
+  function bootBridges(){
+    applyStorageAssets(document);
+    attachRsvpBridge(document, window);
+    document.addEventListener('load', function(ev){
+      const t = ev.target;
+      if (!t || t.tagName !== 'IFRAME') return;
+      try {
+        applyStorageAssets(t.contentDocument);
+        attachRsvpBridge(t.contentDocument, t.contentWindow);
+      } catch (e) {}
+    }, true);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootBridges);
+  else bootBridges();
+
   window.OmniSupabase = {
-    isConfigured, getClient, resolveAsset,
+    isConfigured, getClient, resolveAsset, applyStorageAssets, attachRsvpBridge,
     fetchInvitationById, saveInvitation, submitRsvpRemote, uploadMediaToStorage
   };
 })();
