@@ -302,15 +302,39 @@
     </div>
   </section>
 
+  <!-- RESET PASSWORD -->
+  <section id="page-reset" class="page hidden page-pad">
+    <div class="wrap">
+      <form class="auth-card" onsubmit="handleResetPassword(event)">
+        <h2 data-ar="كلمة مرور جديدة" data-en="New password">كلمة مرور جديدة</h2>
+        <p class="muted small" style="margin:6px 0 20px" data-ar="اكتب كلمة المرور الجديدة لحسابك" data-en="Choose a new password for your account">اكتب كلمة المرور الجديدة لحسابك</p>
+        <label class="field"><span data-ar="كلمة المرور الجديدة" data-en="New password">كلمة المرور الجديدة</span><input id="rpPass" type="password" minlength="6" required></label>
+        <label class="field"><span data-ar="تأكيد كلمة المرور" data-en="Confirm password">تأكيد كلمة المرور</span><input id="rpPass2" type="password" minlength="6" required></label>
+        <button class="btn btn-primary btn-block" type="submit" data-ar="حفظ كلمة المرور" data-en="Save password">حفظ كلمة المرور</button>
+      </form>
+    </div>
+  </section>
+
   <!-- LOGIN -->
   <section id="page-login" class="page hidden page-pad">
     <div class="wrap">
-      <form class="auth-card" onsubmit="handleLogin(event)">
+      <form class="auth-card" id="loginCard" onsubmit="handleLogin(event)">
         <h2 data-ar="تسجيل الدخول" data-en="Sign In">تسجيل الدخول</h2>
         <p class="muted small" style="margin:6px 0 20px" data-ar="ادخل إلى لوحة التحكم وإدارة دعواتك" data-en="Access your designer dashboard">ادخل إلى لوحة التحكم وإدارة دعواتك</p>
+        <div id="liNotice" class="hidden"></div>
         <label class="field"><span data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</span><input id="liEmail" type="email" required></label>
         <label class="field"><span data-ar="كلمة المرور" data-en="Password">كلمة المرور</span><input id="liPass" type="password" required></label>
         <button class="btn btn-primary btn-block" type="submit" data-ar="دخول" data-en="Sign In">دخول</button>
+        <p style="text-align:center;margin-top:14px;font-size:13.5px;font-weight:600"><a href="#" onclick="showForgot(event);return false;" data-ar="نسيت كلمة المرور؟" data-en="Forgot password?">نسيت كلمة المرور؟</a></p>
+      </form>
+
+      <form class="auth-card hidden" id="forgotCard" onsubmit="handleForgotPassword(event)">
+        <h2 data-ar="نسيت كلمة المرور؟" data-en="Forgot your password?">نسيت كلمة المرور؟</h2>
+        <p class="muted small" style="margin:6px 0 20px" data-ar="اكتب بريدك الإلكتروني وهنبعتلك لينك لإعادة تعيين كلمة المرور" data-en="Enter your email and we will send you a reset link">اكتب بريدك الإلكتروني وهنبعتلك لينك لإعادة تعيين كلمة المرور</p>
+        <div id="fpStatus" class="hidden"></div>
+        <label class="field"><span data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</span><input id="fpEmail" type="email" required></label>
+        <button class="btn btn-primary btn-block" type="submit" data-ar="ابعت لينك الاستعادة" data-en="Send reset link">ابعت لينك الاستعادة</button>
+        <p style="text-align:center;margin-top:14px;font-size:13.5px;font-weight:600"><a href="#" onclick="showLogin(event);return false;" data-ar="رجوع لتسجيل الدخول" data-en="Back to sign in">رجوع لتسجيل الدخول</a></p>
       </form>
     </div>
   </section>
