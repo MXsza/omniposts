@@ -1,4 +1,3 @@
-const ADMIN_EMAIL = 'ma1979368@gmail.com';
 const CATEGORIES = [
   {id:'all', ar:'الكل', en:'All'},
   {id:'wedding', ar:'زفاف', en:'Wedding'},
@@ -35,8 +34,8 @@ const FAQS = [
 ];
 
 let lang = localStorage.getItem('op_v2_lang') || 'ar';
-let users = [];
-let currentUser = null;
+let users = [];          // designer profiles from Supabase (loaded only for the owner)
+let currentUser = null;  // {id, name, email, is_owner, active, credits, plan, unlimited}
 let invitations = [];
 let activeCat = 'all';
 let tplSearch = '';
@@ -65,22 +64,112 @@ function renderIcons(){
 
 function loadState(){
   try{
-    users = JSON.parse(localStorage.getItem('op_v2_users') || '[]');
     invitations = JSON.parse(localStorage.getItem('op_v2_invitations') || '[]');
     templatePreviewUrls = JSON.parse(localStorage.getItem('op_v2_tpl_urls') || '{}');
-    const cid = localStorage.getItem('op_v2_currentUserId');
-    currentUser = users.find(u => u.id === cid) || null;
-  }catch(e){ users=[]; invitations=[]; templatePreviewUrls={}; currentUser=null; }
+  }catch(e){ invitations=[]; templatePreviewUrls={}; }
+  // Accounts live in Supabase Auth now: drop the old plaintext password store.
+  try{
+    localStorage.removeItem('op_v2_users');
+    localStorage.removeItem('op_v2_currentUserId');
+  }catch(e){}
 }
 function saveState(){
-  localStorage.setItem('op_v2_users', JSON.stringify(users));
   localStorage.setItem('op_v2_invitations', JSON.stringify(invitations));
   localStorage.setItem('op_v2_tpl_urls', JSON.stringify(templatePreviewUrls || {}));
-  if (currentUser) localStorage.setItem('op_v2_currentUserId', currentUser.id);
-  else localStorage.removeItem('op_v2_currentUserId');
 }
 
-function isOwner(){ return !!(currentUser && currentUser.email.toLowerCase() === ADMIN_EMAIL); }
+// ---------------------------------------------------------------------------
+// Supabase Auth: accounts live in Supabase (auth.users + public.profiles).
+// is_owner / active / credits are read from the profile row and can never be
+// written from here: the database decides them.
+// ---------------------------------------------------------------------------
+function sbClient(){
+  return (window.OmniSupabase && typeof window.OmniSupabase.getClient === 'function')
+    ? window.OmniSupabase.getClient()
+    : Promise.resolve(null);
+}
+
+function profileToUser(profile, authUser){
+  const meta = (authUser && authUser.user_metadata) || {};
+  const owner = !!(profile && profile.is_owner);
+  return {
+    id: (profile && profile.id) || (authUser && authUser.id) || '',
+    name: (profile && profile.full_name) || meta.full_name || (profile && profile.email) || (authUser && authUser.email) || '',
+    email: (profile && profile.email) || (authUser && authUser.email) || '',
+    is_owner: owner,
+    active: !!(profile && profile.active),
+    credits: Number((profile && profile.credits) || 0),
+    plan: (profile && profile.plan) || null,
+    unlimited: owner
+  };
+}
+
+async function loadProfileRow(authUser){
+  const client = await sbClient();
+  if (!client || !authUser) return null;
+  const { data, error } = await client
+    .from('profiles')
+    .select('id,email,full_name,plan,is_owner,active,credits')
+    .eq('id', authUser.id)
+    .maybeSingle();
+  if (error){ console.warn('Profile load failed:', error.message); return null; }
+  return data || null;
+}
+
+async function applySession(session){
+  if (!session || !session.user){
+    currentUser = null;
+    users = [];
+    return null;
+  }
+  const row = await loadProfileRow(session.user);
+  currentUser = profileToUser(row, session.user);
+  claimLegacyInvitations();
+  return currentUser;
+}
+
+// Invitations saved before the switch were tied to a fake local user id.
+// They only ever lived in this browser, so they belong to whoever signs in here.
+function claimLegacyInvitations(){
+  if (!currentUser) return;
+  let changed = false;
+  invitations.forEach(inv => {
+    const owner = String(inv.ownerId || '');
+    if (!owner || owner === 'draft' || owner.indexOf('u_') === 0){
+      inv.ownerId = currentUser.id;
+      changed = true;
+    }
+  });
+  if (changed) saveState();
+}
+
+async function restoreSession(){
+  const client = await sbClient();
+  if (!client) return;
+  try{
+    const { data } = await client.auth.getSession();
+    if (data && data.session) await applySession(data.session);
+  }catch(e){ console.warn('Session restore failed:', e && e.message); }
+  try{
+    client.auth.onAuthStateChange((evt) => {
+      if (evt === 'SIGNED_OUT'){
+        setTimeout(() => { currentUser = null; users = []; renderAuth(); navigate('home'); }, 0);
+      }
+    });
+  }catch(e){}
+}
+
+function authErrorText(err){
+  const raw = String((err && (err.code || err.message)) || '');
+  if (raw.indexOf('Invalid login credentials') > -1) return lang==='ar'?'البريد أو كلمة المرور غير صحيحة':'Invalid email or password';
+  if (raw.indexOf('Email not confirmed') > -1) return lang==='ar'?'لازم تأكد بريدك الإلكتروني الأول':'Please confirm your email first';
+  if (raw.indexOf('User already registered') > -1) return lang==='ar'?'هذا البريد مسجل بالفعل':'Email already registered';
+  if (raw.indexOf('Password should be') > -1) return lang==='ar'?'كلمة المرور قصيرة جداً (6 أحرف على الأقل)':'Password is too short (6 characters minimum)';
+  if (raw.indexOf('rate limit') > -1 || raw.indexOf('Too many') > -1) return lang==='ar'?'محاولات كثيرة، جرب بعد شوية':'Too many attempts, try again shortly';
+  return (err && err.message) || (lang==='ar'?'حدث خطأ، حاول تاني':'Something went wrong, try again');
+}
+
+function isOwner(){ return !!(currentUser && currentUser.is_owner); }
 
 function applyLang(){
   document.documentElement.lang = lang;
@@ -145,62 +234,83 @@ function renderAuth(){
   }
 }
 
-function handleSignup(e){
+async function handleSignup(e){
   e.preventDefault();
   const name = $('suName').value.trim();
   const email = $('suEmail').value.trim().toLowerCase();
   const pass = $('suPass').value;
-  if (users.some(u => u.email === email)){
-    toast(lang==='ar'?'هذا البريد مسجل بالفعل':'Email already registered');
-    return;
+  if (!email || !pass) return;
+  const client = await sbClient();
+  if (!client){ toast(lang==='ar'?'تعذر الاتصال بالسيرفر، حاول تاني':'Could not reach the server, try again'); return; }
+  const btn = e.target ? e.target.querySelector('button[type=submit]') : null;
+  if (btn) btn.disabled = true;
+  try{
+    const { data, error } = await client.auth.signUp({
+      email: email,
+      password: pass,
+      options: { data: { full_name: name } }
+    });
+    if (error){ toast(authErrorText(error)); return; }
+    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0){
+      toast(lang==='ar'?'هذا البريد مسجل بالفعل':'Email already registered');
+      return;
+    }
+    if (!data || !data.session){
+      toast(lang==='ar'?'تم إنشاء الحساب، أكد بريدك الإلكتروني ثم سجل الدخول':'Account created, confirm your email then sign in');
+      navigate('login');
+      return;
+    }
+    await applySession(data.session);
+    renderAuth();
+    renderDashboard();
+    if (isOwner()) renderAdmin();
+    toast(lang==='ar'?'تم إنشاء الحساب بنجاح':'Account created');
+    if (pendingTplId){
+      const tid = pendingTplId; pendingTplId = null;
+      $('dTpl').value = tid; onSelectBuilderTemplate(tid);
+    }
+    navigate('dashboard');
+  }catch(err){
+    toast(authErrorText(err));
+  }finally{
+    if (btn) btn.disabled = false;
   }
-  const owner = email === ADMIN_EMAIL;
-  const user = {
-    id: 'u_' + Date.now(),
-    name, email, pass,
-    active: owner,
-    unlimited: owner,
-    credits: owner ? 999999 : 0
-  };
-  users.push(user);
-  currentUser = user;
-  saveState();
-  renderAuth();
-  renderDashboard();
-  if (owner) renderAdmin();
-  toast(lang==='ar'?(owner?'مرحباً بك في حساب المالك برصيد لا نهائي':'تم إنشاء الحساب بنجاح'):'Account created');
-  if (pendingTplId){
-    const tid = pendingTplId; pendingTplId = null;
-    $('dTpl').value = tid; onSelectBuilderTemplate(tid);
-  }
-  navigate('dashboard');
 }
 
-function handleLogin(e){
+async function handleLogin(e){
   e.preventDefault();
   const email = $('liEmail').value.trim().toLowerCase();
   const pass = $('liPass').value;
-  const user = users.find(u => u.email === email && u.pass === pass);
-  if (!user){
-    toast(lang==='ar'?'البريد أو كلمة المرور غير صحيحة':'Invalid credentials');
-    return;
+  if (!email || !pass) return;
+  const client = await sbClient();
+  if (!client){ toast(lang==='ar'?'تعذر الاتصال بالسيرفر، حاول تاني':'Could not reach the server, try again'); return; }
+  const btn = e.target ? e.target.querySelector('button[type=submit]') : null;
+  if (btn) btn.disabled = true;
+  try{
+    const { data, error } = await client.auth.signInWithPassword({ email: email, password: pass });
+    if (error){ toast(authErrorText(error)); return; }
+    await applySession(data.session);
+    renderAuth();
+    renderDashboard();
+    if (isOwner()) renderAdmin();
+    toast(lang==='ar'?'تم تسجيل الدخول':'Signed in');
+    if (pendingTplId){
+      const tid = pendingTplId; pendingTplId = null;
+      $('dTpl').value = tid; onSelectBuilderTemplate(tid);
+    }
+    navigate('dashboard');
+  }catch(err){
+    toast(authErrorText(err));
+  }finally{
+    if (btn) btn.disabled = false;
   }
-  currentUser = user;
-  saveState();
-  renderAuth();
-  renderDashboard();
-  if (isOwner()) renderAdmin();
-  toast(lang==='ar'?'تم تسجيل الدخول':'Signed in');
-  if (pendingTplId){
-    const tid = pendingTplId; pendingTplId = null;
-    $('dTpl').value = tid; onSelectBuilderTemplate(tid);
-  }
-  navigate('dashboard');
 }
 
-function logout(){
+async function logout(){
+  const client = await sbClient();
+  if (client){ try{ await client.auth.signOut(); }catch(e){} }
   currentUser = null;
-  saveState();
+  users = [];
   renderAuth();
   navigate('home');
 }
@@ -770,7 +880,7 @@ function updateEditModeUI(){
   }
 }
 
-function issueInvitation(e){
+async function issueInvitation(e){
   e.preventDefault();
   if (!currentUser) return navigate('login');
 
@@ -805,15 +915,31 @@ function issueInvitation(e){
     return;
   }
 
+  // Spend the credit in the database (the client cannot touch credits itself)
+  const client = await sbClient();
+  if (!client){ toast(lang==='ar'?'تعذر الاتصال بالسيرفر، حاول تاني':'Could not reach the server, try again'); return; }
+  let creditsLeft;
+  try{
+    const { data, error } = await client.rpc('consume_credit');
+    if (error) throw error;
+    creditsLeft = Number(data);
+  }catch(err){
+    const raw = String((err && (err.message || err.code)) || '');
+    if (raw.indexOf('inactive') > -1){
+      toast(lang==='ar'?'يمكنك المعاينة مجاناً الآن، ولكن الحفظ وإصدار الروابط يتطلب تفعيل الحساب من الإدارة':'Preview is free, but publishing requires account activation');
+    } else if (raw.indexOf('no_credits') > -1){
+      toast(lang==='ar'?'رصيدك غير كافٍ لإصدار دعوة جديدة — يمكنك المعاينة أو تعديل دعواتك السابقة بحرية':'No credits left for a new invite — you can still preview or edit issued invites');
+    } else {
+      toast(lang==='ar'?'تعذر خصم الرصيد، حاول تاني':'Could not deduct a credit, try again');
+    }
+    return;
+  }
+  currentUser.credits = creditsLeft;
+
   const inv = collectDraft();
   inv.createdAt = new Date().toISOString();
   inv.updatedAt = inv.createdAt;
   invitations.unshift(inv);
-  if (!currentUser.unlimited){
-    currentUser.credits = Math.max(0, (currentUser.credits || 0) - 1);
-    const idx = users.findIndex(u => u.id === currentUser.id);
-    if (idx > -1) users[idx] = currentUser;
-  }
   draftSongData = '';
   saveState();
   renderDashboard();
@@ -1302,9 +1428,30 @@ function exportStatsCsv(){
   a.click();
 }
 
-function renderAdmin(){
+async function loadDesigners(){
+  const client = await sbClient();
+  if (!client || !isOwner()){ users = []; return; }
+  const { data, error } = await client
+    .from('profiles')
+    .select('id,email,full_name,plan,is_owner,active,credits')
+    .order('created_at', { ascending: false });
+  if (error){ console.warn('Designers load failed:', error.message); users = []; return; }
+  users = (data || []).map(p => ({
+    id: p.id,
+    name: p.full_name || p.email || '',
+    email: p.email || '',
+    is_owner: !!p.is_owner,
+    active: !!p.active,
+    credits: Number(p.credits || 0),
+    plan: p.plan || null,
+    unlimited: !!p.is_owner
+  }));
+}
+
+async function renderAdmin(){
   if (!isOwner()) return;
-  const designers = users.filter(u => u.email.toLowerCase() !== ADMIN_EMAIL);
+  await loadDesigners();
+  const designers = users.filter(u => !u.is_owner && u.id !== currentUser.id);
   const activeCount = designers.filter(u => u.active).length;
   const subscribedCount = designers.filter(u => u.active && (u.plan || (u.credits || 0) > 0)).length;
   const inactiveCount = designers.length - activeCount;
@@ -1389,55 +1536,59 @@ function renderAdmin(){
   }
 }
 
-function adminActivatePlan(uid, planKey, amount){
-  const u = users.find(x => x.id === uid);
-  if (!u) return;
-  u.active = true;
-  u.plan = planKey;
-  u.credits = (u.credits || 0) + amount;
-  if (currentUser && currentUser.id === u.id) currentUser = u;
-  saveState();
-  renderAdmin();
-  toast(lang==='ar'?`تم تفعيل ${u.name} على باقة ${planKey.toUpperCase()} وإضافة ${amount} بطاقة`:`Activated ${u.name} on ${planKey}`);
+// Owner-only writes go through a database function that re-checks is_owner itself.
+async function adminUpdateDesigner(uid, patch){
+  const client = await sbClient();
+  if (!client) return null;
+  const { data, error } = await client.rpc('admin_update_designer', Object.assign({ p_user: uid }, patch));
+  if (error){
+    const raw = String(error.message || '');
+    toast(raw.indexOf('not_owner') > -1
+      ? (lang==='ar'?'العملية دي للمالك فقط':'Owner only')
+      : (lang==='ar'?'تعذر تحديث المصمم':'Could not update the designer'));
+    return null;
+  }
+  return data;
+}
+
+async function adminActivatePlan(uid, planKey, amount){
+  const res = await adminUpdateDesigner(uid, { p_credits: amount, p_credits_mode: 'add', p_plan: planKey, p_active: true });
+  if (!res) return;
+  await renderAdmin();
+  toast(lang==='ar'?`تم تفعيل ${res.email || ''} على باقة ${String(planKey).toUpperCase()} وإضافة ${amount} بطاقة`:`Activated ${res.email || ''} on ${planKey}`);
 }
 
 function adminAddCredits(uid, amount){
-  adminActivatePlan(uid, 'custom', amount);
+  return adminActivatePlan(uid, 'custom', amount);
 }
 
-function adminCustomCredits(uid, mode){
-  const u = users.find(x => x.id === uid);
+async function adminCustomCredits(uid, mode){
   const inp = $('admNum_' + uid);
-  if (!u || !inp) return;
+  if (!inp) return;
   const val = parseInt(inp.value, 10);
   if (isNaN(val) || val < 0){ toast(lang==='ar'?'أدخل رقماً صحيحاً':'Enter a valid number'); return; }
-  u.active = true;
-  if (!u.plan) u.plan = 'custom';
-  u.credits = mode === 'set' ? val : (u.credits || 0) + val;
-  if (currentUser && currentUser.id === u.id) currentUser = u;
-  saveState();
-  renderAdmin();
-  toast(lang==='ar'?(mode==='set'?`تم تعيين رصيد ${u.name} إلى ${val} بطاقة`:`تم إضافة ${val} بطاقة إلى ${u.name}`):'Credits updated');
+  const res = await adminUpdateDesigner(uid, mode === 'set'
+    ? { p_credits: val, p_credits_mode: 'set', p_plan: 'custom', p_active: true }
+    : { p_credits: val, p_credits_mode: 'add', p_plan: 'custom', p_active: true });
+  if (!res) return;
+  await renderAdmin();
+  toast(lang==='ar'?(mode==='set'?`تم تعيين الرصيد إلى ${val} بطاقة`:`تم إضافة ${val} بطاقة`):'Credits updated');
 }
 
-function adminZeroCredits(uid){
-  const u = users.find(x => x.id === uid);
-  if (!u) return;
-  u.credits = 0;
-  if (currentUser && currentUser.id === u.id) currentUser = u;
-  saveState();
-  renderAdmin();
-  toast(lang==='ar'?`تم تصفير بطاقات ${u.name} (تظل روابطه السابقة متاحة له)`:`Zeroed credits for ${u.name}`);
+async function adminZeroCredits(uid){
+  const res = await adminUpdateDesigner(uid, { p_credits: 0, p_credits_mode: 'set' });
+  if (!res) return;
+  await renderAdmin();
+  toast(lang==='ar'?'تم تصفير البطاقات (تظل روابطه السابقة متاحة له)':'Credits zeroed');
 }
 
-function adminToggleActive(uid){
+async function adminToggleActive(uid){
   const u = users.find(x => x.id === uid);
   if (!u) return;
-  u.active = !u.active;
-  if (currentUser && currentUser.id === u.id) currentUser = u;
-  saveState();
-  renderAdmin();
-  toast(lang==='ar'?(u.active?`تم تفعيل حساب ${u.name}`:`تم إلغاء تفعيل حساب ${u.name}`):'Status updated');
+  const res = await adminUpdateDesigner(uid, { p_active: !u.active });
+  if (!res) return;
+  await renderAdmin();
+  toast(lang==='ar'?(res.active?'تم تفعيل الحساب':'تم إلغاء تفعيل الحساب'):'Status updated');
 }
 
 function saveSingleTemplateUrl(tid){
@@ -1485,9 +1636,10 @@ function initScrollReveal(){
   els.forEach(el => io.observe(el));
 }
 
-function init(){
+async function init(){
   $('year').textContent = new Date().getFullYear();
   loadState();
+  await restoreSession();
   renderIcons();
   applyLang();
 
