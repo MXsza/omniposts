@@ -146,7 +146,7 @@
     }
     const style = el.getAttribute && el.getAttribute('style');
     if (style && style.indexOf('assets/img/') !== -1){
-      el.setAttribute('style', style.replace(/assets\/img\/([^"')\s]+)/g, function(_, p){ return base + p; }));
+      el.setAttribute('style', style.replace(/(?:\.\.\/)?assets\/img\/([^"')\s]+)/g, function(_, p){ return base + p; }));
     }
   }
 
