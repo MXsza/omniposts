@@ -241,6 +241,15 @@
       try {
         applyStorageAssets(t.contentDocument);
         attachRsvpBridge(t.contentDocument, t.contentWindow);
+        setTimeout(function(){
+          try {
+            const w = t.contentWindow, d = t.contentDocument;
+            if (!d || d.querySelector('#rName')) return;
+            ['renderInvitation', 'renderAll', 'buildSections'].forEach(function(fn){
+              if (typeof w[fn] === 'function') { try { w[fn](); } catch (e) {} }
+            });
+          } catch (e) {}
+        }, 1500);
       } catch (e) {}
     }, true);
   }
