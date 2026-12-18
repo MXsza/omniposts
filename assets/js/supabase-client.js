@@ -63,24 +63,63 @@
     return inv;
   }
 
+  function isUuid(v){
+    return typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+  }
+
+  // Publish (or re-publish) one invitation to Postgres. The database row is the
+  // source of truth for guest links; localStorage stays as an offline fallback.
+  // Updating an invitation that is already published reuses its row id.
   async function saveInvitation(inv){
     const sb = await getClient();
     if (!sb) return { ok: false, reason: 'not_configured' };
     const { data: authData } = await sb.auth.getUser();
     const ownerId = (authData && authData.user) ? authData.user.id : null;
+    if (!ownerId) return { ok: false, reason: 'not_signed_in' };
+
+    const payload = Object.assign({}, inv);
+    delete payload.remoteId;
+    const row = {
+      owner_id: ownerId,
+      tpl_id: inv.tplId,
+      title: (inv.name2 ? `${inv.name1} & ${inv.name2}` : inv.name1) || inv.tplId,
+      payload: payload,
+      is_published: true
+    };
+
+    const existing = inv.remoteId || (isUuid(inv.id) ? inv.id : null);
+    if (existing){
+      const { data, error } = await sb
+        .from('invitations')
+        .update(row)
+        .eq('id', existing)
+        .select('id')
+        .single();
+      if (!error && data && data.id) return { ok: true, id: data.id, updated: true };
+    }
     const { data, error } = await sb
       .from('invitations')
-      .insert({
-        owner_id: ownerId,
-        tpl_id: inv.tplId,
-        title: (inv.name2 ? `${inv.name1} & ${inv.name2}` : inv.name1) || inv.tplId,
-        payload: inv,
-        is_published: true
-      })
+      .insert(row)
       .select('id')
       .single();
     if (error) return { ok: false, error: error.message };
-    return { ok: true, id: data.id };
+    return { ok: true, id: data.id, created: true };
+  }
+
+  // RSVPs a guest left through a published guest link.
+  async function fetchRsvps(invitationId){
+    const sb = await getClient();
+    if (!sb || !invitationId) return [];
+    const { data, error } = await sb
+      .from('rsvps')
+      .select('guest_name, status, guest_count, wish, created_at')
+      .eq('invitation_id', invitationId)
+      .order('created_at', { ascending: false });
+    if (error || !Array.isArray(data)) return [];
+    return data.map(r => ({
+      name: r.guest_name, status: r.status, count: r.guest_count,
+      wish: r.wish || '', at: r.created_at
+    }));
   }
 
   async function submitRsvpRemote(invitationId, entry){
@@ -259,6 +298,6 @@
 
   window.OmniSupabase = {
     isConfigured, getClient, resolveAsset, applyStorageAssets, attachRsvpBridge,
-    fetchInvitationById, saveInvitation, submitRsvpRemote, uploadMediaToStorage
+    fetchInvitationById, saveInvitation, fetchRsvps, submitRsvpRemote, uploadMediaToStorage, isUuid
   };
 })();

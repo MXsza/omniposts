@@ -882,7 +882,13 @@ function getBaseShareUrl(){
 }
 function getGuestUrl(invId){
   const base = getBaseShareUrl();
-  return base && base.startsWith('http') ? `${base}?inv=${encodeURIComponent(invId)}` : `#inv=${encodeURIComponent(invId)}`;
+  const inv = (typeof invitations !== 'undefined') ? invitations.find(i => i.id === invId) : null;
+  const remote = inv && inv.remoteId;
+  const key = remote ? 'id' : 'inv';
+  const value = remote || invId;
+  return base && base.startsWith('http')
+    ? `${base}?${key}=${encodeURIComponent(value)}`
+    : `#${key}=${encodeURIComponent(value)}`;
 }
 function getStatsUrl(invId){
   const base = getBaseShareUrl();
@@ -976,6 +982,29 @@ function updateEditModeUI(){
   }
 }
 
+// Publish an invitation to the database (source of truth for guest links).
+// localStorage keeps the local copy; a failure here never loses the invite.
+async function publishInvitation(inv){
+  try{
+    if (!inv || !window.OmniSupabase || typeof window.OmniSupabase.saveInvitation !== 'function') return null;
+    const res = await window.OmniSupabase.saveInvitation(inv);
+    if (res && res.ok && res.id){
+      inv.remoteId = res.id;
+      inv.publishedAt = new Date().toISOString();
+      saveState();
+      renderDashboard();
+      return res.id;
+    }
+    if (res && res.reason === 'not_configured') return null;
+    toast(lang==='ar'
+      ? 'الدعوة اتحفظت على جهازك، لكن النشر على السيرفر فشل: ' + ((res && res.error) || 'خطأ غير معروف')
+      : 'Saved on this device, but publishing to the server failed: ' + ((res && res.error) || 'unknown error'));
+    return null;
+  }catch(e){
+    return null;
+  }
+}
+
 async function issueInvitation(e){
   e.preventDefault();
   if (!currentUser) return navigate('login');
@@ -997,6 +1026,7 @@ async function issueInvitation(e){
     saveState();
     updateEditModeUI();
     renderDashboard();
+    publishInvitation(invitations[idx]);
     toast(lang==='ar'?'تم حفظ التعديلات على الدعوة بنجاح بدون خصم رصيد':'Invitation updated with no extra credit deducted');
     return;
   }
@@ -1039,6 +1069,7 @@ async function issueInvitation(e){
   draftSongData = '';
   saveState();
   renderDashboard();
+  publishInvitation(inv);
   toast(lang==='ar'?'تم إصدار الدعوة والرابطين بنجاح':'Invitation & links issued');
 }
 
@@ -1440,7 +1471,26 @@ function submitRsvp(e, invId, isPreview){
   e.target.reset();
 }
 
-function openStats(id){ activeStatsId = id; navigate('stats'); }
+async function openStats(id){
+  activeStatsId = id;
+  const inv = invitations.find(i => i.id === id);
+  if (inv && inv.remoteId && window.OmniSupabase && typeof window.OmniSupabase.fetchRsvps === 'function'){
+    try{
+      const rows = await window.OmniSupabase.fetchRsvps(inv.remoteId);
+      if (Array.isArray(rows) && rows.length){
+        inv.rsvps = Array.isArray(inv.rsvps) ? inv.rsvps : [];
+        const seen = {};
+        inv.rsvps.forEach(r => { seen[(r.name || '') + '|' + (r.at || '')] = true; });
+        rows.forEach(r => {
+          const k = (r.name || '') + '|' + (r.at || '');
+          if (!seen[k]){ inv.rsvps.push(r); seen[k] = true; }
+        });
+        saveState();
+      }
+    }catch(e){}
+  }
+  navigate('stats');
+}
 function setStatsFilter(f){ statsFilter = f; renderStats(); }
 
 function renderStats(){
