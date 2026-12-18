@@ -598,6 +598,10 @@ const STORAGE_RSVP = "omni_qasr_al_tawous_rsvp_v1";
 const PETAL_SRC = "../assets/img/qasr_al_tawous/rose-petal.webp";
 const FLOURISH = `<svg class="flourish" viewBox="0 0 160 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 12 H58 M102 12 H152"/><path d="M68 12 L80 4 L92 12 L80 20 Z" fill="currentColor" fill-opacity=".22"/><circle cx="80" cy="12" r="2.2" fill="currentColor"/></svg>`;
 let cfg = Object.assign({}, window.INVITE_CONFIG || {}, JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}"));
+// Remember the template's own default background so a designer upload can hide the
+// cover video; comparing against window.INVITE_CONFIG after a patch made every
+// uploaded background look like the default and the video stayed on top.
+window.__omniDefaultBg = (window.INVITE_CONFIG && window.INVITE_CONFIG.bgImage) || '';
 let rsvps = JSON.parse(localStorage.getItem(STORAGE_RSVP) || "[]");
 let opened = false, audio = null, cdTimer = null;
 
@@ -619,7 +623,7 @@ function applyTheme() {
     $('bgStage').style.backgroundImage = `url('${cfg.bgImage}')`;
     const _bv = $('bgVideo');
     if (_bv) {
-      const isDefaultBg = String(cfg.bgImage).includes('poster.webp') || (window.INVITE_CONFIG && cfg.bgImage === window.INVITE_CONFIG.bgImage);
+      const isDefaultBg = String(cfg.bgImage).includes('poster.webp') || (window.__omniDefaultBg !== undefined && cfg.bgImage === window.__omniDefaultBg);
       _bv.style.display = isDefaultBg ? '' : 'none';
     }
   }
