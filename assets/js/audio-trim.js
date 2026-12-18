@@ -10,6 +10,7 @@
   const MIN_SECONDS = 3;
   const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
   const BITRATE = 96;
+  const OUT_RATE = 44100;   // keep the clip at full music sample rate
   const ACCEPTED = /\.(mp3|wav|m4a|ogg|oga|opus|aac|flac|webm)$/i;
 
   const STR = {
@@ -77,31 +78,34 @@
   }
 
   // ---- MP3 encoding in a worker (keeps the page responsive) -----------------
+  // lame-wasm encodes at the real music sample rate (44.1 kHz). The older pure-JS
+  // encoder is kept as a fallback; it always writes 32 kHz.
+  const WASM_URL = 'https://cdn.jsdelivr.net/npm/lame-wasm@0.3.0/dist/index.js';
+  const LAMEJS_URL = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+
   const WORKER_SRC = [
     'self.onmessage = function(e){',
     '  var d = e.data || {};',
-    '  try { importScripts("https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"); }',
-    '  catch (err) { self.postMessage({type:"error", error:"lame_load"}); return; }',
-    '  var lamejs = self.lamejs;',
-    '  if (!lamejs || !lamejs.Mp3Encoder) { self.postMessage({type:"error", error:"lame_missing"}); return; }',
-    '  try {',
-    '    var enc = new lamejs.Mp3Encoder(2, d.sampleRate, d.kbps);',
-    '    var left = d.left, right = d.right, n = left.length, block = 1152, chunks = [], bytes = 0;',
-    '    for (var i = 0; i < n; i += block) {',
-    '      var b = enc.encodeBuffer(left.subarray(i, i + block), right.subarray(i, i + block));',
-    '      if (b.length) { chunks.push(b); bytes += b.length; }',
-    '      if ((i / block) % 40 === 0) self.postMessage({type:"progress", p: i / n});',
-    '    }',
-    '    var tail = enc.flush();',
-    '    if (tail.length) { chunks.push(tail); bytes += tail.length; }',
-    '    var out = new Uint8Array(bytes), off = 0;',
-    '    for (var j = 0; j < chunks.length; j++) {',
-    '      var c = chunks[j];',
-    '      out.set(new Uint8Array(c.buffer, c.byteOffset, c.byteLength), off);',
-    '      off += c.byteLength;',
-    '    }',
-    '    self.postMessage({type:"done", bytes: out.buffer}, [out.buffer]);',
-    '  } catch (err) { self.postMessage({type:"error", error:String(err && err.message || err)}); }',
+    '  (async function(){',
+    '    var lib = null;',
+    '    try { lib = await import("' + WASM_URL + '"); } catch (err) { self.postMessage({type:"error", error:"wasm_load"}); return; }',
+    '    if (!lib || !lib.init){ self.postMessage({type:"error", error:"wasm_missing"}); return; }',
+    '    try {',
+    '      var lame = await lib.init({ channels: 2, sampleRate: d.sampleRate, kilobitRate: d.kbps });',
+    '      var L = d.left, R = d.right, n = L.length, block = 4096, chunks = [], bytes = 0;',
+    '      for (var i = 0; i < n; i += block) {',
+    '        var b = lame.encodeFloat(L.subarray(i, i + block), R.subarray(i, i + block));',
+    '        if (b && b.length) { chunks.push(b); bytes += b.length; }',
+    '        if ((i / block) % 4 === 0) self.postMessage({type:"progress", p: i / n});',
+    '      }',
+    '      var tail = lame.flush();',
+    '      if (tail && tail.length) { chunks.push(tail); bytes += tail.length; }',
+    '      try { lame.close(); } catch (e2) {}',
+    '      var out = new Uint8Array(bytes), off = 0;',
+    '      for (var j = 0; j < chunks.length; j++) { out.set(chunks[j], off); off += chunks[j].length; }',
+    '      self.postMessage({type:"done", bytes: out.buffer}, [out.buffer]);',
+    '    } catch (err) { self.postMessage({type:"error", error:String(err && err.message || err)}); }',
+    '  })();',
     '};'
   ].join('\n');
 
@@ -110,15 +114,11 @@
       let worker = null;
       try {
         const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'application/javascript' }));
-        worker = new Worker(url);
+        worker = new Worker(url, { type: 'module' });
         setTimeout(() => URL.revokeObjectURL(url), 4000);
       } catch (e) { worker = null; }
 
-      if (!worker){
-        // No worker available: fall back to the recorder path.
-        reject(new Error('no_worker'));
-        return;
-      }
+      if (!worker){ reject(new Error('no_worker')); return; }
       let settled = false;
       worker.onmessage = (ev) => {
         const d = ev.data || {};
@@ -143,25 +143,65 @@
   }
 
   // Same encoder on the main thread, used when a worker cannot load the library.
-  function loadLame(){
+  async function loadWasm(){
+    if (window.__omniLameWasm) return window.__omniLameWasm;
+    const mod = await import(WASM_URL);
+    if (!mod || !mod.init) throw new Error('wasm_missing');
+    window.__omniLameWasm = mod;
+    return mod;
+  }
+
+  async function encodeMp3MainThread(left, right, sampleRate, onProgress){
+    const lib = await loadWasm();
+    if (!lib || !lib.init) throw new Error('wasm_missing');
+    const lame = await lib.init({ channels: 2, sampleRate: Math.round(sampleRate), kilobitRate: BITRATE });
+    const n = left.length, block = 4096, chunks = [];
+    let bytes = 0;
+    for (let i = 0; i < n; i += block){
+      const b = lame.encodeFloat(left.subarray(i, i + block), right.subarray(i, i + block));
+      if (b && b.length){ chunks.push(b); bytes += b.length; }
+      if ((i / block) % 3 === 0){
+        if (onProgress) onProgress(i / n);
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    const tail = lame.flush();
+    if (tail && tail.length){ chunks.push(tail); bytes += tail.length; }
+    try { lame.close(); } catch (e) {}
+    const out = new Uint8Array(bytes);
+    let off = 0;
+    chunks.forEach(c => { out.set(c, off); off += c.length; });
+    return new Blob([out], { type: 'audio/mpeg' });
+  }
+
+  // Last-resort pure-JS encoder (writes 32 kHz).
+  function loadLamejs(){
     if (window.lamejs && window.lamejs.Mp3Encoder) return Promise.resolve(window.lamejs);
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+      s.src = LAMEJS_URL;
       s.onload = () => resolve(window.lamejs || null);
       s.onerror = () => reject(new Error('lame_load'));
       document.head.appendChild(s);
     });
   }
 
-  async function encodeMp3MainThread(left, right, sampleRate, onProgress){
-    const lamejs = await loadLame();
+  async function encodeMp3Js(left, right, onProgress){
+    const lamejs = await loadLamejs();
     if (!lamejs || !lamejs.Mp3Encoder) throw new Error('lame_missing');
-    const enc = new lamejs.Mp3Encoder(2, Math.round(sampleRate), BITRATE);
-    const n = left.length, block = 1152, chunks = [];
+    const n = left.length;
+    const l16 = new Int16Array(n), r16 = new Int16Array(n);
+    for (let i = 0; i < n; i++){
+      const l = Math.max(-1, Math.min(1, left[i]));
+      const r = Math.max(-1, Math.min(1, right[i]));
+      l16[i] = l < 0 ? l * 0x8000 : l * 0x7fff;
+      r16[i] = r < 0 ? r * 0x8000 : r * 0x7fff;
+    }
+    const enc = new lamejs.Mp3Encoder(2, 32000, BITRATE);
+    const block = 1152, chunks = [];
     let bytes = 0;
     for (let i = 0; i < n; i += block){
-      const b = enc.encodeBuffer(left.subarray(i, i + block), right.subarray(i, i + block));
+      const b = enc.encodeBuffer(l16.subarray(i, i + block), r16.subarray(i, i + block));
       if (b.length){ chunks.push(b); bytes += b.length; }
       if ((i / block) % 30 === 0){
         if (onProgress) onProgress(i / n);
@@ -218,10 +258,10 @@
   }
 
   // ---- Offline render of the selected window --------------------------------
-  async function renderSelection(buffer, startAt, duration, sampleRate){
+  async function renderSelection(buffer, startAt, duration){
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    const frames = Math.max(1, Math.ceil(duration * sampleRate));
-    const ctx = new OAC(2, frames, sampleRate);
+    const frames = Math.max(1, Math.ceil(duration * OUT_RATE));
+    const ctx = new OAC(2, frames, OUT_RATE);
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     const gain = ctx.createGain();
@@ -237,16 +277,7 @@
     const out = await ctx.startRendering();
     const L = out.getChannelData(0);
     const R = out.numberOfChannels > 1 ? out.getChannelData(1) : L;
-    const left = new Int16Array(L.length);
-    const right = new Int16Array(R.length);
-    for (let i = 0; i < L.length; i++){
-      let l = L[i], r = R[i];
-      l = l < -1 ? -1 : (l > 1 ? 1 : l);
-      r = r < -1 ? -1 : (r > 1 ? 1 : r);
-      left[i] = l < 0 ? l * 0x8000 : l * 0x7fff;
-      right[i] = r < 0 ? r * 0x8000 : r * 0x7fff;
-    }
-    return { left, right, sampleRate: out.sampleRate };
+    return { left: L, right: R, sampleRate: out.sampleRate };
   }
 
   // ---- Waveform ------------------------------------------------------------
@@ -438,8 +469,7 @@
   async function exportSelection(st, onProgress){
     const key = st.selStart.toFixed(2) + '-' + st.selEnd.toFixed(2);
     if (st.cache && st.cache.key === key) return st.cache.file;
-    const sampleRate = st.buffer.sampleRate;
-    const rendered = await renderSelection(st.buffer, st.selStart, st.selEnd - st.selStart, sampleRate);
+    const rendered = await renderSelection(st.buffer, st.selStart, st.selEnd - st.selStart);
     let blob = null;
     let ext = 'mp3';
     let type = 'audio/mpeg';
@@ -449,11 +479,15 @@
       try {
         blob = await encodeMp3MainThread(rendered.left, rendered.right, rendered.sampleRate, onProgress);
       } catch (e2) {
+        try {
+          blob = await encodeMp3Js(rendered.left, rendered.right, onProgress);
+        } catch (e3) {
       // Recorder fallback (real time) on browsers without a worker/encoder
       const srcBlob = new Blob([await (await fetch(st.objectUrl)).arrayBuffer()], { type: st.file.type || 'audio/mpeg' });
       blob = await encodeWebm(srcBlob, st.selStart, st.selEnd - st.selStart, onProgress);
       ext = blob.type.indexOf('ogg') !== -1 ? 'ogg' : 'webm';
       type = blob.type || 'audio/webm';
+        }
       }
     }
     const name = 'song-' + Math.round((st.selEnd - st.selStart)) + 's-' + Date.now() + '.' + ext;

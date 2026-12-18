@@ -719,7 +719,7 @@ function renderBuilderUI(){
 function renderFieldInput(f, overrideVal){
   const labelText = f.id === 'songFile'
     ? (lang === 'ar' ? 'أغنية الدعوة' : 'Invitation song')
-    : (lang === 'ar' ? f.labelAr : f.labelEn);
+    : (f.id === 'songUrl' ? '' : (lang === 'ar' ? f.labelAr : f.labelEn));
   const lbl = esc(labelText);
   const id = 'bf_' + f.id;
   const removed = !!draftRemovedFields[f.id];
