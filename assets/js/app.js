@@ -1416,6 +1416,17 @@ async function refreshDashboardInvitations(){
     invitations[idx] = remote;
     changed = true;
   });
+
+  // A row this browser still remembers as published, but the database no
+  // longer has, was deleted: it must not keep showing a link that opens
+  // nothing. Rows that were never published (no remoteId) stay, marked as
+  // saved on this device only.
+  const liveIds = new Set(rows.map(r => r.id));
+  const stale = invitations.filter(i => i.remoteId && !liveIds.has(i.remoteId));
+  if (stale.length){
+    invitations = invitations.filter(i => !(i.remoteId && !liveIds.has(i.remoteId)));
+    changed = true;
+  }
   if (changed) saveState();
   renderDashboard();
 }
