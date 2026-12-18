@@ -41,6 +41,8 @@ let activeCat = 'all';
 let tplSearch = '';
 let tplSort = 'newest';
 let draftSongData = '';
+let draftSongFile = null;      // the picked file, kept so the designer can re-trim
+let draftSongMeta = null;   // { name, duration, size } of the uploaded clip
 let activeStatsId = null;
 let statsFilter = 'all';
 let activeAudio = null;
@@ -618,7 +620,7 @@ const FIELD_HINTS = {
   sealInitials: { ar: 'لو سبته فاضي هيتكوّن تلقائياً من أول حرف من اسم العريس والعروسة', en: 'Auto-generated from initials if empty' },
   schedule: { ar: 'كل فقرة في سطر بصيغة: الوقت - عنوان الفقرة', en: 'One per line: Time - Activity' },
   rules: { ar: 'اكتب كل ملاحظة في سطر منفصل', en: 'One note per line' },
-  songUrl: { ar: 'يدعم رابط مباشر MP3 / M4A أو ارفع ملف من الخانة التالية', en: 'Direct MP3/M4A URL or upload below' },
+  songUrl: { ar: 'لو الأغنية موجودة على رابط مباشر MP3 / M4A', en: 'If the song already has a direct MP3/M4A link' },
   studioBrand: { ar: 'اتركه فارغاً لإخفاء التوقيع أسفل الدعوة تماماً', en: 'Leave empty to hide footer credit' }
 };
 
@@ -628,6 +630,8 @@ function onSelectBuilderTemplate(tplId){
   const tpl = TEMPLATES.find(x => x.id === tplId);
   activeBuilderTpl = tpl || null;
   draftMedia = {};
+  draftSongFile = null;
+  draftSongMeta = null;
   draftRemovedFields = {};
   draftSections = {
     families: true, story: true, saveTheDate: true, countdown: true,
@@ -691,7 +695,13 @@ function renderBuilderUI(){
     </div>`;
 
   const groups = {};
-  tpl.fields.forEach(f => {
+  const ordered = tpl.fields.slice().sort((a, b) => {
+    const rank = (x) => x.id === 'songFile' ? 0 : (x.id === 'songUrl' ? 1 : 2);
+    const ra = rank(a), rb = rank(b);
+    if (ra !== rb && (ra < 2 || rb < 2) && a.groupAr === b.groupAr) return ra - rb;
+    return 0;
+  });
+  ordered.forEach(f => {
     const g = lang === 'ar' ? f.groupAr : f.groupEn;
     if (!groups[g]) groups[g] = [];
     groups[g].push(f);
@@ -707,11 +717,14 @@ function renderBuilderUI(){
 }
 
 function renderFieldInput(f, overrideVal){
-  const lbl = esc(lang === 'ar' ? f.labelAr : f.labelEn);
+  const labelText = f.id === 'songFile'
+    ? (lang === 'ar' ? 'أغنية الدعوة' : 'Invitation song')
+    : (lang === 'ar' ? f.labelAr : f.labelEn);
+  const lbl = esc(labelText);
   const id = 'bf_' + f.id;
   const removed = !!draftRemovedFields[f.id];
   const spanAll = (f.type === 'textarea') ? ' span-all' : '';
-  const hintSrc = (f.hintAr || f.hintEn) ? { ar: f.hintAr || f.hintEn, en: f.hintEn || f.hintAr } : FIELD_HINTS[f.id];
+  const hintSrc = f.id === 'songUrl' ? null : ((f.hintAr || f.hintEn) ? { ar: f.hintAr || f.hintEn, en: f.hintEn || f.hintAr } : FIELD_HINTS[f.id]);
   const hint = hintSrc ? `<div class="b-hint">${esc(lang==='ar'?hintSrc.ar:hintSrc.en)}</div>` : '';
   const val = (overrideVal !== undefined) ? overrideVal : (f.def || '');
 
@@ -739,6 +752,14 @@ function renderFieldInput(f, overrideVal){
       <input id="${id}" type="color" value="${hexVal}" oninput="const h=document.getElementById('hex_${f.id}');if(h)h.textContent=this.value.toUpperCase();">
       <span class="b-hex" id="hex_${f.id}">${hexVal.toUpperCase()}</span>
     </div>`;
+  } else if (f.id === 'songUrl'){
+    inputHtml = `<details class="b-adv">
+      <summary>${lang==='ar'?'رابط صوت مباشر (خيار متقدم)':'Direct audio link (advanced)'}</summary>
+      <input id="${id}" type="url" placeholder="https://example.com/song.mp3" value="${esc(val)}">
+      <div class="b-hint">${lang==='ar'?'لو الأغنية عندها رابط مباشر MP3 / M4A جاهز':'If the song already has a direct MP3 / M4A link'}</div>
+    </details>`;
+  } else if (f.id === 'songFile'){
+    inputHtml = renderSongField();
   } else if (f.type === 'image' || f.type === 'audio'){
     const acc = f.type === 'image' ? 'image/*' : 'audio/*';
     const hasFile = !!draftMedia[f.id];
@@ -776,7 +797,12 @@ function toggleBuilderSection(sec){
 }
 
 function clearSingleField(fid){
-  if (draftMedia[fid]){ delete draftMedia[fid]; renderBuilderUI(); return; }
+  if (draftMedia[fid]){
+    delete draftMedia[fid];
+    if (fid === 'songFile'){ draftSongFile = null; draftSongMeta = null; }
+    renderBuilderUI();
+    return;
+  }
   const el = $('bf_' + fid);
   if (el) el.value = '';
 }
@@ -807,6 +833,8 @@ function applyPalettePreset(idx){
 function resetBuilderDefaults(){
   if (!activeBuilderTpl) return;
   draftMedia = {};
+  draftSongFile = null;
+  draftSongMeta = null;
   draftRemovedFields = {};
   Object.keys(draftSections).forEach(k => draftSections[k] = true);
   const slot = $('dynamicFieldsSlot');
@@ -933,17 +961,73 @@ async function handleMediaField(fid, input, kind){
   }
 }
 
-function handleSongUpload(input){
+// --- Song: upload, trim to 90 seconds, store the clip in Supabase Storage ----
+function fmtSongDur(sec){
+  const t = Math.max(0, Number(sec) || 0);
+  const m = Math.floor(t / 60);
+  const s = Math.round(t - m * 60);
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function renderSongField(){
+  const url = draftMedia['songFile'] || '';
+  const meta = draftSongMeta || {};
+  const ar = lang === 'ar';
+  const done = url ? `
+      <div class="b-song-done">
+        <span class="b-song-note-icon">♪</span>
+        <div class="b-song-info">
+          <b>${esc(meta.name || (ar ? 'أغنية جاهزة' : 'Song ready'))}</b>
+          <span>${meta.duration ? fmtSongDur(meta.duration) : ''}${meta.size ? ' · ' + (meta.size / (1024 * 1024)).toFixed(1) + ' MB' : ''}</span>
+        </div>
+        ${draftSongFile ? `<button type="button" class="b-song-retrim" onclick="reopenSongTrimmer()">${ar ? 'قصّها تاني' : 'Re-trim'}</button>` : ''}
+      </div>` : '';
+  return `<div class="b-song">
+      <input id="bf_songFile" type="file" class="b-song-file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/m4a,audio/ogg,.mp3,.wav,.m4a,.ogg" onchange="onSongFilePicked(this)">
+      <button type="button" class="b-song-upload" onclick="pickSongFile()">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>${ar ? 'ارفع الأغنية' : 'Upload the song'}</span>
+      </button>
+      <div class="b-song-hint">${ar ? 'MP3 / WAV / M4A / OGG · حتى ٢٥ ميجا · هتقص منها ٩٠ ثانية بالظبط' : 'MP3 / WAV / M4A / OGG · up to 25 MB · you trim exactly 90 seconds'}</div>
+      ${done}
+    </div>`;
+}
+
+function pickSongFile(){
+  const el = $('bf_songFile');
+  if (el) el.click();
+}
+
+function onSongFilePicked(input){
   const f = input.files && input.files[0];
+  try { input.value = ''; } catch (e) {}
   if (!f) return;
-  if (f.size > 3.5 * 1024 * 1024){
-    toast(lang==='ar'?'حجم الملف أكبر من 3.5MB، استخدم رابط MP3 مباشر':'File > 3.5MB, use direct URL');
-    input.value = '';
+  openSongTrimmer(f);
+}
+
+function openSongTrimmer(file){
+  const ar = lang === 'ar';
+  if (!window.OmniAudioTrim || typeof window.OmniAudioTrim.open !== 'function'){
+    toast(ar ? 'متصفحك مش بيدعم قص الأغاني — استخدم خانة الرابط المباشر تحت' : 'This browser cannot trim audio — use the direct link field below');
     return;
   }
-  const r = new FileReader();
-  r.onload = () => { draftSongData = r.result; toast(lang==='ar'?'تم تجهيز الأغنية لهذه الدعوة':'Song ready'); };
-  r.readAsDataURL(f);
+  window.OmniAudioTrim.open(file, {
+    lang: lang,
+    onError: (msg) => toast(msg),
+    onApply: (out) => {
+      draftSongFile = file;
+      draftSongMeta = { name: out.fileName, sourceName: out.sourceName, duration: out.duration, size: out.size };
+      draftMedia['songFile'] = out.url;
+      renderBuilderUI();
+      toast(ar
+        ? `تم رفع الأغنية · ${fmtSongDur(out.duration)}`
+        : `Song uploaded · ${fmtSongDur(out.duration)}`);
+    }
+  });
+}
+
+function reopenSongTrimmer(){
+  if (draftSongFile) openSongTrimmer(draftSongFile);
 }
 
 function collectDraft(){
@@ -1125,6 +1209,8 @@ async function issueInvitation(e){
     invitations[idx] = updated;
     editingInvId = null;
     draftSongData = '';
+    draftSongFile = null;
+    draftSongMeta = null;
     saveState();
     updateEditModeUI();
     renderDashboard();
@@ -1169,6 +1255,8 @@ async function issueInvitation(e){
   inv.updatedAt = inv.createdAt;
   invitations.unshift(inv);
   draftSongData = '';
+  draftSongFile = null;
+  draftSongMeta = null;
   saveState();
   renderDashboard();
   publishInvitation(inv);
