@@ -135,14 +135,23 @@
     return error ? { ok: false, error: error.message } : { ok: true };
   }
 
+  const IMAGE_EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/avif': 'avif' };
+
+  function fileExt(file){
+    const byType = IMAGE_EXT[(file.type || '').toLowerCase()];
+    if (byType) return byType;
+    const fromName = (file.name || '').split('.').pop() || '';
+    return (/^[a-z0-9]{1,5}$/i.test(fromName) ? fromName : 'bin').toLowerCase();
+  }
+
   async function uploadMediaToStorage(file, folder){
     const sb = await getClient();
     if (!sb || !file) return { ok: false, reason: 'not_configured' };
-    const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+    const ext = fileExt(file);
     const path = `${folder || 'uploads'}/${Date.now()}_${Math.random().toString(36).slice(2,8)}.${ext}`;
-    const { error } = await sb.storage.from(cfg.STORAGE_BUCKET).upload(path, file, {
-      cacheControl: '31536000', upsert: false
-    });
+    const opts = { cacheControl: '31536000', upsert: false };
+    if (file.type) opts.contentType = file.type;
+    const { error } = await sb.storage.from(cfg.STORAGE_BUCKET).upload(path, file, opts);
     if (error) return { ok: false, error: error.message };
     const { data } = sb.storage.from(cfg.STORAGE_BUCKET).getPublicUrl(path);
     return { ok: true, url: data.publicUrl, path };

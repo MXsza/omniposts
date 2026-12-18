@@ -822,13 +822,115 @@ function resetBuilderDefaults(){
   toast(lang==='ar'?'تمت إعادة ضبط كل الخانات للافتراضي':'Reset to defaults');
 }
 
-function handleMediaField(fid, input, kind){
+// ---------------------------------------------------------------------------
+// Designer image pipeline: compress in the browser, then store the file in
+// Supabase Storage and keep only its public URL inside the invitation payload.
+// Quality comes first: a picture that already fits inside the size limit is
+// uploaded byte-for-byte, only larger ones are scaled down (and re-encoded to
+// WebP), and if that ever produced a heavier file the original wins.
+const IMG_MAX_SIDE = 2048;
+const IMG_QUALITY = 0.92;
+const IMG_MAX_BYTES = 25 * 1024 * 1024;
+
+function blobToDataUrl(blob){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('read_failed'));
+    r.readAsDataURL(blob);
+  });
+}
+
+function decodeImageFile(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => resolve({ img, url });
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode_failed')); };
+    img.src = url;
+  });
+}
+
+function canvasToWebp(canvas, quality){
+  return new Promise((resolve) => {
+    if (!canvas.toBlob){ resolve(null); return; }
+    canvas.toBlob((b) => resolve(b), 'image/webp', quality);
+  });
+}
+
+// Returns { blob, name, resized }. resized=false means the bytes are untouched.
+async function prepareImageForUpload(file){
+  const untouched = { blob: file, name: file.name || 'image', resized: false };
+  if (!/^image\//.test(file.type || '')) return untouched;
+  let decoded;
+  try { decoded = await decodeImageFile(file); }
+  catch (e) { return untouched; }
+  const img = decoded.img;
+  const w = img.naturalWidth || img.width || 0;
+  const h = img.naturalHeight || img.height || 0;
+  const longest = Math.max(w, h);
+  if (!longest || longest <= IMG_MAX_SIDE){
+    URL.revokeObjectURL(decoded.url);
+    return untouched;
+  }
+  const scale = IMG_MAX_SIDE / longest;
+  const tw = Math.max(1, Math.round(w * scale));
+  const th = Math.max(1, Math.round(h * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = tw;
+  canvas.height = th;
+  const ctx = canvas.getContext('2d');
+  if (ctx){
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, tw, th);
+  }
+  URL.revokeObjectURL(decoded.url);
+  const webp = ctx ? await canvasToWebp(canvas, IMG_QUALITY) : null;
+  if (!webp || webp.size >= file.size) return untouched;
+  const base = (file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
+  return { blob: webp, name: base + '.webp', resized: true };
+}
+
+// Uploads one prepared image and returns the URL to keep in the invitation.
+async function uploadDesignerImage(file){
+  const prepared = await prepareImageForUpload(file);
+  const uploadFile = new File([prepared.blob], prepared.name, {
+    type: prepared.blob.type || file.type || 'application/octet-stream'
+  });
+  const api = window.OmniSupabase;
+  if (api && typeof api.uploadMediaToStorage === 'function'){
+    const res = await api.uploadMediaToStorage(uploadFile, 'invitations');
+    if (res && res.ok && res.url) return { url: res.url, resized: prepared.resized };
+    console.warn('Storage upload failed, keeping the picture on this device:', res && (res.error || res.reason));
+  }
+  return { url: await blobToDataUrl(prepared.blob), resized: prepared.resized, local: true };
+}
+
+async function handleMediaField(fid, input, kind){
   const file = input.files && input.files[0];
   if (!file) return;
-  if (file.size > 3.5 * 1024 * 1024){ toast(lang==='ar'?'الحجم أكبر من 3.5MB':'File > 3.5MB'); input.value=''; return; }
-  const r = new FileReader();
-  r.onload = () => { draftMedia[fid] = r.result; renderBuilderUI(); toast(lang==='ar'?'تم رفع الملف بنجاح':'File ready'); };
-  r.readAsDataURL(file);
+  if (kind !== 'image'){
+    if (file.size > 3.5 * 1024 * 1024){ toast(lang==='ar'?'الحجم أكبر من 3.5MB':'File > 3.5MB'); input.value=''; return; }
+    const r = new FileReader();
+    r.onload = () => { draftMedia[fid] = r.result; renderBuilderUI(); toast(lang==='ar'?'تم رفع الملف بنجاح':'File ready'); };
+    r.readAsDataURL(file);
+    return;
+  }
+  if (file.size > IMG_MAX_BYTES){ toast(lang==='ar'?'حجم الصورة أكبر من 25MB':'Image > 25MB'); input.value=''; return; }
+  toast(lang==='ar'?'بنجهّز الصورة وبنرفعها...':'Preparing and uploading the image...');
+  try{
+    const out = await uploadDesignerImage(file);
+    draftMedia[fid] = out.url;
+    renderBuilderUI();
+    toast(out.local
+      ? (lang==='ar'?'اتحفظت الصورة على جهازك فقط، الرفع على السيرفر فشل':'Saved on this device only, the server upload failed')
+      : (lang==='ar'?'تم رفع الصورة بنجاح':'Image uploaded'));
+  }catch(e){
+    toast(lang==='ar'?'تعذر تجهيز الصورة، جرب صورة تانية':'Could not prepare the image, try another one');
+  }finally{
+    input.value = '';
+  }
 }
 
 function handleSongUpload(input){
