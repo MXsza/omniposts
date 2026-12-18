@@ -564,6 +564,14 @@ function observeSections(){
 
 function startCountdown(dt){
   clearInterval(cdTimer);
+  // The platform bridge calls this without a date after applying a patch; fall
+  // back to the configured event date instead of throwing (which aborted the rest
+  // of the patch handler).
+  if (!(dt instanceof Date) || isNaN(dt.getTime())){
+    const fallback = cfg.eventDateISO ? new Date(cfg.eventDateISO) : null;
+    if (!fallback || isNaN(fallback.getTime())) return;
+    dt = fallback;
+  }
   const tick = () => {
     const diff = Math.max(0, dt.getTime() - Date.now());
     const d=Math.floor(diff/86400000), h=Math.floor((diff%86400000)/3600000), m=Math.floor((diff%3600000)/60000), s=Math.floor((diff%60000)/1000);
