@@ -18,6 +18,13 @@
   var html = document.documentElement;
   html.className += ' omni-plink';
   window.__omniBootStats = isStats;
+  // The client report (/i/<slug>/stats) shows the report only: no header, no
+  // footer, no brand. The class is set here, before the body exists, so the
+  // platform chrome never paints on that page.
+  if (isStats){
+    html.className += ' omni-stats-clean';
+    document.title = 'إحصائيات الدعوة';
+  }
   var css = document.createElement('style');
   css.id = 'omniBootCss';
   css.textContent = [
