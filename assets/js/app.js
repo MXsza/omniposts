@@ -711,7 +711,8 @@ function renderFieldInput(f, overrideVal){
   const id = 'bf_' + f.id;
   const removed = !!draftRemovedFields[f.id];
   const spanAll = (f.type === 'textarea') ? ' span-all' : '';
-  const hint = FIELD_HINTS[f.id] ? `<div class="b-hint">${esc(lang==='ar'?FIELD_HINTS[f.id].ar:FIELD_HINTS[f.id].en)}</div>` : '';
+  const hintSrc = (f.hintAr || f.hintEn) ? { ar: f.hintAr || f.hintEn, en: f.hintEn || f.hintAr } : FIELD_HINTS[f.id];
+  const hint = hintSrc ? `<div class="b-hint">${esc(lang==='ar'?hintSrc.ar:hintSrc.en)}</div>` : '';
   const val = (overrideVal !== undefined) ? overrideVal : (f.def || '');
 
   const actions = removed
