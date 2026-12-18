@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Omniposts">
+  <rect width="48" height="48" rx="11" fill="#6E1B33"/>
+  <circle cx="24" cy="24" r="11.4" fill="none" stroke="#F0D6A8" stroke-width="3.6"/>
+  <path d="M24 18.2 29.8 24 24 29.8 18.2 24Z" fill="#F0D6A8"/>
+</svg>
