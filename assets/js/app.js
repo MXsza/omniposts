@@ -265,8 +265,9 @@ async function handleSignup(e){
       return;
     }
     if (!data || !data.session){
-      toast(lang==='ar'?'تم إنشاء الحساب، أكد بريدك الإلكتروني ثم سجل الدخول':'Account created, confirm your email then sign in');
       navigate('login');
+      setLoginNotice('تم إنشاء الحساب. افتح إيميلك واضغط لينك التأكيد، وبعدها سجل الدخول.', 'Account created. Open your email and click the confirmation link, then sign in.', 'ok');
+      toast(lang==='ar'?'افتح إيميلك وأكد الحساب':'Check your email to confirm');
       return;
     }
     await applySession(data.session);
