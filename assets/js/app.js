@@ -1,0 +1,1617 @@
+const ADMIN_EMAIL = 'ma1979368@gmail.com';
+const CATEGORIES = [
+  {id:'all', ar:'الكل', en:'All'},
+  {id:'wedding', ar:'زفاف', en:'Wedding'},
+  {id:'engagement', ar:'خطوبة', en:'Engagement'},
+  {id:'katb', ar:'كتب كتاب', en:'Katb Ketab'},
+  {id:'henna', ar:'حنة', en:'Henna'},
+  {id:'bridal_shower', ar:'برايدل شاور', en:'Bridal Shower'},
+  {id:'baby', ar:'مولود', en:'Newborn'},
+  {id:'gender_reveal', ar:'كشف جنس المولود', en:'Gender Reveal'}
+];
+
+// Ready to receive custom templates one by one from the user
+
+
+const SVG_ICONS = {
+  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+  sparkles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M20 6 9 17l-5-5"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+  layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+};
+
+const FAQS = [
+  {arQ:'كيف أبدأ كمصمم على المنصة؟', enQ:'How do I start as a designer?', arA:'أنشئ حساب استوديو مجاناً، اطلب إحدى باقات الجملة، وبعد التفعيل يمكنك إصدار الدعوات فوراً برصيد لا ينتهي.', enA:'Create a free studio account, order a wholesale pack, and start issuing invitations right after activation.'},
+  {arQ:'ما فائدة الرابط الثاني (رابط العميل)؟', enQ:'What is the second link for?', arA:'ترسله لعميلك ليتابع منه عدد المؤكدين والمعتذرين وإجمالي الحضور ورسائل التهنئة لحظة بلحظة باسم عملك.', enA:'Share it with your client so they can track live RSVPs, headcounts, and wishes.'},
+  {arQ:'هل يمكن وضع أغنية مختلفة لكل دعوة؟', enQ:'Can each invitation have its own song?', arA:'نعم، عند إنشاء كل دعوة يمكنك رفع ملف صوتي أو وضع رابط مباشر خاص بتلك الدعوة فقط.', enA:'Yes, you can upload an audio file or paste a direct URL independently for every invitation.'},
+  {arQ:'هل ينتهي رصيد الباقات؟', enQ:'Do invitation credits expire?', arA:'لا، رصيدك يظل فعالاً بلا تاريخ انتهاء حتى تستخدم جميع الدعوات.', enA:'No, your credits never expire.'}
+];
+
+let lang = localStorage.getItem('op_v2_lang') || 'ar';
+let users = [];
+let currentUser = null;
+let invitations = [];
+let activeCat = 'all';
+let tplSearch = '';
+let tplSort = 'newest';
+let draftSongData = '';
+let activeStatsId = null;
+let statsFilter = 'all';
+let activeAudio = null;
+let templatePreviewUrls = {};
+let editingInvId = null;
+let pendingTplId = null;
+let currentPage = 'home';
+
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.add('hidden'),3000); }
+
+function renderIcons(){
+  document.querySelectorAll('[data-ic]').forEach(el => {
+    const k = el.getAttribute('data-ic');
+    if (SVG_ICONS[k]) el.innerHTML = SVG_ICONS[k];
+  });
+  $('menuBtn').innerHTML = SVG_ICONS.menu;
+  $('invCloseBtn').innerHTML = SVG_ICONS.x;
+}
+
+function loadState(){
+  try{
+    users = JSON.parse(localStorage.getItem('op_v2_users') || '[]');
+    invitations = JSON.parse(localStorage.getItem('op_v2_invitations') || '[]');
+    templatePreviewUrls = JSON.parse(localStorage.getItem('op_v2_tpl_urls') || '{}');
+    const cid = localStorage.getItem('op_v2_currentUserId');
+    currentUser = users.find(u => u.id === cid) || null;
+  }catch(e){ users=[]; invitations=[]; templatePreviewUrls={}; currentUser=null; }
+}
+function saveState(){
+  localStorage.setItem('op_v2_users', JSON.stringify(users));
+  localStorage.setItem('op_v2_invitations', JSON.stringify(invitations));
+  localStorage.setItem('op_v2_tpl_urls', JSON.stringify(templatePreviewUrls || {}));
+  if (currentUser) localStorage.setItem('op_v2_currentUserId', currentUser.id);
+  else localStorage.removeItem('op_v2_currentUserId');
+}
+
+function isOwner(){ return !!(currentUser && currentUser.email.toLowerCase() === ADMIN_EMAIL); }
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('langBtn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+  document.querySelectorAll('[data-ar]').forEach(el => {
+    el.textContent = lang === 'ar' ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+  });
+  renderAuth();
+  renderCatalog();
+  renderFaq();
+  if (currentUser) renderDashboard();
+  if (isOwner()) renderAdmin();
+}
+
+function toggleLang(){
+  lang = lang === 'ar' ? 'en' : 'ar';
+  localStorage.setItem('op_v2_lang', lang);
+  applyLang();
+}
+
+function handleLogoClick(){
+  if (!currentUser){ navigate('home'); return; }
+  // Stay on current page if logged in; only redirect away from auth/landing pages
+  if (currentPage === 'home' || currentPage === 'login' || currentPage === 'signup') navigate('dashboard');
+  else window.scrollTo({top:0, behavior:'smooth'});
+}
+function toggleMobileMenu(){ $('mobileMenu').classList.toggle('hidden'); }
+
+function navigate(page, skipSave){
+  if (page === 'dashboard' && !currentUser) return navigate('login');
+  if (page === 'admin' && !isOwner()) return navigate(currentUser ? 'dashboard' : 'home');
+  if (currentUser && (page === 'login' || page === 'signup')) page = 'dashboard';
+  currentPage = $('page-' + page) ? page : (currentUser ? 'dashboard' : 'home');
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  const target = $('page-' + currentPage) || $('page-home');
+  target.classList.remove('hidden');
+  document.querySelectorAll('.mainnav button, .mobile-menu button').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-nav') === currentPage);
+  });
+  $('mobileMenu').classList.add('hidden');
+  if (!skipSave) localStorage.setItem('op_v2_page', currentPage);
+  if (currentPage === 'stats') renderStats();
+  if (currentPage === 'admin') renderAdmin();
+  if (currentPage === 'home') initScrollReveal();
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function renderAuth(){
+  const logged = !!currentUser;
+  document.body.classList.toggle('is-logged-in', logged);
+  $('mainNav').classList.toggle('hidden', !logged);
+  $('navAdmin').classList.toggle('hidden', !isOwner());
+  $('mobileAdmin').classList.toggle('hidden', !isOwner());
+  const box = $('authActions');
+  if (!logged){
+    box.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="navigate('login')">${lang==='ar'?'دخول':'Sign in'}</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('signup')">${lang==='ar'?'حساب جديد':'Sign up'}</button>`;
+  } else {
+    box.innerHTML = `<button class="btn btn-outline btn-sm" onclick="navigate('dashboard')">${lang==='ar'?'لوحتي':'Dashboard'}</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">${lang==='ar'?'خروج':'Sign out'}</button>`;
+  }
+}
+
+function handleSignup(e){
+  e.preventDefault();
+  const name = $('suName').value.trim();
+  const email = $('suEmail').value.trim().toLowerCase();
+  const pass = $('suPass').value;
+  if (users.some(u => u.email === email)){
+    toast(lang==='ar'?'هذا البريد مسجل بالفعل':'Email already registered');
+    return;
+  }
+  const owner = email === ADMIN_EMAIL;
+  const user = {
+    id: 'u_' + Date.now(),
+    name, email, pass,
+    active: owner,
+    unlimited: owner,
+    credits: owner ? 999999 : 0
+  };
+  users.push(user);
+  currentUser = user;
+  saveState();
+  renderAuth();
+  renderDashboard();
+  if (owner) renderAdmin();
+  toast(lang==='ar'?(owner?'مرحباً بك في حساب المالك برصيد لا نهائي':'تم إنشاء الحساب بنجاح'):'Account created');
+  if (pendingTplId){
+    const tid = pendingTplId; pendingTplId = null;
+    $('dTpl').value = tid; onSelectBuilderTemplate(tid);
+  }
+  navigate('dashboard');
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const email = $('liEmail').value.trim().toLowerCase();
+  const pass = $('liPass').value;
+  const user = users.find(u => u.email === email && u.pass === pass);
+  if (!user){
+    toast(lang==='ar'?'البريد أو كلمة المرور غير صحيحة':'Invalid credentials');
+    return;
+  }
+  currentUser = user;
+  saveState();
+  renderAuth();
+  renderDashboard();
+  if (isOwner()) renderAdmin();
+  toast(lang==='ar'?'تم تسجيل الدخول':'Signed in');
+  if (pendingTplId){
+    const tid = pendingTplId; pendingTplId = null;
+    $('dTpl').value = tid; onSelectBuilderTemplate(tid);
+  }
+  navigate('dashboard');
+}
+
+function logout(){
+  currentUser = null;
+  saveState();
+  renderAuth();
+  navigate('home');
+}
+
+function getTplCode(t, idx){
+  const pfxMap = {wedding:'W', engagement:'E', katb:'K', henna:'H', bridal_shower:'S', baby:'B', gender_reveal:'G'};
+  const pfx = pfxMap[t.category] || 'T';
+  const sameCat = TEMPLATES.filter(x => x.category === t.category);
+  const pos = sameCat.findIndex(x => x.id === t.id);
+  const num = String((pos >= 0 ? pos : idx) + 1).padStart(2, '0');
+  return pfx + num;
+}
+function getCatLabel(catId){
+  const found = CATEGORIES.find(c => c.id === catId);
+  if (!found) return catId;
+  return lang === 'ar' ? found.ar : found.en;
+}
+function onTplSearch(val){
+  tplSearch = String(val || '').trim().toLowerCase();
+  renderCatalog();
+}
+function setTplSort(mode){
+  tplSort = mode;
+  const bn = $('sortNewest'), bp = $('sortPopular');
+  if (bn) bn.classList.toggle('active', mode === 'newest');
+  if (bp) bp.classList.toggle('active', mode === 'popular');
+  renderCatalog();
+}
+function resetTplFilters(){
+  activeCat = 'all';
+  tplSearch = '';
+  tplSort = 'newest';
+  const inp = $('tplSearchInput');
+  if (inp) inp.value = '';
+  const bn = $('sortNewest'), bp = $('sortPopular');
+  if (bn) bn.classList.add('active');
+  if (bp) bp.classList.remove('active');
+  renderCatalog();
+  if (typeof toast === 'function') toast(lang==='ar'?'تم إعادة ضبط التصفية':'Filters reset');
+}
+function renderCatalog(){
+  const inp = $('tplSearchInput');
+  if (inp) inp.placeholder = lang === 'ar' ? 'ابحث في القوالب...' : 'Search templates...';
+
+  const bn = $('sortNewest'), bp = $('sortPopular');
+  if (bn){ bn.textContent = lang==='ar'?'الأحدث':'Newest'; bn.classList.toggle('active', tplSort==='newest'); }
+  if (bp){ bp.textContent = lang==='ar'?'الأكثر مبيعاً':'Most Popular'; bp.classList.toggle('active', tplSort==='popular'); }
+
+  const pills = $('catPills');
+  pills.innerHTML = CATEGORIES.map(c =>
+    `<button type="button" class="cat-pill ${activeCat===c.id?'active':''}" onclick="setCat('${c.id}')">${esc(lang==='ar'?c.ar:c.en)}</button>`
+  ).join('');
+
+  let list = TEMPLATES.map((t, i) => ({t, i, code: getTplCode(t, i)}));
+  if (activeCat !== 'all') list = list.filter(x => x.t.category === activeCat);
+  if (tplSearch){
+    list = list.filter(x => {
+      const catObj = CATEGORIES.find(c => c.id === x.t.category);
+      const hay = [x.t.id, x.t.nameAr, x.t.nameEn, x.code, x.t.category, catObj?catObj.ar:'', catObj?catObj.en:''].join(' ').toLowerCase();
+      return hay.includes(tplSearch);
+    });
+  }
+  if (tplSort === 'popular'){
+    const popRank = {qasr_crystal:1, bustan_al_ward:2, layla_zomorod:3, bayad_al_yasmyn:4, cinematic_layl:5, aqd_ward_gold:6, fadda_al_qamar:7, remal_al_dhahab:8, farah_al_henna:9, noor_al_mawlood:10};
+    list.sort((a,b) => (popRank[a.t.id]||99) - (popRank[b.t.id]||99));
+  }
+
+  const countLine = $('tplCountLine');
+  if (countLine){
+    countLine.textContent = lang === 'ar'
+      ? `تم العثور على ${list.length} ${list.length===1?'قالب':'قوالب'}`
+      : `Found ${list.length} ${list.length===1?'template':'templates'}`;
+  }
+
+  const area = $('catalogArea');
+  if (!list.length){
+    area.innerHTML = `<div class="empty-box">
+      <div class="icon-badge amber">${SVG_ICONS.layers}</div>
+      <h3>${lang==='ar'?'لا توجد قوالب مطابقة حالياً':'No Matching Templates Found'}</h3>
+      <p class="muted" style="margin-top:8px;max-width:44ch;margin-inline:auto">${lang==='ar'?'جرّب كلمة بحث أخرى أو اختر تصنيف «الكل» لاستعراض جميع التصميمات.':'Try another search term or switch to All to view every template.'}</p>
+      <button type="button" class="btn btn-outline" style="margin-top:14px" onclick="resetTplFilters()">${lang==='ar'?'عرض جميع القوالب':'Show All Templates'}</button>
+    </div>`;
+  } else {
+    const eyeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    area.innerHTML = `<div class="catalog-grid">${list.map(({t, code}) => `
+      <div class="tpl-card">
+        <div class="phone-frame" style="--pf-pri:${esc((t.defaults&&t.defaults.accent&&t.id==='layla_zomorod')?'#123C30':'#5C1D32')};--pf-acc:${esc((t.defaults&&t.defaults.gold)||'#C49B55')}" onclick="previewTemplate('${t.id}')">
+          <span class="pf-island" aria-hidden="true"></span>
+          ${t.cover ? `<img src="${esc(t.cover)}" alt="${esc(lang==='ar'?t.nameAr:t.nameEn)}" loading="lazy"><div class="pf-glass"><div class="pf-seal"><span class="pf-mono">${(()=>{const s=String((t.fields&&t.fields.find(x=>x.id==='sealInitials')||{}).def||'ي · م');const p=s.split(/[·&|\/\-]+/).map(x=>x.trim()).filter(Boolean);return p.length>=2?`<b>${esc(p[0])}</b><i></i><b>${esc(p[1])}</b>`:`<b>${esc(p[0]||'ي')}</b>`;})()}</span><span class="pf-sub">${lang==='ar'?'افتح الدعوة':'Open'}</span></div></div>` : ''}
+        </div>
+        <div class="tpl-actions">
+          <button type="button" class="btn-choose" onclick="selectTemplate('${t.id}')">${lang==='ar'?'+ اختر':'+ Select'}</button>
+          <button type="button" class="btn-eye" onclick="previewTemplate('${t.id}')" title="${lang==='ar'?'معاينة':'Preview'}" aria-label="${lang==='ar'?'معاينة القالب':'Preview template'}">${eyeSvg}</button>
+        </div>
+        <div class="tpl-meta">
+          <span class="tpl-meta-title">${esc(code)} · ${esc(lang==='ar'?t.nameAr:t.nameEn)}</span>
+          <span class="tpl-meta-cat">${esc(getCatLabel(t.category))}</span>
+        </div>
+      </div>`).join('')}</div>`;
+  }
+
+  const sel = $('dTpl');
+  if (sel){
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">${lang==='ar'?'— اختر قالباً لفتح خاناته —':'— Select a template —'}</option>` +
+      TEMPLATES.map(t => `<option value="${esc(t.id)}">${esc(lang==='ar'?t.nameAr:t.nameEn)}</option>`).join('');
+    if (cur && TEMPLATES.some(x => x.id === cur)) sel.value = cur;
+  }
+}
+function setCat(c){ activeCat = c; renderCatalog(); }
+function openExternalPreviewModal(url, title){
+  const ov = $('invOverlay');
+  const sh = $('invShell');
+  sh.className = 'inv-shell';
+  sh.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;max-width:none;border-radius:0;padding:0;margin:0;background:#120d10;display:block;overflow:hidden;';
+  sh.innerHTML = `<div class="inv-ext-bar"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${lang==='ar'?'فتح في تبويب جديد':'Open in new tab'}</a></div>
+    <iframe title="${esc(title)}" src="${esc(url)}" style="width:100%;height:100%;border:0;display:block;background:#fff"></iframe>`;
+  ov.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function previewTemplate(id){
+  const tpl = TEMPLATES.find(x => x.id === id);
+  if (!tpl) return;
+  const customUrl = (templatePreviewUrls && templatePreviewUrls[id] || '').trim();
+  if (customUrl){
+    openExternalPreviewModal(customUrl, lang==='ar'?tpl.nameAr:tpl.nameEn);
+    return;
+  }
+  const vals = {};
+  tpl.fields.forEach(f => { vals[f.id] = f.def || ''; });
+  openInvModal({
+    id: 'preview_' + id, tplId: id, lang: vals.lang || lang,
+    name1: vals.name1, name2: vals.name2, datetime: vals.datetime,
+    venue: vals.venue, mapUrl: vals.mapUrl, phone: vals.phone,
+    schedule: (vals.schedule || '').split('\n').filter(Boolean),
+    rules: (vals.rules || '').split('\n').filter(Boolean),
+    message: vals.message, songUrl: '', custom: vals, rsvps: []
+  }, true);
+}
+function selectTemplate(id){
+  if (!currentUser){
+    pendingTplId = id;
+    toast(lang==='ar'?'سجّل الدخول أو أنشئ حساب مصمم أولاً لاختيار التصميم':'Sign in or create a designer account first');
+    return navigate('login');
+  }
+  cancelEditInvitation(true);
+  $('dTpl').value = id;
+  onSelectBuilderTemplate(id);
+  navigate('dashboard');
+}
+
+function renderFaq(){
+  $('faqList').innerHTML = FAQS.map((f, i) => `
+    <div class="faq-item ${i===0?'open':''}">
+      <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+        <span>${esc(lang==='ar'?f.arQ:f.enQ)}</span><span>+</span>
+      </button>
+      <div class="faq-a">${esc(lang==='ar'?f.arA:f.enA)}</div>
+    </div>`).join('');
+}
+
+function requestPack(name){
+  toast(lang==='ar'?`لطلب ${name} راسلنا أو تواصل عبر صفحة المساعدة لتفعيل الرصيد`:`Request ${name} via Support for activation`);
+  navigate('help');
+}
+
+
+let activeBuilderTpl = null;
+let draftMedia = {};
+let draftRemovedFields = {};
+let draftSections = {
+  families: true, story: true, saveTheDate: true, countdown: true,
+  schedule: true, rules: true, dressCode: true, detailsStrip: true,
+  wishes: true, rsvp: true
+};
+
+const SECTION_LABELS = {
+  families:     { ar: 'العائلات', en: 'Families' },
+  story:        { ar: 'حكايتنا', en: 'Our Story' },
+  saveTheDate:  { ar: 'احفظ الموعد', en: 'Save the Date' },
+  countdown:    { ar: 'العد التنازلي', en: 'Countdown' },
+  schedule:     { ar: 'برنامج السهرة', en: 'Schedule' },
+  rules:        { ar: 'تفاصيل الحضور', en: 'Rules' },
+  dressCode:    { ar: 'Dress Code', en: 'Dress Code' },
+  detailsStrip: { ar: 'صورة القاعة', en: 'Venue Strip' },
+  wishes:       { ar: 'الأمنيات', en: 'Wishes' },
+  rsvp:         { ar: 'تأكيد الحضور', en: 'RSVP' }
+};
+
+const FIELD_TO_SECTION = {
+  families: 'families',
+  storyTitle: 'story',
+  storyText: 'story',
+  storyImage: 'story',
+  schedule: 'schedule',
+  rules: 'rules',
+  dressCodeText: 'dressCode',
+  detailsStripImage: 'detailsStrip'
+};
+
+const PALETTES_BY_TPL = {"qasr_crystal": [{"ar": "عنابي وذهبي", "en": "Burgundy & Gold", "primary": "#5C1D32", "gold": "#C49B55", "text": "#3B282E"}, {"ar": "زمردي وذهبي", "en": "Emerald & Gold", "primary": "#154734", "gold": "#C6A358", "text": "#24312B"}, {"ar": "كحلي ملكي", "en": "Royal Navy", "primary": "#1B2A4A", "gold": "#C9A96E", "text": "#283142"}, {"ar": "شامبين وموكا", "en": "Mocha & Champagne", "primary": "#5A3A2E", "gold": "#C5A06C", "text": "#3A2C26"}], "layla_zomorod": [{"ar": "زمردي وذهبي", "en": "Emerald & Gold", "primary": "#123C30", "gold": "#C9A45C", "text": "#22302B"}, {"ar": "عنابي ملكي", "en": "Royal Burgundy", "primary": "#5C1D32", "gold": "#C49B55", "text": "#3B282E"}, {"ar": "كحلي وذهبي", "en": "Navy & Gold", "primary": "#1B2E4B", "gold": "#C8A665", "text": "#243040"}, {"ar": "زيتوني وعاجي", "en": "Olive & Ivory", "primary": "#3F4B2C", "gold": "#B89E68", "text": "#2D3326"}], "harir_burgundy": [{"ar": "شامبين على برجندي", "en": "Champagne on Burgundy", "primary": "#E2C391", "gold": "#C9A15F", "text": "#F5ECE6"}, {"ar": "ذهبي ملكي", "en": "Royal Gold", "primary": "#E6C77A", "gold": "#C89F48", "text": "#F8F0E5"}, {"ar": "وردي لؤلؤي", "en": "Pearl Blush", "primary": "#F0CFD2", "gold": "#D4A89F", "text": "#F9F2F2"}, {"ar": "فضي على عنابي", "en": "Silver Silk", "primary": "#DFE3E8", "gold": "#B8C0CA", "text": "#F4F5F7"}], "lulu_porcelain": [{"ar": "أزرق لؤلؤي وفضي", "en": "Dusty Blue & Pearl", "primary": "#2C4B66", "gold": "#A9B8C7", "text": "#263440"}, {"ar": "كحلي وشمبانيا", "en": "Navy & Champagne", "primary": "#1E344D", "gold": "#C8B189", "text": "#222E3A"}, {"ar": "سماوي ورمادي", "en": "Mist & Slate", "primary": "#3E5C73", "gold": "#B5C2CE", "text": "#2B3842"}, {"ar": "أخضر ضبابي", "en": "Seafoam Sage", "primary": "#355754", "gold": "#A9BCB9", "text": "#253836"}], "harir_kuhli": [{"ar": "كحلي ملكي وذهبي", "en": "Royal Navy & Gold", "primary": "#E6C891", "gold": "#C9A35E", "text": "#F2ECE2"}, {"ar": "فضي على كحلي", "en": "Silver on Navy", "primary": "#DCE3EC", "gold": "#9FB0C4", "text": "#EEF2F7"}, {"ar": "شامبين دافئ", "en": "Warm Champagne", "primary": "#EBD4AE", "gold": "#CFA869", "text": "#F5EFE6"}, {"ar": "وردي ذهبي", "en": "Rose Gold Night", "primary": "#E8BDB8", "gold": "#CD9C95", "text": "#F5ECEB"}], "thurya_blush": [{"ar": "وردي وبرونزي", "en": "Blush & Bronze", "primary": "#7A4254", "gold": "#B68B7A", "text": "#3D2B31"}, {"ar": "عنابي وذهبي", "en": "Burgundy & Gold", "primary": "#5C1D32", "gold": "#C49B55", "text": "#3B282E"}, {"ar": "موف ولؤلؤي", "en": "Mauve & Pearl", "primary": "#5E3F5B", "gold": "#BEA08E", "text": "#362835"}, {"ar": "شامبين ودافئ", "en": "Champagne Rose", "primary": "#785348", "gold": "#C8A474", "text": "#3C2D27"}], "qasr_al_tawous": [{"ar": "أزرق الطاووس", "en": "Peacock Navy", "primary": "#1F354D", "gold": "#C49B56", "text": "#2B3B31"}, {"ar": "زمردي وذهبي", "en": "Emerald & Gold", "primary": "#1A4A3A", "gold": "#C6A258", "text": "#24332C"}, {"ar": "عنابي ملكي", "en": "Royal Burgundy", "primary": "#5C1D32", "gold": "#C49B55", "text": "#3B282E"}, {"ar": "توفي وبيج", "en": "Warm Mocha", "primary": "#5A3D2B", "gold": "#C8A464", "text": "#3A2D25"}]};
+const PALETTE_PRESETS = [
+  { ar: 'عنابي وذهبي', en: 'Burgundy & Gold', primary: '#5C1D32', gold: '#C49B55', text: '#3B282E' },
+  { ar: 'زمردي وذهبي', en: 'Emerald & Gold', primary: '#154734', gold: '#C6A358', text: '#24312B' },
+  { ar: 'كحلي ملكي', en: 'Royal Navy', primary: '#1B2A4A', gold: '#C9A96E', text: '#283142' },
+  { ar: 'شامبين وموكا', en: 'Mocha & Champagne', primary: '#5A3A2E', gold: '#C5A06C', text: '#3A2C26' }
+];
+
+const FIELD_HINTS = {
+  sealInitials: { ar: 'لو سبته فاضي هيتكوّن تلقائياً من أول حرف من اسم العريس والعروسة', en: 'Auto-generated from initials if empty' },
+  schedule: { ar: 'كل فقرة في سطر بصيغة: الوقت - عنوان الفقرة', en: 'One per line: Time - Activity' },
+  rules: { ar: 'اكتب كل ملاحظة في سطر منفصل', en: 'One note per line' },
+  songUrl: { ar: 'يدعم رابط مباشر MP3 / M4A أو ارفع ملف من الخانة التالية', en: 'Direct MP3/M4A URL or upload below' },
+  studioBrand: { ar: 'اتركه فارغاً لإخفاء التوقيع أسفل الدعوة تماماً', en: 'Leave empty to hide footer credit' }
+};
+
+function onSelectBuilderTemplate(tplId){
+  const form = $('dynamicBuilderForm');
+  const slot = $('dynamicFieldsSlot');
+  const tpl = TEMPLATES.find(x => x.id === tplId);
+  activeBuilderTpl = tpl || null;
+  draftMedia = {};
+  draftRemovedFields = {};
+  draftSections = {
+    families: true, story: true, saveTheDate: true, countdown: true,
+    schedule: true, rules: true, dressCode: true, detailsStrip: true,
+    wishes: true, rsvp: true
+  };
+  if (!tpl){ form.classList.add('hidden'); slot.innerHTML = ''; return; }
+  renderBuilderUI();
+  form.classList.remove('hidden');
+}
+
+function renderBuilderUI(){
+  const slot = $('dynamicFieldsSlot');
+  const tpl = activeBuilderTpl;
+  if (!tpl || !slot) return;
+
+  // Preserve current typed values before re-rendering
+  const curVals = {};
+  tpl.fields.forEach(f => {
+    const el = $('bf_' + f.id);
+    if (el && f.type !== 'image' && f.type !== 'audio') curVals[f.id] = el.value;
+  });
+
+  const removedCount = Object.values(draftRemovedFields).filter(Boolean).length;
+  const hiddenSecCount = Object.values(draftSections).filter(v => !v).length;
+
+  const toolbarHtml = `
+    <div class="b-toolbar">
+      <div class="b-toolbar-title">
+        ${lang==='ar'
+          ? `أدوات المصمم · ${tpl.fields.length - removedCount}/${tpl.fields.length} خانة مفعّلة${hiddenSecCount ? ` · ${hiddenSecCount} قسم مخفي` : ''}`
+          : `Designer Tools · ${tpl.fields.length - removedCount}/${tpl.fields.length} active`}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${removedCount ? `<button type="button" class="b-mini-btn" onclick="restoreAllFields()">${lang==='ar'?'استرجاع كل الخانات':'Restore all fields'}</button>` : ''}
+        <button type="button" class="b-mini-btn danger" onclick="resetBuilderDefaults()">${lang==='ar'?'إعادة ضبط الافتراضي':'Reset defaults'}</button>
+      </div>
+    </div>`;
+
+  const secBarHtml = `
+    <div class="b-sec-bar">
+      <div class="b-sec-head">
+        <span>${lang==='ar'?'أقسام الدعوة (اضغط لإظهار أو إخفاء أي قسم فوراً)':'Invitation Sections (click to toggle)'}</span>
+      </div>
+      <div class="b-sec-pills">
+        ${Object.entries(SECTION_LABELS).map(([k, lbl]) => {
+          const on = draftSections[k] !== false;
+          return `<button type="button" class="b-sec-pill ${on?'on':''}" onclick="toggleBuilderSection('${k}')">${on?'✓':'×'} ${esc(lang==='ar'?lbl.ar:lbl.en)}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  const palettesHtml = `
+    <div class="b-palettes">
+      <span style="font-size:12px;font-weight:800;color:var(--muted)">${lang==='ar'?'توليفات ألوان جاهزة:':'Quick Palettes:'}</span>
+      ${(PALETTES_BY_TPL[tpl.id] || PALETTE_PRESETS).map((p, idx) => `
+        <button type="button" class="b-pal-btn" onclick="applyPalettePreset(${idx})">
+          <span class="b-pal-dots"><i style="background:${p.primary}"></i><i style="background:${p.gold}"></i><i style="background:${p.text}"></i></span>
+          ${esc(lang==='ar'?p.ar:p.en)}
+        </button>`).join('')}
+    </div>`;
+
+  const groups = {};
+  tpl.fields.forEach(f => {
+    const g = lang === 'ar' ? f.groupAr : f.groupEn;
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(f);
+  });
+
+  const groupsHtml = Object.entries(groups).map(([gName, items], idx) => `
+    <details class="b-group" ${idx === 0 || idx === 1 ? 'open' : ''}>
+      <summary><span>${esc(gName)} <small style="color:var(--muted);font-weight:600">(${items.filter(x=>!draftRemovedFields[x.id]).length}/${items.length})</small></span></summary>
+      <div class="b-group-body form-2">${items.map(f => renderFieldInput(f, curVals[f.id])).join('')}</div>
+    </details>`).join('');
+
+  slot.innerHTML = toolbarHtml + secBarHtml + palettesHtml + groupsHtml;
+}
+
+function renderFieldInput(f, overrideVal){
+  const lbl = esc(lang === 'ar' ? f.labelAr : f.labelEn);
+  const id = 'bf_' + f.id;
+  const removed = !!draftRemovedFields[f.id];
+  const spanAll = (f.type === 'textarea') ? ' span-all' : '';
+  const hint = FIELD_HINTS[f.id] ? `<div class="b-hint">${esc(lang==='ar'?FIELD_HINTS[f.id].ar:FIELD_HINTS[f.id].en)}</div>` : '';
+  const val = (overrideVal !== undefined) ? overrideVal : (f.def || '');
+
+  const actions = removed
+    ? `<button type="button" class="b-act restore" onclick="toggleFieldRemoved('${f.id}')">${lang==='ar'?'↩ استرجاع':'↩ Restore'}</button>`
+    : `${f.type !== 'color' ? `<button type="button" class="b-act" onclick="clearSingleField('${f.id}')" title="${lang==='ar'?'تفريغ':'Clear'}">${lang==='ar'?'مسح':'Clear'}</button>` : ''}
+       <button type="button" class="b-act del" onclick="toggleFieldRemoved('${f.id}')" title="${lang==='ar'?'إزالة من الدعوة':'Remove from invite'}">${lang==='ar'?'× حذف':'× Remove'}</button>`;
+
+  if (removed){
+    return `
+      <div class="b-field-card is-removed${spanAll}">
+        <div class="b-field-top"><span class="b-field-lbl">${lbl}</span><div class="b-field-actions">${actions}</div></div>
+        <div class="b-removed-note">${lang==='ar'?'تم حذف هذه الخانة — لن تظهر في الدعوة':'Removed — hidden in invitation'}</div>
+      </div>`;
+  }
+
+  let inputHtml = '';
+  if (f.type === 'select'){
+    inputHtml = `<select id="${id}">${f.options.map(o=>`<option value="${esc(o.v)}" ${o.v===val?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`;
+  } else if (f.type === 'textarea'){
+    inputHtml = `<textarea id="${id}" rows="2">${esc(val)}</textarea>`;
+  } else if (f.type === 'color'){
+    const hexVal = esc(val || '#5C1D32');
+    inputHtml = `<div class="b-color-row">
+      <input id="${id}" type="color" value="${hexVal}" oninput="const h=document.getElementById('hex_${f.id}');if(h)h.textContent=this.value.toUpperCase();">
+      <span class="b-hex" id="hex_${f.id}">${hexVal.toUpperCase()}</span>
+    </div>`;
+  } else if (f.type === 'image' || f.type === 'audio'){
+    const acc = f.type === 'image' ? 'image/*' : 'audio/*';
+    const hasFile = !!draftMedia[f.id];
+    inputHtml = `<input id="${id}" type="file" accept="${acc}" onchange="handleMediaField('${f.id}',this,'${f.type}')">` +
+      (hasFile ? `<div class="b-media-stat">${f.type==='image'?`<img class="b-media-thumb" src="${draftMedia[f.id]}" alt="">`:'🎵'}<span>${lang==='ar'?'تم رفع الملف بنجاح':'Uploaded'}</span></div>` : '');
+  } else {
+    const tp = f.type === 'datetime' ? 'datetime-local' : (f.type === 'url' ? 'url' : 'text');
+    inputHtml = `<input id="${id}" type="${tp}" value="${esc(val)}">`;
+  }
+
+  return `
+    <div class="b-field-card${spanAll}">
+      <div class="b-field-top"><span class="b-field-lbl">${lbl}</span><div class="b-field-actions">${actions}</div></div>
+      ${inputHtml}
+      ${hint}
+    </div>`;
+}
+
+function toggleFieldRemoved(fid){
+  draftRemovedFields[fid] = !draftRemovedFields[fid];
+  const sec = FIELD_TO_SECTION[fid];
+  if (sec && draftRemovedFields[fid]){
+    // If all fields belonging to that section are removed, auto-hide the section pill too
+    const siblings = Object.entries(FIELD_TO_SECTION).filter(([, s]) => s === sec).map(([k]) => k);
+    if (siblings.every(k => draftRemovedFields[k])) draftSections[sec] = false;
+  } else if (sec && !draftRemovedFields[fid]){
+    draftSections[sec] = true;
+  }
+  renderBuilderUI();
+}
+
+function toggleBuilderSection(sec){
+  draftSections[sec] = !(draftSections[sec] !== false);
+  renderBuilderUI();
+}
+
+function clearSingleField(fid){
+  if (draftMedia[fid]){ delete draftMedia[fid]; renderBuilderUI(); return; }
+  const el = $('bf_' + fid);
+  if (el) el.value = '';
+}
+
+function restoreAllFields(){
+  draftRemovedFields = {};
+  Object.keys(draftSections).forEach(k => draftSections[k] = true);
+  renderBuilderUI();
+  toast(lang==='ar'?'تم استرجاع جميع الخانات والأقسام':'All fields restored');
+}
+
+function applyPalettePreset(idx){
+  const list = (activeBuilderTpl && PALETTES_BY_TPL[activeBuilderTpl.id]) || PALETTE_PRESETS;
+  const p = list[idx];
+  if (!p) return;
+  const setCol = (id, v) => {
+    const el = $('bf_' + id);
+    if (el) el.value = v;
+    const h = $('hex_' + id);
+    if (h) h.textContent = v.toUpperCase();
+  };
+  setCol('accent', p.primary);
+  setCol('goldAccent', p.gold);
+  setCol('textColor', p.text);
+  toast(lang==='ar'?`تم تطبيق ألوان: ${p.ar}`:`Applied ${p.en}`);
+}
+
+function resetBuilderDefaults(){
+  if (!activeBuilderTpl) return;
+  draftMedia = {};
+  draftRemovedFields = {};
+  Object.keys(draftSections).forEach(k => draftSections[k] = true);
+  const slot = $('dynamicFieldsSlot');
+  if (slot) slot.innerHTML = '';
+  renderBuilderUI();
+  // Reset every input back to field default
+  activeBuilderTpl.fields.forEach(f => {
+    const el = $('bf_' + f.id);
+    if (el && f.type !== 'image' && f.type !== 'audio') el.value = f.def || '';
+    const h = $('hex_' + f.id);
+    if (h && f.def) h.textContent = f.def.toUpperCase();
+  });
+  toast(lang==='ar'?'تمت إعادة ضبط كل الخانات للافتراضي':'Reset to defaults');
+}
+
+function handleMediaField(fid, input, kind){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 3.5 * 1024 * 1024){ toast(lang==='ar'?'الحجم أكبر من 3.5MB':'File > 3.5MB'); input.value=''; return; }
+  const r = new FileReader();
+  r.onload = () => { draftMedia[fid] = r.result; renderBuilderUI(); toast(lang==='ar'?'تم رفع الملف بنجاح':'File ready'); };
+  r.readAsDataURL(file);
+}
+
+function handleSongUpload(input){
+  const f = input.files && input.files[0];
+  if (!f) return;
+  if (f.size > 3.5 * 1024 * 1024){
+    toast(lang==='ar'?'حجم الملف أكبر من 3.5MB، استخدم رابط MP3 مباشر':'File > 3.5MB, use direct URL');
+    input.value = '';
+    return;
+  }
+  const r = new FileReader();
+  r.onload = () => { draftSongData = r.result; toast(lang==='ar'?'تم تجهيز الأغنية لهذه الدعوة':'Song ready'); };
+  r.readAsDataURL(f);
+}
+
+function collectDraft(){
+  const tpl = activeBuilderTpl || TEMPLATES[0];
+  const vals = {};
+  const removed = Object.assign({}, draftRemovedFields);
+  tpl.fields.forEach(f => {
+    if (removed[f.id]){ vals[f.id] = ''; return; }
+    if (f.type === 'image' || f.type === 'audio') vals[f.id] = draftMedia[f.id] || '';
+    else { const el = $('bf_' + f.id); vals[f.id] = el ? el.value.trim() : ''; }
+  });
+  return {
+    id: 'inv_' + Date.now(),
+    ownerId: currentUser ? currentUser.id : 'draft',
+    tplId: tpl.id,
+    lang: vals.lang || 'ar',
+    name1: vals.name1 || '',
+    name2: vals.name2 || '',
+    datetime: vals.datetime || '',
+    venue: vals.venue || '',
+    mapUrl: vals.mapUrl || '',
+    phone: vals.phone || '',
+    schedule: removed.schedule ? [] : (vals.schedule || '').split('\n').filter(Boolean),
+    rules: removed.rules ? [] : (vals.rules || '').split('\n').filter(Boolean),
+    message: vals.message || '',
+    songUrl: vals.songFile || vals.songUrl || '',
+    custom: vals,
+    removedFields: removed,
+    sections: Object.assign({}, draftSections),
+    rsvps: []
+  };
+}
+
+function previewDraft(){ openInvModal(collectDraft(), true); }
+
+function getBaseShareUrl(){
+  try{ return location.origin + location.pathname; }catch(e){ return ''; }
+}
+function getGuestUrl(invId){
+  const base = getBaseShareUrl();
+  return base && base.startsWith('http') ? `${base}?inv=${encodeURIComponent(invId)}` : `#inv=${encodeURIComponent(invId)}`;
+}
+function getStatsUrl(invId){
+  const base = getBaseShareUrl();
+  return base && base.startsWith('http') ? `${base}?stats=${encodeURIComponent(invId)}` : `#stats=${encodeURIComponent(invId)}`;
+}
+function copyTextValue(text, msgAr, msgEn){
+  const ok = () => toast(lang==='ar'?msgAr:msgEn);
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok).catch(() => fallbackCopy(text, ok));
+  } else fallbackCopy(text, ok);
+}
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+  if (cb) cb();
+}
+function copyGuestLink(invId){
+  copyTextValue(getGuestUrl(invId), 'تم نسخ رابط الضيوف بنجاح', 'Guest link copied');
+}
+function copyStatsLink(invId){
+  copyTextValue(getStatsUrl(invId), 'تم نسخ رابط إحصائيات العميل بنجاح', 'Client stats link copied');
+}
+function copyCurrentStatsLink(){
+  if (activeStatsId) copyStatsLink(activeStatsId);
+}
+
+function editInvitation(id){
+  const inv = invitations.find(i => i.id === id);
+  if (!inv) return;
+  if (currentUser && inv.ownerId !== currentUser.id && !isOwner()){
+    toast(lang==='ar'?'لا يمكنك تعديل دعوة لا تخص حسابك':'Not allowed');
+    return;
+  }
+  editingInvId = inv.id;
+  $('dTpl').value = inv.tplId || TEMPLATES[0].id;
+  onSelectBuilderTemplate(inv.tplId || TEMPLATES[0].id);
+
+  // Restore sections & removed fields & media
+  if (inv.sections && typeof inv.sections === 'object') draftSections = Object.assign({}, draftSections, inv.sections);
+  draftRemovedFields = Object.assign({}, inv.removedFields || {});
+  draftMedia = {};
+  const tpl = activeBuilderTpl;
+  if (tpl && inv.custom){
+    tpl.fields.forEach(f => {
+      if ((f.type === 'image' || f.type === 'audio') && inv.custom[f.id]){
+        draftMedia[f.id] = inv.custom[f.id];
+      }
+    });
+  }
+  renderBuilderUI();
+
+  // Fill typed values after DOM renders
+  if (tpl && inv.custom){
+    tpl.fields.forEach(f => {
+      if (f.type === 'image' || f.type === 'audio') return;
+      const el = $('bf_' + f.id);
+      if (el && inv.custom[f.id] !== undefined) el.value = inv.custom[f.id];
+    });
+  }
+  updateEditModeUI();
+  const titleEl = $('dashEditingText');
+  if (titleEl){
+    const label = inv.name2 ? `${inv.name1} & ${inv.name2}` : (inv.name1 || inv.tplId);
+    titleEl.textContent = lang==='ar'
+      ? `أنت تعدّل الدعوة المنشورة: ${label} — الحفظ لن يخصم أي رصيد إضافي`
+      : `Editing published invite: ${label} — saving costs 0 extra credits`;
+  }
+  const form = $('dynamicBuilderForm');
+  if (form) form.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function cancelEditInvitation(silent){
+  editingInvId = null;
+  updateEditModeUI();
+  if (!silent) toast(lang==='ar'?'تم إلغاء وضع التعديل':'Edit mode cancelled');
+}
+
+function updateEditModeUI(){
+  const banner = $('dashEditingBanner');
+  const btn = $('btnSubmitInv');
+  if (banner) banner.classList.toggle('hidden', !editingInvId);
+  if (btn){
+    if (editingInvId){
+      btn.textContent = lang==='ar' ? 'حفظ التعديلات على الدعوة (مجاناً)' : 'Save Changes (Free)';
+    } else {
+      btn.textContent = lang==='ar' ? 'حفظ وإصدار الرابطين' : 'Save & Issue Both Links';
+    }
+  }
+}
+
+function issueInvitation(e){
+  e.preventDefault();
+  if (!currentUser) return navigate('login');
+
+  // Post-publish editing: ALWAYS allowed even with 0 credits or deactivated account!
+  if (editingInvId){
+    const idx = invitations.findIndex(i => i.id === editingInvId);
+    if (idx === -1){ editingInvId = null; updateEditModeUI(); return; }
+    const oldInv = invitations[idx];
+    const updated = collectDraft();
+    updated.id = oldInv.id;
+    updated.ownerId = oldInv.ownerId;
+    updated.rsvps = Array.isArray(oldInv.rsvps) ? oldInv.rsvps : [];
+    updated.createdAt = oldInv.createdAt || new Date().toISOString();
+    updated.updatedAt = new Date().toISOString();
+    invitations[idx] = updated;
+    editingInvId = null;
+    draftSongData = '';
+    saveState();
+    updateEditModeUI();
+    renderDashboard();
+    toast(lang==='ar'?'تم حفظ التعديلات على الدعوة بنجاح بدون خصم رصيد':'Invitation updated with no extra credit deducted');
+    return;
+  }
+
+  // New publish: requires active account AND available credit (or unlimited)
+  if (!currentUser.active){
+    toast(lang==='ar'?'يمكنك المعاينة مجاناً الآن، ولكن الحفظ وإصدار الروابط يتطلب تفعيل الحساب من الإدارة':'Preview is free, but publishing requires account activation');
+    return;
+  }
+  if (!currentUser.unlimited && (currentUser.credits || 0) <= 0){
+    toast(lang==='ar'?'رصيدك غير كافٍ لإصدار دعوة جديدة — يمكنك المعاينة أو تعديل دعواتك السابقة بحرية':'No credits left for a new invite — you can still preview or edit issued invites');
+    return;
+  }
+
+  const inv = collectDraft();
+  inv.createdAt = new Date().toISOString();
+  inv.updatedAt = inv.createdAt;
+  invitations.unshift(inv);
+  if (!currentUser.unlimited){
+    currentUser.credits = Math.max(0, (currentUser.credits || 0) - 1);
+    const idx = users.findIndex(u => u.id === currentUser.id);
+    if (idx > -1) users[idx] = currentUser;
+  }
+  draftSongData = '';
+  saveState();
+  renderDashboard();
+  toast(lang==='ar'?'تم إصدار الدعوة والرابطين بنجاح':'Invitation & links issued');
+}
+
+function getPlanLabel(u){
+  if (u.unlimited) return lang==='ar'?'إدارة ∞':'Admin ∞';
+  if (u.plan === 'starter') return 'Starter (25)';
+  if (u.plan === 'pro') return 'Pro (60)';
+  if (u.plan === 'vip') return 'Agency VIP (100)';
+  if (u.plan === 'custom') return lang==='ar'?'باقة مخصصة':'Custom Pack';
+  return lang==='ar'?'بدون باقة':'No Plan';
+}
+
+function renderDashboard(){
+  if (!currentUser) return;
+  $('dashUserTitle').textContent = currentUser.name;
+  const creditsText = currentUser.unlimited ? '∞' : (currentUser.credits || 0);
+  $('dashBadges').innerHTML = `
+    <span class="status-pill ${currentUser.active?'ok':'wait'}">${currentUser.active?(lang==='ar'?'الحساب مفعّل':'Active'):(lang==='ar'?'بانتظار التفعيل':'Pending Activation')}</span>
+    <span class="plan-badge ${esc(currentUser.plan || 'none')}">${esc(getPlanLabel(currentUser))}</span>
+    <span class="credit-pill">${lang==='ar'?'الرصيد:':'Credits:'} ${creditsText}</span>`;
+
+  const banner = $('dashStatusBanner');
+  if (banner){
+    if (!currentUser.active){
+      banner.innerHTML = `<div class="dash-notice warn"><span>${lang==='ar'?'حسابك غير مفعّل بعد: يمكنك تجربة أي قالب والقيام بالمعاينة الحية بحرية، بينما يتطلب الحفظ وإصدار الروابط تفعيل الحساب وشحن رصيد من الإدارة.':'Account pending activation: you can design and preview freely, while publishing requires activation.'}</span><button class="btn btn-sm btn-outline" onclick="navigate('pricing')">${lang==='ar'?'عرض الباقات':'View Plans'}</button></div>`;
+    } else if (!currentUser.unlimited && (currentUser.credits || 0) <= 0){
+      banner.innerHTML = `<div class="dash-notice warn"><span>${lang==='ar'?'انتهى رصيدك الحالي: لا يمكنك إصدار دعوة جديدة الآن، لكن يمكنك المعاينة بحرية ونسخ روابط وتعديل جميع دعواتك الصادرة سابقاً في أي وقت.':'Credits exhausted: you cannot issue new invites right now, but you can still preview, copy links, and edit all previously issued invites anytime.'}</span><button class="btn btn-sm btn-outline" onclick="navigate('pricing')">${lang==='ar'?'شحن رصيد جديد':'Top Up Credits'}</button></div>`;
+    } else {
+      banner.innerHTML = '';
+    }
+  }
+  updateEditModeUI();
+
+  const mine = invitations.filter(i => i.ownerId === currentUser.id);
+  const list = $('issuedList');
+  if (!mine.length){
+    list.innerHTML = `<div class="empty-box"><p class="muted">${lang==='ar'?'لم تصدر أي دعوات بعد. اختر قالباً بالأعلى للتخصيص والمعاينة أو الإصدار.':'No invitations issued yet.'}</p></div>`;
+    return;
+  }
+  list.innerHTML = mine.map(inv => {
+    const tplObj = TEMPLATES.find(t => t.id === inv.tplId);
+    const tplName = tplObj ? (lang==='ar'?tplObj.nameAr:tplObj.nameEn) : (inv.tplId || '');
+    const title = inv.name1 ? `${esc(inv.name1)}${inv.name2?' &amp; '+esc(inv.name2):''}` : esc(tplName);
+    const rsvpCount = Array.isArray(inv.rsvps) ? inv.rsvps.length : 0;
+    return `
+    <div class="inv-card-item">
+      <div>
+        <strong style="font-size:16px">${title}</strong>
+        <div class="small muted">${esc(tplName)} · ${esc(inv.venue || (lang==='ar'?'بدون قاعة محددة':'No venue'))} · ${rsvpCount} ${lang==='ar'?'رد':'replies'}</div>
+      </div>
+      <div class="inv-row-actions">
+        <button class="btn btn-outline btn-sm" type="button" onclick="editInvitation('${inv.id}')">${lang==='ar'?'تعديل الدعوة':'Edit'}</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="openInvById('${inv.id}')">${lang==='ar'?'معاينة الضيف':'Preview Guest'}</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="copyGuestLink('${inv.id}')">${lang==='ar'?'نسخ رابط الضيوف':'Copy Guest Link'}</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="openStats('${inv.id}')">${lang==='ar'?'إحصائيات العميل':'Client Stats'}</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="copyStatsLink('${inv.id}')">${lang==='ar'?'نسخ رابط الإحصائيات':'Copy Stats Link'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openInvById(id){
+  const inv = invitations.find(i => i.id === id);
+  if (inv) openInvModal(inv, false);
+}
+
+
+function decodeUtf8Base64(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function buildQasrCrystalSrcdoc(inv, isPreview){
+  const tid = inv.tplId || 'qasr_crystal';
+  const rawB64 = (typeof TPL_SRCDOC_B64 === 'object' && TPL_SRCDOC_B64[tid]) ? TPL_SRCDOC_B64[tid] : '';
+  let html = decodeUtf8Base64(rawB64);
+  const c = inv.custom || {};
+  const ar = inv.lang !== 'en';
+  const dt = inv.datetime ? new Date(inv.datetime) : null;
+
+  const rem = inv.removedFields || {};
+  const patch = {};
+  if (inv.sections && typeof inv.sections === 'object') patch.sections = inv.sections;
+  if (inv.name1) patch.groomName = inv.name1;
+  if (inv.name2) patch.brideName = inv.name2;
+  if (inv.datetime) patch.eventDateISO = inv.datetime;
+  if (dt && !isNaN(dt)){
+    try{
+      patch.displayDateAr = dt.toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      patch.displayTimeAr = dt.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' });
+    }catch(e){}
+  }
+  if (inv.venue) patch.venueName = inv.venue;
+  if (c.venueAddr) patch.city = c.venueAddr;
+  if (inv.mapUrl) patch.mapUrl = inv.mapUrl;
+  if (inv.phone){
+    patch.contactPhone = inv.phone;
+    patch.whatsappNumber = inv.phone;
+  }
+  if (inv.message) patch.invitationText = inv.message;
+  if (inv.songUrl) patch.musicUrl = inv.songUrl;
+  if (c.eyebrow) patch.eyebrow = c.eyebrow;
+  if (c.families) patch.familiesText = c.families;
+  if (c.subtitle) patch.subtitle = c.subtitle;
+  if (c.gratitudeText) patch.gratitudeText = c.gratitudeText;
+  if (c.storyTitle) patch.storyTitle = c.storyTitle;
+  if (c.storyText) patch.storyText = c.storyText;
+  if (c.dressCodeText) patch.dressCodeText = c.dressCodeText;
+  if (c.closingMessage) patch.closingMessage = c.closingMessage;
+  const gList = [c.gallery1, c.gallery2].filter(Boolean);
+  if (gList.length) patch.galleryImages = gList;
+
+  if (c.sealInitials) patch.sealInitials = c.sealInitials.replace(/\s*&\s*/g, ' · ');
+  else if (inv.name1 && inv.name2){
+    patch.sealInitials = inv.name1.trim()[0] + ' · ' + inv.name2.trim()[0];
+  }
+  if (c.studioBrand !== undefined) patch.designerCredit = c.studioBrand;
+
+  if (Array.isArray(inv.schedule) && inv.schedule.length){
+    patch.schedule = inv.schedule.map(line => {
+      const parts = String(line).split(/\s*[-–—]\s*/);
+      if (parts.length >= 2) return { time: parts[0].trim(), title: parts.slice(1).join(' - ').trim() };
+      return { time: '', title: String(line).trim() };
+    });
+  }
+  if (Array.isArray(inv.rules) && inv.rules.length){
+    patch.rules = inv.rules.map(r => String(r).trim()).filter(Boolean);
+  }
+
+  const themePatch = {};
+  if (c.accent && /^#[0-9a-fA-F]{3,8}$/.test(c.accent)) themePatch.primary = c.accent;
+  if (c.goldAccent && /^#[0-9a-fA-F]{3,8}$/.test(c.goldAccent)) themePatch.accent = c.goldAccent;
+  if (c.textColor && /^#[0-9a-fA-F]{3,8}$/.test(c.textColor)) themePatch.textBody = c.textColor;
+  if (Object.keys(themePatch).length) patch.theme = themePatch;
+
+  if (c.bgFile) patch.bgImage = c.bgFile;
+  if (c.photoFile) patch.coupleHeroImage = c.photoFile;
+  if (c.storyImage) patch.storyImage = c.storyImage;
+  if (c.detailsStripImage) patch.detailsStripImage = c.detailsStripImage;
+
+  // Explicitly clear any field the designer chose to remove so defaults don't reappear
+  const remMap = {
+    sealInitials: 'sealInitials', eyebrow: 'eyebrow', subtitle: 'subtitle',
+    name1: 'groomName', name2: 'brideName', families: 'familiesText',
+    message: 'invitationText', gratitudeText: 'gratitudeText',
+    datetime: 'eventDateISO', venue: 'venueName', venueAddr: 'city',
+    mapUrl: 'mapUrl', storyTitle: 'storyTitle', storyText: 'storyText',
+    dressCodeText: 'dressCodeText', closingMessage: 'closingMessage', phone: 'contactPhone', studioBrand: 'designerCredit',
+    songUrl: 'musicUrl', bgFile: 'bgImage', photoFile: 'coupleHeroImage',
+    storyImage: 'storyImage', detailsStripImage: 'detailsStripImage'
+  };
+  Object.entries(remMap).forEach(([fid, cfgKey]) => {
+    if (rem[fid]) patch[cfgKey] = '';
+  });
+  if (rem.datetime){ patch.displayDateAr = ''; patch.displayTimeAr = ''; }
+  if (rem.phone) patch.whatsappNumber = '';
+  if (rem.schedule) patch.schedule = [];
+  if (rem.rules) patch.rules = [];
+  if (rem.photoFile) patch.coupleHeroImage = '';
+  if (rem.storyImage) patch.storyImage = '';
+  if (rem.detailsStripImage) patch.detailsStripImage = '';
+  if (rem.gallery1 && rem.gallery2) patch.galleryImages = [];
+
+  // Serialize patch safely for inline script injection
+  const patchJson = JSON.stringify(patch).replace(/<\//g, '<\\/');
+
+  // Replace cfg initialization line inside qasr-crystal-preview.html so live edits always win
+  const cfgLine = 'let cfg = Object.assign({}, window.INVITE_CONFIG || {}, JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}"));';
+  const replacement = (
+    'const __omniPatch = ' + patchJson + ';\n' +
+    'const __omniBase = window.INVITE_CONFIG || {};\n' +
+    'let cfg = Object.assign({}, __omniBase, __omniPatch, { theme: Object.assign({}, __omniBase.theme || {}, __omniPatch.theme || {}), sections: Object.assign({}, __omniBase.sections || {}, __omniPatch.sections || {}) });\n'
+  );
+  if (html.includes(cfgLine)) {
+    html = html.replace(cfgLine, replacement);
+  }
+
+  // If this is a quick template preview from the site gallery, keep the pristine crafted template defaults!
+  return html;
+}
+
+let tpl1Timer = null;
+function openInvModal(inv, isPreview){
+  clearInterval(tpl1Timer);
+  const shell = $('invShell');
+  const tplId = inv.tplId || 'qasr_crystal';
+
+  // Render the exact production qasr-crystal template inside a fullscreen iframe
+  const tplMeta = TEMPLATES.find(x => x.id === tplId) || TEMPLATES[0];
+  if (tplMeta && tplMeta.file){
+    shell.dir = 'rtl';
+    shell.removeAttribute('style');
+    shell.className = 'inv-shell tpl-iframe-mode';
+    shell.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.className = 'tpl-live-frame';
+    iframe.title = (lang === 'ar' ? tplMeta.nameAr : tplMeta.nameEn) || 'معاينة القالب';
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms allow-downloads');
+    iframe.setAttribute('allow', 'autoplay');
+
+    const embedInv = (isPreview && String(inv.id || '').startsWith('preview_')) ? null : inv;
+    const sendPatch = () => {
+      if (!embedInv) return;
+      const patch = buildInvitationPatch(embedInv);
+      iframe.contentWindow && iframe.contentWindow.postMessage({
+        type: 'OMNI_APPLY_CONFIG',
+        invId: embedInv.id || null,
+        patch: patch
+      }, '*');
+    };
+
+    // Listen once for ready signal from the lazy-loaded template
+    if (window.__omniReadyHandler) window.removeEventListener('message', window.__omniReadyHandler);
+    window.__omniReadyHandler = function(ev){
+      if (ev.source === iframe.contentWindow && ev.data && ev.data.type === 'OMNI_TEMPLATE_READY'){
+        sendPatch();
+      }
+    };
+    window.addEventListener('message', window.__omniReadyHandler);
+    iframe.onload = sendPatch;
+
+    // Lazy load the template HTML ONLY right now when opened!
+    iframe.src = tplMeta.file + (isPreview ? '?preview=1' : (inv.id ? '?id=' + encodeURIComponent(inv.id) : ''));
+    shell.appendChild(iframe);
+    $('invOverlay').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    return;
+  }
+
+  const ar = inv.lang !== 'en';
+  const c = inv.custom || {};
+  shell.dir = ar ? 'rtl' : 'ltr';
+  const titleNames = inv.name2 ? `${esc(inv.name1)} &amp; ${esc(inv.name2)}` : esc(inv.name1);
+  const dt = inv.datetime ? new Date(inv.datetime) : new Date('2027-04-29T21:58');
+  const dayNum = isNaN(dt) ? '29' : dt.getDate();
+  const monName = isNaN(dt) ? 'April' : dt.toLocaleString('en-US',{month:'long'});
+  const yrNum = isNaN(dt) ? '2027' : dt.getFullYear();
+  const wkEn = isNaN(dt) ? 'Thursday' : dt.toLocaleString('en-US',{weekday:'long'});
+  const wkShort = wkEn.slice(0,3);
+  const wkAr = isNaN(dt) ? 'الخميس' : dt.toLocaleString('ar-EG',{weekday:'long'});
+  const timeStr = isNaN(dt) ? '9:58 PM' : dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  const dateStr = isNaN(dt) ? '29.04.2027' : `${String(dt.getDate()).padStart(2,'0')}.${String(dt.getMonth()+1).padStart(2,'0')}.${dt.getFullYear()}`;
+  const petals = Array.from({length:22},(_,i)=>`<span class="tpl1-petal" style="left:${(i*4.7)%100}%;animation-duration:${7+(i%5)*1.8}s;animation-delay:${(i%6)*0.7}s"></span>`).join('');
+  const bgStyle = `--t-bg1:${esc(c.bg1||'#4E2029')};--t-bg2:${esc(c.bg2||'#7E424C')};--t-accent:${esc(c.accent||'#D3ADAA')};--t-text:${esc(c.textColor||'#E3E3E3')};--t-font:${c.fontFamily||"'Amiri',serif"}`;
+  const tplObj = TEMPLATES.find(x=>x.id===inv.tplId) || TEMPLATES[0];
+  const customBgImg = `background-image:url('${c.bgFile || tplObj.cover}');`;
+  const schedHtml = (inv.schedule||[]).length ? `<div class="tpl1-glass"><h3 class="tpl1-accent">${ar?'برنامج المناسبة':'Event Schedule'}</h3><div class="tpl1-tl">${inv.schedule.map(s=>`<div class="tpl1-tl-row"><span>${esc(s)}</span><span>✦</span></div>`).join('')}</div></div>` : '';
+  const rulesHtml = (inv.rules||[]).length ? `<div class="tpl1-glass"><h3 class="tpl1-accent">${ar?'تفاصيل الحفل':'Event Details'}</h3>${inv.rules.map(r=>`<div class="tpl1-rule">✦ ${esc(r)}</div>`).join('')}</div>` : '';
+  const mapHtml = inv.mapUrl ? `<a class="tpl1-pill" href="${esc(inv.mapUrl)}" target="_blank" rel="noopener">${ar?'فتح الخريطة':'Open Map'}</a>` : '';
+  const totalYes = (inv.rsvps||[]).filter(r=>r.status==='yes').reduce((a,b)=>a+(b.count||1),0);
+  const studioText = c.studioBrand ? `Made by ${esc(c.studioBrand)}` : 'Made by Omniposts Studio';
+
+  shell.className = 'tpl1-shell';
+  shell.setAttribute('style', bgStyle + ';' + customBgImg);
+  shell.innerHTML = `
+    <div class="tpl1-waves"></div>
+    <div class="tpl1-petals">${petals}</div>
+    <div class="env-stage" id="envStage">
+      <div class="env-paper" style="background-image:url('${tplObj.envImg}');background-size:cover;background-position:center"></div>
+      <div class="env-flap env-flap-bottom"></div>
+      <div class="env-flap env-flap-left"></div>
+      <div class="env-flap env-flap-right"></div>
+      <div class="env-flap env-flap-top"></div>
+      <button class="env-seal" onclick="openCover('${esc(inv.songUrl)}')">
+        <strong>${esc(c.sealInitials||'S&N')}</strong>
+        <span>Open</span>
+      </button>
+    </div>
+    <div class="tpl1-content">
+      <div class="tpl1-hero">
+        <div class="tpl1-arch"></div>
+        <div class="tpl1-eyebrow">${esc(c.eyebrow||(ar?'حفل زفاف':'Wedding'))}</div>
+        <div class="tpl1-monogram">${esc(c.monogram||(inv.name1[0]+' '+(inv.name2?inv.name2[0]:'')))}</div>
+        <div class="tpl1-hero-meta"><span>📅 ${ar?wkAr:wkEn} ${dateStr}</span><span>🕒 ${timeStr}</span></div>
+      </div>
+
+      <div class="tpl1-glass">
+        ${c.basmala?`<div class="tpl1-basmala">${esc(c.basmala)}</div>`:''}
+        ${c.families?`<div class="tpl1-accent" style="font-size:17px;margin-bottom:8px">${esc(c.families)}</div>`:''}
+        <p style="line-height:1.9">${esc(inv.message)}</p>
+        <h3 class="tpl1-accent" style="margin-top:12px;font-size:24px">${titleNames}</h3>
+      </div>
+
+      <div class="tpl1-glass">
+        <div class="small" style="opacity:.85">${ar?'الموقع':'Location'}</div>
+        <h3 class="tpl1-accent" style="margin-top:6px">${esc(inv.venue)}</h3>
+        ${c.venueAddr?`<p class="small" style="margin-top:4px;opacity:.9">${esc(c.venueAddr)}</p>`:''}
+        ${mapHtml}
+      </div>
+
+      <div class="tpl1-cal">
+        <div class="tpl1-cal-top"><span>${wkShort}</span><span>${monName}</span><span>${yrNum}</span></div>
+        <div class="tpl1-cal-day">${dayNum}</div>
+        <div class="small">${wkEn} · <span class="tpl1-accent">${timeStr}</span> · ${dateStr}</div>
+        <button class="tpl1-pill" type="button" onclick="toast('${ar?'تم حفظ الموعد':'Date saved'}')">📅 ${ar?'احفظ الموعد':'Save the Date'}</button>
+      </div>
+
+      <div class="tpl1-glass">
+        <div class="small">${ar?'العد التنازلي':'Countdown'}</div>
+        <div class="tpl1-count" id="tpl1Cd">
+          <div><strong id="cdD">00</strong><span>${ar?'أيام':'Days'}</span></div>
+          <div><strong id="cdH">00</strong><span>${ar?'ساعات':'Hrs'}</span></div>
+          <div><strong id="cdM">00</strong><span>${ar?'دقائق':'Min'}</span></div>
+          <div><strong id="cdS">00</strong><span>${ar?'ثواني':'Sec'}</span></div>
+        </div>
+      </div>
+
+      ${schedHtml}
+      ${rulesHtml}
+
+      <div class="tpl1-glass">
+        <p>${esc(c.photoCaption||(ar?'حضوركم يُسعدنا ويُكمل فرحتنا 🤍':'Your presence completes our joy'))}</p>
+        ${c.photoFile?`<img class="tpl1-photo" src="${c.photoFile}" alt="">`:''}
+        <div style="margin-top:16px">
+          <div class="small">${ar?'عدد الحضور':'Total Attendees'}</div>
+          <div class="tpl1-accent" style="font-size:38px;font-weight:700">${totalYes}</div>
+        </div>
+      </div>
+
+      <div class="tpl1-glass" id="rsvpBox">
+        <h3 class="tpl1-accent" style="margin-bottom:12px">${ar?'تأكيد الحضور (RSVP)':'RSVP'}</h3>
+        <form onsubmit="submitRsvp(event,'${inv.id}',${!!isPreview})" style="text-align:start">
+          <label class="field"><span style="color:#4A1C24">${ar?'الاسم':'Name'}</span><input id="rsvpName" required></label>
+          <div class="form-2">
+            <label class="field"><span style="color:#4A1C24">${ar?'الحالة':'Status'}</span><select id="rsvpStatus"><option value="yes">${ar?'سأحضر':'Attending'}</option><option value="no">${ar?'أعتذر':'Declining'}</option></select></label>
+            <label class="field"><span style="color:#4A1C24">${ar?'عدد المرافقين':'Companions'}</span><input id="rsvpCount" type="number" min="0" max="15" value="0"></label>
+          </div>
+          <label class="field"><span style="color:#4A1C24">${ar?'رسالة تهنئة':'Wish'}</span><input id="rsvpWish"></label>
+          <button class="tpl1-pill" style="width:100%;justify-content:center" type="submit">${ar?'إرسال التأكيد':'Submit'}</button>
+        </form>
+      </div>
+
+      <div style="margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.15)">
+        <div class="tpl1-accent" style="font-size:20px;font-weight:700">${titleNames}</div>
+        <div class="small" style="margin-top:4px">${dateStr}</div>
+        <div class="small" style="margin-top:8px;opacity:.75">${studioText}</div>
+      </div>
+    </div>
+    <div class="tpl1-bar">
+      ${inv.phone?`<button onclick="window.open('https://wa.me/${esc(inv.phone.replace(/\D/g,''))}','_blank')">📞<span>${ar?'تواصل':'Contact'}</span></button>`:''}
+      <button onclick="toggleInvAudio()">🎵<span>${ar?'موسيقى':'Music'}</span></button>
+      <button class="tpl1-cam" onclick="toast('${ar?'كاميرا الحفل':'Event Camera'}')">📷</button>
+      ${inv.mapUrl?`<button onclick="window.open('${esc(inv.mapUrl)}','_blank')">📍<span>${ar?'الموقع':'Location'}</span></button>`:''}
+      <button onclick="document.getElementById('rsvpBox').scrollIntoView({behavior:'smooth'})">🤍<span>${ar?'تأكيد':'RSVP'}</span></button>
+    </div>`;
+
+  const tick = () => {
+    const diff = Math.max(0, dt.getTime() - Date.now());
+    const d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+    if ($('cdD')){ $('cdD').textContent=String(d).padStart(2,'0'); $('cdH').textContent=String(h).padStart(2,'0'); $('cdM').textContent=String(m).padStart(2,'0'); $('cdS').textContent=String(s).padStart(2,'0'); }
+  };
+  tick();
+  tpl1Timer = setInterval(tick, 1000);
+  $('invOverlay').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function openCover(songUrl){
+  const st = $('envStage');
+  if (st){
+    st.classList.add('step1');
+    setTimeout(()=>st.classList.add('step2'), 550);
+    setTimeout(()=>st.classList.add('step3'), 1100);
+    setTimeout(()=>st.classList.add('done'), 1850);
+    setTimeout(()=>st.remove(), 2550);
+  }
+  if (songUrl){
+    try{ activeAudio = new Audio(songUrl); activeAudio.loop = true; activeAudio.play().catch(()=>{}); }catch(e){}
+  }
+}
+function toggleInvAudio(){
+  if (!activeAudio) return toast(lang==='ar'?'لا توجد أغنية مرفقة بهذه الدعوة':'No song attached');
+  if (activeAudio.paused) activeAudio.play().catch(()=>{}); else activeAudio.pause();
+}
+function closeInvOverlay(){
+  clearInterval(tpl1Timer);
+  if (activeAudio){ activeAudio.pause(); activeAudio = null; }
+  $('invOverlay').classList.add('hidden');
+  $('invShell').innerHTML = '';
+  $('invShell').className = 'inv-shell';
+  document.body.style.overflow = '';
+}
+function submitRsvp(e, invId, isPreview){
+  e.preventDefault();
+  if (isPreview){ toast(lang==='ar'?'هذه معاينة — لم يتم الحفظ في إحصائيات عميل':'Preview mode only'); return; }
+  const inv = invitations.find(i => i.id === invId);
+  if (!inv) return;
+  inv.rsvps.unshift({
+    name: $('rsvpName').value.trim(),
+    status: $('rsvpStatus').value,
+    count: Math.max(1, parseInt($('rsvpCount').value || '1', 10)),
+    wish: $('rsvpWish').value.trim()
+  });
+  saveState();
+  renderDashboard();
+  toast(lang==='ar'?'تم تسجيل ردك بنجاح':'RSVP recorded');
+  e.target.reset();
+}
+
+function openStats(id){ activeStatsId = id; navigate('stats'); }
+function setStatsFilter(f){ statsFilter = f; renderStats(); }
+
+function renderStats(){
+  const inv = invitations.find(i => i.id === activeStatsId);
+  const backBtn = $('statsBackBtn');
+  if (backBtn) backBtn.classList.toggle('hidden', !currentUser);
+  if (!inv){
+    $('statsTitle').textContent = lang==='ar'?'لا توجد دعوة محددة':'No invitation selected';
+    $('statsMeta').textContent = '';
+    $('statsKpis').innerHTML = '';
+    $('statsRows').innerHTML = `<p class="muted">${lang==='ar'?'اختر دعوة من لوحة التحكم لعرض إحصائياتها.':'Select an invitation from your dashboard.'}</p>`;
+    return;
+  }
+  const tplObj = TEMPLATES.find(t => t.id === inv.tplId);
+  const tplName = tplObj ? (lang==='ar'?tplObj.nameAr:tplObj.nameEn) : '';
+  $('statsTitle').textContent = inv.name2 ? `${inv.name1} & ${inv.name2}` : (inv.name1 || tplName);
+  $('statsMeta').textContent = [tplName, inv.venue, inv.datetime ? inv.datetime.replace('T',' ') : ''].filter(Boolean).join(' · ');
+
+  const rsvps = Array.isArray(inv.rsvps) ? inv.rsvps : [];
+  const yes = rsvps.filter(r => r.status === 'yes');
+  const no = rsvps.filter(r => r.status === 'no');
+  const headcount = yes.reduce((a,b) => a + (parseInt(b.count, 10) || 1), 0);
+  const pct = rsvps.length ? Math.round((yes.length / rsvps.length) * 100) : 0;
+  const noPct = rsvps.length ? 100 - pct : 0;
+
+  $('statsKpis').innerHTML = `
+    <div class="kpi"><span>${lang==='ar'?'المؤكدون':'Confirmed'}</span><strong style="color:var(--teal)">${yes.length}</strong></div>
+    <div class="kpi"><span>${lang==='ar'?'إجمالي الأفراد':'Headcount'}</span><strong>${headcount}</strong></div>
+    <div class="kpi"><span>${lang==='ar'?'المعتذرون':'Declined'}</span><strong style="color:var(--rose)">${no.length}</strong></div>
+    <div class="kpi"><span>${lang==='ar'?'نسبة الحضور':'Rate'}</span><strong>${pct}%</strong></div>`;
+
+  if ($('statsBarYes')) $('statsBarYes').style.width = `${pct}%`;
+  if ($('statsBarNo')) $('statsBarNo').style.width = `${noPct}%`;
+  if ($('statsSummaryText')) $('statsSummaryText').textContent = lang==='ar'?`إجمالي الردود: ${rsvps.length}`:`Total replies: ${rsvps.length}`;
+  if ($('statsLegendYes')) $('statsLegendYes').textContent = lang==='ar'?`مؤكد: ${yes.length} (${pct}%)`:`Confirmed: ${yes.length} (${pct}%)`;
+  if ($('statsLegendNo')) $('statsLegendNo').textContent = lang==='ar'?`اعتذر: ${no.length} (${noPct}%)`:`Declined: ${no.length} (${noPct}%)`;
+
+  if ($('sfAll')){
+    $('sfAll').classList.toggle('active', statsFilter === 'all');
+    $('sfAll').textContent = `${lang==='ar'?'الكل':'All'} (${rsvps.length})`;
+  }
+  if ($('sfYes')){
+    $('sfYes').classList.toggle('active', statsFilter === 'yes');
+    $('sfYes').textContent = `${lang==='ar'?'مؤكد':'Confirmed'} (${yes.length})`;
+  }
+  if ($('sfNo')){
+    $('sfNo').classList.toggle('active', statsFilter === 'no');
+    $('sfNo').textContent = `${lang==='ar'?'اعتذر':'Declined'} (${no.length})`;
+  }
+
+  const q = ($('statsSearch').value || '').trim().toLowerCase();
+  const rows = rsvps.filter(r => {
+    const matchStatus = statsFilter === 'all' || r.status === statsFilter;
+    const matchQ = !q || (r.name || '').toLowerCase().includes(q) || (r.wish || '').toLowerCase().includes(q);
+    return matchStatus && matchQ;
+  });
+  $('statsRows').innerHTML = rows.length
+    ? rows.map(r => `<div class="rsvp-card">
+        <div style="flex:1;min-width:200px">
+          <strong style="font-size:15.5px">${esc(r.name)}</strong>
+          <div class="rsvp-wish">${esc(r.wish || (lang==='ar'?'لا توجد رسالة تهنئة مرفقة':'No wish message'))}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="small muted" style="font-weight:600">${r.status==='yes'?(parseInt(r.count,10)||1)+' '+(lang==='ar'?'أفراد':'guests'):''}</span>
+          <span class="status-pill ${r.status==='yes'?'ok':'wait'}">${r.status==='yes'?(lang==='ar'?'مؤكد':'Confirmed'):(lang==='ar'?'اعتذر':'Declined')}</span>
+        </div>
+      </div>`).join('')
+    : `<div class="empty-box"><p class="muted">${lang==='ar'?'لا توجد ردود مطابقة حالياً':'No matching replies yet'}</p></div>`;
+}
+
+function exportStatsCsv(){
+  const inv = invitations.find(i => i.id === activeStatsId);
+  if (!inv) return;
+  const bom = '\uFEFF';
+  const safe = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = ['الاسم,الحالة,عدد الأفراد,رسالة التهنئة', ...(inv.rsvps || []).map(r => `${safe(r.name)},${safe(r.status==='yes'?'مؤكد':'اعتذر')},${r.count||1},${safe(r.wish||'')}`)];
+  const blob = new Blob([bom + lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `rsvp-${inv.id}.csv`;
+  a.click();
+}
+
+function renderAdmin(){
+  if (!isOwner()) return;
+  const designers = users.filter(u => u.email.toLowerCase() !== ADMIN_EMAIL);
+  const activeCount = designers.filter(u => u.active).length;
+  const subscribedCount = designers.filter(u => u.active && (u.plan || (u.credits || 0) > 0)).length;
+  const inactiveCount = designers.length - activeCount;
+
+  const starterCount = designers.filter(u => u.plan === 'starter').length;
+  const proCount = designers.filter(u => u.plan === 'pro').length;
+  const vipCount = designers.filter(u => u.plan === 'vip').length;
+  const customCount = designers.filter(u => u.plan === 'custom').length;
+
+  const kpisEl = $('adminKpis');
+  if (kpisEl){
+    kpisEl.innerHTML = `
+      <div class="kpi"><span>${lang==='ar'?'إجمالي المسجلين':'Total Registered'}</span><strong>${designers.length}</strong></div>
+      <div class="kpi"><span>${lang==='ar'?'المشتركون المفعلون':'Subscribed / Active'}</span><strong style="color:var(--teal)">${subscribedCount}</strong></div>
+      <div class="kpi"><span>${lang==='ar'?'بانتظار التفعيل / معطّل':'Pending / Inactive'}</span><strong style="color:var(--amber)">${inactiveCount}</strong></div>
+      <div class="kpi"><span>${lang==='ar'?'إجمالي الدعوات الصادرة':'Total Issued Invites'}</span><strong>${invitations.length}</strong></div>`;
+  }
+
+  const pbEl = $('adminPlanBreakdown');
+  if (pbEl){
+    pbEl.innerHTML = `
+      <div class="plan-stat-chip"><span>Starter (25)</span><strong>${starterCount}</strong></div>
+      <div class="plan-stat-chip"><span>Pro (60)</span><strong>${proCount}</strong></div>
+      <div class="plan-stat-chip"><span>Agency VIP (100)</span><strong>${vipCount}</strong></div>
+      <div class="plan-stat-chip"><span>${lang==='ar'?'باقة مخصصة':'Custom'}</span><strong>${customCount}</strong></div>`;
+  }
+
+  const q = ($('adminSearch') ? $('adminSearch').value : '').trim().toLowerCase();
+  const filtered = q ? designers.filter(u => (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)) : designers;
+
+  const tbody = $('adminTableBody');
+  if (!filtered.length){
+    tbody.innerHTML = `<tr><td colspan="5" class="muted center">${lang==='ar'?'لا يوجد مصممون مطابقون حالياً':'No matching designers'}</td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(u => {
+      const issued = invitations.filter(i => i.ownerId === u.id).length;
+      const planBadge = `<span class="plan-badge ${esc(u.plan || 'none')}">${esc(getPlanLabel(u))}</span>`;
+      return `
+      <tr>
+        <td><strong>${esc(u.name)}</strong></td>
+        <td style="direction:ltr;text-align:start">${esc(u.email)}</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span class="status-pill ${u.active?'ok':'wait'}">${u.active?(lang==='ar'?'مفعّل':'Active'):(lang==='ar'?'غير مفعّل':'Inactive')}</span>
+            ${planBadge}
+          </div>
+        </td>
+        <td><strong>${u.credits || 0}</strong> <span class="small muted">/ ${issued} ${lang==='ar'?'صادر':'issued'}</span></td>
+        <td>
+          <div class="admin-credit-ctrl" style="margin-bottom:6px">
+            <button class="btn btn-sm btn-outline" type="button" onclick="adminActivatePlan('${u.id}','starter',25)">Starter +25</button>
+            <button class="btn btn-sm btn-outline" type="button" onclick="adminActivatePlan('${u.id}','pro',60)">Pro +60</button>
+            <button class="btn btn-sm btn-primary" type="button" onclick="adminActivatePlan('${u.id}','vip',100)">VIP +100</button>
+          </div>
+          <div class="admin-credit-ctrl">
+            <input type="number" class="admin-num" id="admNum_${u.id}" placeholder="العدد" min="0">
+            <button class="btn btn-sm btn-outline" type="button" onclick="adminCustomCredits('${u.id}','add')">${lang==='ar'?'+ إضافة':'+ Add'}</button>
+            <button class="btn btn-sm btn-outline" type="button" onclick="adminCustomCredits('${u.id}','set')">${lang==='ar'?'= تعيين':'= Set'}</button>
+            <button class="btn btn-sm btn-danger-soft" type="button" onclick="adminZeroCredits('${u.id}')">${lang==='ar'?'تصفير':'Zero'}</button>
+            <button class="btn btn-sm ${u.active?'btn-danger-soft':'btn-outline'}" type="button" onclick="adminToggleActive('${u.id}')">${u.active?(lang==='ar'?'إلغاء التفعيل':'Deactivate'):(lang==='ar'?'تفعيل':'Activate')}</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Render per-template preview URL inputs
+  const grid = $('adminTplUrlsGrid');
+  if (grid){
+    grid.innerHTML = TEMPLATES.map((t, idx) => {
+      const code = getTplCode(t, idx);
+      const val = (templatePreviewUrls && templatePreviewUrls[t.id]) || '';
+      return `<div class="tpl-url-card">
+        <label for="tplUrl_${esc(t.id)}">${esc(code)} · ${esc(lang==='ar'?t.nameAr:t.nameEn)}</label>
+        <div class="tpl-url-row">
+          <input id="tplUrl_${esc(t.id)}" type="url" value="${esc(val)}" placeholder="https://example.com/preview/${esc(t.id)}">
+          <button class="btn btn-sm btn-outline" type="button" onclick="saveSingleTemplateUrl('${esc(t.id)}')">${lang==='ar'?'حفظ':'Save'}</button>
+          ${val ? `<button class="btn btn-sm btn-ghost" type="button" onclick="clearSingleTemplateUrl('${esc(t.id)}')">${lang==='ar'?'مسح':'Clear'}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function adminActivatePlan(uid, planKey, amount){
+  const u = users.find(x => x.id === uid);
+  if (!u) return;
+  u.active = true;
+  u.plan = planKey;
+  u.credits = (u.credits || 0) + amount;
+  if (currentUser && currentUser.id === u.id) currentUser = u;
+  saveState();
+  renderAdmin();
+  toast(lang==='ar'?`تم تفعيل ${u.name} على باقة ${planKey.toUpperCase()} وإضافة ${amount} بطاقة`:`Activated ${u.name} on ${planKey}`);
+}
+
+function adminAddCredits(uid, amount){
+  adminActivatePlan(uid, 'custom', amount);
+}
+
+function adminCustomCredits(uid, mode){
+  const u = users.find(x => x.id === uid);
+  const inp = $('admNum_' + uid);
+  if (!u || !inp) return;
+  const val = parseInt(inp.value, 10);
+  if (isNaN(val) || val < 0){ toast(lang==='ar'?'أدخل رقماً صحيحاً':'Enter a valid number'); return; }
+  u.active = true;
+  if (!u.plan) u.plan = 'custom';
+  u.credits = mode === 'set' ? val : (u.credits || 0) + val;
+  if (currentUser && currentUser.id === u.id) currentUser = u;
+  saveState();
+  renderAdmin();
+  toast(lang==='ar'?(mode==='set'?`تم تعيين رصيد ${u.name} إلى ${val} بطاقة`:`تم إضافة ${val} بطاقة إلى ${u.name}`):'Credits updated');
+}
+
+function adminZeroCredits(uid){
+  const u = users.find(x => x.id === uid);
+  if (!u) return;
+  u.credits = 0;
+  if (currentUser && currentUser.id === u.id) currentUser = u;
+  saveState();
+  renderAdmin();
+  toast(lang==='ar'?`تم تصفير بطاقات ${u.name} (تظل روابطه السابقة متاحة له)`:`Zeroed credits for ${u.name}`);
+}
+
+function adminToggleActive(uid){
+  const u = users.find(x => x.id === uid);
+  if (!u) return;
+  u.active = !u.active;
+  if (currentUser && currentUser.id === u.id) currentUser = u;
+  saveState();
+  renderAdmin();
+  toast(lang==='ar'?(u.active?`تم تفعيل حساب ${u.name}`:`تم إلغاء تفعيل حساب ${u.name}`):'Status updated');
+}
+
+function saveSingleTemplateUrl(tid){
+  const inp = $('tplUrl_' + tid);
+  if (!inp) return;
+  const v = inp.value.trim();
+  if (v) templatePreviewUrls[tid] = v;
+  else delete templatePreviewUrls[tid];
+  saveState();
+  renderAdmin();
+  toast(lang==='ar'?'تم حفظ رابط المعاينة للقالب':'Template preview URL saved');
+}
+
+function clearSingleTemplateUrl(tid){
+  delete templatePreviewUrls[tid];
+  saveState();
+  renderAdmin();
+  toast(lang==='ar'?'تم مسح الرابط والعودة للمعاينة المدمجة':'Preview URL cleared');
+}
+
+function saveAllTemplateUrls(){
+  TEMPLATES.forEach(t => {
+    const inp = $('tplUrl_' + t.id);
+    if (!inp) return;
+    const v = inp.value.trim();
+    if (v) templatePreviewUrls[t.id] = v;
+    else delete templatePreviewUrls[t.id];
+  });
+  saveState();
+  renderAdmin();
+  toast(lang==='ar'?'تم حفظ جميع روابط المعاينة بنجاح':'All template preview URLs saved');
+}
+
+function initScrollReveal(){
+  const els = document.querySelectorAll('#page-home .op-reveal');
+  if (!('IntersectionObserver' in window)){
+    els.forEach(el => el.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.12});
+  els.forEach(el => io.observe(el));
+}
+
+function init(){
+  $('year').textContent = new Date().getFullYear();
+  loadState();
+  renderIcons();
+  applyLang();
+
+  // Handle direct shared links (?inv=ID or ?stats=ID)
+  const params = new URLSearchParams(window.location.search);
+  const invParam = params.get('inv');
+  const statsParam = params.get('stats');
+  if (statsParam && invitations.some(i => i.id === statsParam)){
+    activeStatsId = statsParam;
+    navigate('stats', true);
+    return;
+  }
+
+  const savedPage = localStorage.getItem('op_v2_page');
+  if (currentUser){
+    if (savedPage && $('page-' + savedPage) && savedPage !== 'login' && savedPage !== 'signup') navigate(savedPage, true);
+    else navigate('dashboard', true);
+  } else {
+    if (savedPage && $('page-' + savedPage) && savedPage !== 'dashboard' && savedPage !== 'admin') navigate(savedPage, true);
+    else navigate('home', true);
+  }
+
+  if (invParam && invitations.some(i => i.id === invParam)){
+    openInvById(invParam);
+  }
+  initScrollReveal();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+function buildInvitationPatch(inv){
+  const c = inv.custom || {};
+  const rem = inv.removedFields || {};
+  const dt = inv.datetime ? new Date(inv.datetime) : null;
+  const patch = {};
+  if (inv.sections && typeof inv.sections === 'object') patch.sections = inv.sections;
+  if (inv.name1) patch.groomName = inv.name1;
+  if (inv.name2) patch.brideName = inv.name2;
+  if (inv.datetime) patch.eventDateISO = inv.datetime;
+  if (dt && !isNaN(dt)){
+    try{
+      patch.displayDateAr = dt.toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      patch.displayTimeAr = dt.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' });
+    }catch(e){}
+  }
+  if (inv.venue) patch.venueName = inv.venue;
+  if (c.venueAddr) patch.city = c.venueAddr;
+  if (inv.mapUrl) patch.mapUrl = inv.mapUrl;
+  if (inv.phone){ patch.contactPhone = inv.phone; patch.whatsappNumber = inv.phone; }
+  if (inv.message) patch.invitationText = inv.message;
+  if (inv.songUrl) patch.musicUrl = inv.songUrl;
+  if (c.eyebrow) patch.eyebrow = c.eyebrow;
+  if (c.families) patch.familiesText = c.families;
+  if (c.subtitle) patch.subtitle = c.subtitle;
+  if (c.gratitudeText) patch.gratitudeText = c.gratitudeText;
+  if (c.storyTitle) patch.storyTitle = c.storyTitle;
+  if (c.storyText) patch.storyText = c.storyText;
+  if (c.dressCodeText) patch.dressCodeText = c.dressCodeText;
+  if (c.closingMessage) patch.closingMessage = c.closingMessage;
+  const gList = [c.gallery1, c.gallery2].filter(Boolean);
+  if (gList.length) patch.galleryImages = gList;
+  if (c.sealInitials) patch.sealInitials = c.sealInitials.replace(/\s*&\s*/g, ' · ');
+  else if (inv.name1 && inv.name2) patch.sealInitials = inv.name1.trim()[0] + ' · ' + inv.name2.trim()[0];
+  if (c.studioBrand !== undefined) patch.designerCredit = c.studioBrand;
+
+  if (Array.isArray(inv.schedule) && inv.schedule.length){
+    patch.schedule = inv.schedule.map(line => {
+      if (typeof line === 'object' && line !== null) return line;
+      const parts = String(line).split(/\s*[-–—]\s*/);
+      return parts.length >= 2
+        ? { time: parts[0].trim(), title: parts.slice(1).join(' - ').trim() }
+        : { time: '', title: String(line).trim() };
+    });
+  }
+  if (Array.isArray(inv.rules) && inv.rules.length){
+    patch.rules = inv.rules.map(r => String(r).trim()).filter(Boolean);
+  }
+
+  const themePatch = {};
+  if (c.accent && /^#[0-9a-fA-F]{3,8}$/.test(c.accent)) themePatch.primary = c.accent;
+  if (c.goldAccent && /^#[0-9a-fA-F]{3,8}$/.test(c.goldAccent)) themePatch.accent = c.goldAccent;
+  if (c.textColor && /^#[0-9a-fA-F]{3,8}$/.test(c.textColor)) themePatch.textBody = c.textColor;
+  if (Object.keys(themePatch).length) patch.theme = themePatch;
+
+  if (c.bgFile) patch.bgImage = c.bgFile;
+  if (c.photoFile) patch.coupleHeroImage = c.photoFile;
+  if (c.storyImage) patch.storyImage = c.storyImage;
+  if (c.detailsStripImage) patch.detailsStripImage = c.detailsStripImage;
+
+  const remMap = {
+    sealInitials:'sealInitials', eyebrow:'eyebrow', subtitle:'subtitle',
+    name1:'groomName', name2:'brideName', families:'familiesText',
+    message:'invitationText', gratitudeText:'gratitudeText',
+    datetime:'eventDateISO', venue:'venueName', venueAddr:'city',
+    mapUrl:'mapUrl', storyTitle:'storyTitle', storyText:'storyText',
+    dressCodeText:'dressCodeText', closingMessage:'closingMessage',
+    phone:'contactPhone', studioBrand:'designerCredit', songUrl:'musicUrl'
+  };
+  Object.entries(remMap).forEach(([fid, cfgKey]) => { if (rem[fid]) patch[cfgKey] = ''; });
+  if (rem.datetime){ patch.displayDateAr = ''; patch.displayTimeAr = ''; }
+  if (rem.phone) patch.whatsappNumber = '';
+  if (rem.schedule) patch.schedule = [];
+  if (rem.rules) patch.rules = [];
+  return patch;
+}
+
+// Guest link loader: opens ?id=<uuid> from Supabase Postgres so ANYONE can view it!
+(async function checkGuestDeepLink(){
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const guestInvId = params.get('id');
+    if (!guestInvId) return;
+    if (window.OmniSupabase && typeof window.OmniSupabase.fetchInvitationById === 'function'){
+      const remoteInv = await window.OmniSupabase.fetchInvitationById(guestInvId);
+      if (remoteInv){
+        openInvModal(remoteInv, false);
+        return;
+      }
+    }
+    // Fallback to localStorage for local testing before Supabase keys are set
+    const localInv = (typeof invitations !== 'undefined') ? invitations.find(x => x.id === guestInvId) : null;
+    if (localInv) openInvModal(localInv, false);
+  } catch (e) {
+    console.warn('Guest link load warning:', e);
+  }
+})();
