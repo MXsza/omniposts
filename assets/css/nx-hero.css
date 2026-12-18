@@ -283,3 +283,10 @@ html[dir="ltr"] .nx-stats::before{transform-origin:left}
   html[dir="ltr"] .nx-phone--back{right:50%;margin-right:-176px}
   html[dir="ltr"] .nx-card{right:50%;margin-right:-150px;transform:translateZ(30px) rotate(2deg)}
 }
+
+/* keep the hero copy readable if scripting is off (the site is JS-driven, but
+   the hero text should never depend on the observer to become visible) */
+@media (scripting: none){
+  .nx-reveal{opacity:1!important;transform:none!important}
+  .nx-stats::before{transform:scaleX(1)!important}
+}

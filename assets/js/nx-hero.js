@@ -29,7 +29,7 @@
     }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
     targets.forEach(function (t) { io.observe(t); });
     // safety net: whatever the observer misses settles to its final state
-    setTimeout(revealAll, 1500);
+    setTimeout(revealAll, 1200);
   }
 
   function initParallax() {
