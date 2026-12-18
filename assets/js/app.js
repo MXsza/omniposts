@@ -1470,6 +1470,60 @@ function buildQasrCrystalSrcdoc(inv, isPreview){
 }
 
 let tpl1Timer = null;
+
+// Blurred copy of the invitation's own background image, painted behind the
+// framed desktop view. Reads the image the template itself renders, so a
+// designer-uploaded background is picked up too.
+function applyGuestBackdrop(iframe, tplMeta){
+  const bd = $('invBackdrop');
+  if (!bd || !iframe) return;
+  const shell = $('invShell');
+  let url = '';
+  try{
+    const doc = iframe.contentDocument;
+    if (doc){
+      const sels = ['#bgStage', '.bg-stage', '.bg-photo-fixed', '.bg-video', '.phone-col', 'body'];
+      for (let i = 0; i < sels.length && !url; i++){
+        const el = doc.querySelector(sels[i]);
+        if (!el) continue;
+        if (el.tagName === 'VIDEO'){
+          const poster = el.getAttribute('poster');
+          if (poster) url = new URL(poster, doc.baseURI).href;
+          continue;
+        }
+        let bg = '';
+        try{ bg = getComputedStyle(el).backgroundImage || ''; }catch(e){}
+        if ((!bg || bg === 'none') && el.style && el.style.backgroundImage) bg = el.style.backgroundImage;
+        const m = bg && bg.match(/url\((['"]?)(.*?)\1\)/);
+        if (m && m[2]) url = new URL(m[2], doc.baseURI).href;
+      }
+    }
+  }catch(e){}
+  // The template reserves a scrollbar gutter on its inline-end side, which shows
+  // as a dark strip inside the frame. Mirror it with an equal matte on the other
+  // side so the invitation column sits centred in the frame.
+  if (shell){
+    let sw = 0, matte = '';
+    try{
+      const doc = iframe.contentDocument, win = iframe.contentWindow;
+      if (doc && win){
+        sw = Math.max(0, Math.round((win.innerWidth || 0) - (doc.documentElement.clientWidth || 0)));
+        matte = getComputedStyle(doc.body).backgroundColor || '';
+        const dir = getComputedStyle(doc.documentElement).direction || 'rtl';
+        shell.style.setProperty('--inv-gutter-start', dir === 'ltr' ? sw + 'px' : '0px');
+        shell.style.setProperty('--inv-gutter-end', dir === 'ltr' ? '0px' : sw + 'px');
+      }
+    }catch(e){ sw = 0; }
+    shell.style.setProperty('--inv-gutter', sw + 'px');
+    if (matte && matte !== 'rgba(0, 0, 0, 0)') shell.style.setProperty('--inv-matte', matte);
+  }
+  if (!url && tplMeta && tplMeta.cover) url = new URL(tplMeta.cover, document.baseURI).href;
+  if (url && bd.getAttribute('data-src') !== url){
+    bd.setAttribute('data-src', url);
+    bd.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
+  }
+}
+
 function openInvModal(inv, isPreview){
   clearInterval(tpl1Timer);
   const shell = $('invShell');
@@ -1501,13 +1555,17 @@ function openInvModal(inv, isPreview){
 
     // Listen once for ready signal from the lazy-loaded template
     if (window.__omniReadyHandler) window.removeEventListener('message', window.__omniReadyHandler);
+    const refreshBackdrop = () => applyGuestBackdrop(iframe, tplMeta);
     window.__omniReadyHandler = function(ev){
       if (ev.source === iframe.contentWindow && ev.data && ev.data.type === 'OMNI_TEMPLATE_READY'){
         sendPatch();
+        refreshBackdrop();
+        setTimeout(refreshBackdrop, 500);
+        setTimeout(refreshBackdrop, 1500);
       }
     };
     window.addEventListener('message', window.__omniReadyHandler);
-    iframe.onload = sendPatch;
+    iframe.onload = function(){ sendPatch(); refreshBackdrop(); setTimeout(refreshBackdrop, 500); };
 
     // Lazy load the template HTML ONLY right now when opened!
     iframe.src = tplMeta.file + (isPreview ? '?preview=1' : (inv.id ? '?id=' + encodeURIComponent(inv.id) : ''));
