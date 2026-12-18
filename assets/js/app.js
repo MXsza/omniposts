@@ -1739,7 +1739,9 @@ async function init(){
   applyLang();
 
   // A password-recovery link lands on the site with auth tokens in the hash.
-  if (recoveryMode || /(^|[#&])type=recovery/.test(window.location.hash || '')){
+  // config.js captures the hash before the Supabase client consumes it.
+  const recoveryUrl = [window.OMNI_INITIAL_HASH, window.OMNI_INITIAL_SEARCH, window.location.hash, window.location.search].join(' ');
+  if (recoveryMode || /type=recovery/.test(recoveryUrl)){
     recoveryMode = true;
     showResetPassword();
     return;

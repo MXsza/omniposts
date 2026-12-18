@@ -9,3 +9,8 @@ window.OMNIPOSTS_CONFIG = {
   STORAGE_BUCKET: "invitations-assets",
   USE_STORAGE_FOR_ASSETS: true // Switch to true after uploading assets/img/ to Storage
 };
+
+// Capture the URL hash before the Supabase client consumes a recovery link,
+// so the site can tell it was opened from a password-reset email.
+window.OMNI_INITIAL_HASH = window.location.hash || '';
+window.OMNI_INITIAL_SEARCH = window.location.search || '';
