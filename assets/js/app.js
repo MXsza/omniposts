@@ -1213,6 +1213,10 @@ async function issueInvitation(e){
     const updated = collectDraft();
     updated.id = oldInv.id;
     updated.ownerId = oldInv.ownerId;
+    // Keep the database row id: without it the save cannot find the published
+    // row, and the edit would never reach the guest link.
+    updated.remoteId = oldInv.remoteId;
+    updated.publishedAt = oldInv.publishedAt;
     updated.rsvps = Array.isArray(oldInv.rsvps) ? oldInv.rsvps : [];
     updated.createdAt = oldInv.createdAt || new Date().toISOString();
     updated.updatedAt = new Date().toISOString();
