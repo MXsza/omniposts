@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>لؤلؤ وبورسلان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #2C4B66;
+  --accent: #A9B8C7;
+  --body: #263440;
+  --ivory: #F6F9FC;
+  --font-names: 'Aref Ruqaa', 'Amiri', serif;
+  --font-heading: 'Amiri', serif;
+  --font-poetic: 'Amiri', serif;
+  --font-ui: 'Readex Pro', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; min-height: 100%;
+  background: var(--ivory);
+  color: var(--body);
+  font-family: var(--font-ui);
+  overflow-x: hidden;
+}
+
+/* Parallax photorealistic burgundy silk fabric & roses background */
+.bg-stage {
+  position: fixed; inset: -4% 0; z-index: 0;
+  background-image: url('../assets/img/lulu_porcelain/bg.webp');
+  background-size: cover;
+  background-position: center;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+/* Light delicate vignette so real silk folds & roses shine clearly */
+.bg-scrim {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(246, 249, 252, 0.12) 0%,
+    rgba(246, 249, 252, 0.52) 20%,
+    rgba(246, 249, 252, 0.56) 80%,
+    rgba(240, 245, 250, 0.22) 100%);
+}
+
+/* Reading progress hairline */
+.progress-bar {
+  position: fixed; top: 0; right: 0; height: 2.5px; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  z-index: 60; transition: width .12s linear;
+}
+
+/* Floating photorealistic rose petals */
+.petals-layer {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden;
+}
+.petal {
+  position: absolute; top: -10vh;
+  width: 26px; opacity: 0;
+  animation: petalFall linear infinite;
+  filter: drop-shadow(0 6px 10px rgba(44,75,102,.18));
+}
+@keyframes petalFall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: .82; }
+  82% { opacity: .68; }
+  100% { transform: translate3d(var(--drift, 32px), 112vh, 0) rotate(320deg); opacity: 0; }
+}
+
+/* Locked Frosted Crystal Glass Split Curtain — 4.9s glide */
+.curtain-stage {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.curtain-stage.done { pointer-events: none; visibility: hidden; }
+.curtain-panel {
+  position: absolute; top: 0; bottom: 0; width: 50.6%;
+  background: linear-gradient(155deg, rgba(244, 248, 252, .64), rgba(226, 236, 245, .52) 50%, rgba(246, 249, 252, .68));
+  backdrop-filter: blur(10px) saturate(1.12);
+  -webkit-backdrop-filter: blur(10px) saturate(1.12);
+  transition: transform 4.9s cubic-bezier(.16, .84, .32, 1) .28s;
+  will-change: transform;
+  box-shadow: inset 0 0 80px rgba(255,255,255,.36);
+}
+.curtain-left {
+  left: 0; border-right: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.curtain-right {
+  right: 0; border-left: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.curtain-stage.open .curtain-left { transform: translate3d(-104%, 0, 0); }
+.curtain-stage.open .curtain-right { transform: translate3d(104%, 0, 0); }
+
+/* Editorial Royal Naskh Monogram Medallion */
+.seal-btn {
+  position: relative; z-index: 5;
+  width: 146px; height: 146px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 82%, transparent);
+  background: radial-gradient(circle at 30% 25%, #FFFFFF, #F2F6FA 68%, #DFE8F0);
+  box-shadow:
+    0 22px 52px rgba(44,75,102,.22),
+    inset 0 0 0 7px color-mix(in srgb, var(--accent) 16%, transparent),
+    inset 0 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  transition: transform .7s cubic-bezier(.22,1,.36,1), opacity .55s ease;
+  animation: sealBreath 3.6s ease-in-out infinite;
+}
+@keyframes sealBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.032); }
+}
+.seal-btn:hover { transform: scale(1.045); }
+.curtain-stage.open .seal-btn {
+  opacity: 0; transform: scale(.86); pointer-events: none; animation: none;
+}
+.seal-monogram {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: 'Amiri', serif; font-size: 36px; font-weight: 700; line-height: 1;
+  color: var(--primary); direction: rtl;
+}
+.seal-monogram b { font-weight: 700; display: inline-block; }
+.seal-monogram i {
+  display: inline-block; width: 1.2px; height: 26px;
+  background: linear-gradient(180deg, transparent, var(--accent), transparent);
+}
+.seal-sub {
+  font-family: var(--font-ui); font-size: 11px; font-weight: 500;
+  color: var(--body); opacity: .82; letter-spacing: .04em; margin-top: 2px;
+}
+
+/* Main Editorial Open Magazine Flow — Exact Locked Dimensions */
+.invite-wrap {
+  position: relative; z-index: 3;
+  max-width: 520px; margin: 0 auto;
+  padding: 64px 26px 96px;
+  text-align: center;
+}
+
+/* Calm Fade-Up Scroll Reveal (no blur) */
+.rv {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
+  will-change: opacity, transform;
+}
+.rv.in { opacity: 1; transform: translate3d(0, 0, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; transform: none; transition: none; }
+  .petal { display: none; }
+}
+
+/* Typography & Hairlines */
+section.band { padding: 40px 4px; position: relative; }
+/* Ultra-transparent delicate glass frame for text sections ONLY (keeps hero opening & images frameless) */
+.glass-box {
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(6px) saturate(1.06);
+  -webkit-backdrop-filter: blur(6px) saturate(1.06);
+  border: 1px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  border-radius: 22px;
+  padding: 28px 22px;
+  margin: 0 auto;
+  box-shadow: 0 10px 28px rgba(44, 75, 102, 0.08);
+}
+.band { padding: 24px 4px; position: relative; }
+.hairline-sep {
+  width: 68%; height: 1px; margin: 0 auto;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 68%, transparent), transparent);
+}
+.flourish {
+  display: block; width: 156px; height: 24px; margin: 14px auto;
+  color: var(--accent); opacity: .9;
+}
+.eyebrow {
+  font-family: var(--font-heading);
+  font-size: 22px; color: var(--primary);
+  margin-bottom: 16px; line-height: 1.5;
+  text-shadow: none;
+}
+.hero-names {
+  font-family: var(--font-names);
+  font-size: clamp(44px, 11vw, 62px);
+  font-weight: 400; line-height: 1.75;
+  color: var(--primary);
+  margin: 4px 0 6px;
+  text-shadow: none;
+}
+.hero-amp {
+  font-family: 'Amiri', serif; font-style: italic;
+  font-size: 30px; color: var(--accent);
+  display: inline-block; margin: 0 12px;
+}
+.subtitle {
+  font-family: var(--font-poetic);
+  font-size: 21px; line-height: 1.65;
+  color: var(--body); margin-top: 6px;
+  text-shadow: none;
+}
+.sec-heading {
+  font-family: var(--font-heading);
+  font-size: 30px; font-weight: 700;
+  color: var(--primary); margin-bottom: 10px;
+  text-shadow: none;
+}
+.poetic-copy {
+  font-family: var(--font-poetic);
+  font-size: 20px; line-height: 1.85;
+  color: var(--body); max-width: 420px; margin: 0 auto;
+  text-shadow: none;
+}
+.meta-small {
+  font-size: 14px; color: var(--body); opacity: .9; line-height: 1.75;
+}
+
+/* =========================================================================
+   UNIQUE PHOTO FRAME FOR THIS TEMPLATE ONLY:
+   Royal Ornate Double-Ring Oval Cameo Frame with Gold Diamond Accents
+   ========================================================================= */
+.cameo-wrap {
+  position: relative;
+  display: inline-block;
+  margin: 22px auto 14px;
+  padding: 8px;
+  border-radius: 50% / 46%;
+  border: 1px solid color-mix(in srgb, var(--accent) 92%, transparent);
+  box-shadow:
+    0 20px 44px rgba(44,75,102,.16),
+    inset 0 0 0 1px rgba(255,255,255,.72);
+}
+.cameo-wrap::before,
+.cameo-wrap::after {
+  content: "◆";
+  position: absolute; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: var(--accent);
+  background: var(--ivory); padding: 0 7px; line-height: 1;
+  border-radius: 99px;
+}
+.cameo-wrap::before { top: -6px; }
+.cameo-wrap::after { bottom: -6px; }
+.cameo-photo {
+  display: block;
+  width: 268px; height: 342px;
+  max-width: 72vw;
+  object-fit: cover;
+  border-radius: 50% / 46%;
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+}
+.cameo-strip-wrap {
+  position: relative;
+  display: inline-block;
+  margin: 18px auto 6px;
+  padding: 9px;
+  border-radius: 120px;
+  border: 1.2px solid color-mix(in srgb, var(--accent) 78%, transparent);
+  box-shadow: 0 16px 36px rgba(44,75,102,.14);
+}
+.cameo-strip {
+  display: block;
+  width: 340px; max-width: 82vw; height: 196px;
+  object-fit: cover;
+  border-radius: 110px;
+}
+
+/* Save The Date */
+.std-date {
+  font-family: var(--font-heading);
+  font-size: 28px; font-weight: 700; color: var(--primary); margin: 6px 0;
+}
+.std-time { font-size: 15px; font-weight: 500; color: var(--body); margin-bottom: 14px; }
+.action-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1.2px solid color-mix(in srgb, var(--primary) 72%, transparent);
+  background: rgba(255,255,255,.72);
+  color: var(--primary);
+  padding: 10px 24px; border-radius: 999px;
+  font-family: var(--font-ui); font-size: 13.5px; font-weight: 500;
+  text-decoration: none; cursor: pointer;
+  transition: transform .25s ease, background .25s ease;
+  margin-top: 8px;
+}
+.action-pill:hover { transform: translateY(-2px); }
+.action-pill.solid {
+  background: var(--primary); color: #FFFFFF; border-color: var(--primary); font-weight: 600;
+}
+
+/* Countdown */
+.cd-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+.cd-unit {
+  padding: 14px 4px;
+  border-bottom: 1.2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.cd-num { font-family: var(--font-ui); font-size: 28px; font-weight: 700; color: var(--primary); display: block; line-height: 1.1; }
+.cd-lbl { font-size: 12px; color: var(--body); opacity: .82; margin-top: 5px; display: block; }
+
+/* Open Timeline */
+.tl-list {
+  margin: 18px auto 0; max-width: 390px;
+  border-right: 1px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  padding-right: 20px; text-align: right;
+}
+.tl-item { position: relative; padding: 11px 0 15px; }
+.tl-item::before {
+  content: ""; position: absolute; right: -25px; top: 18px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.tl-time { font-size: 13.5px; font-weight: 700; color: var(--primary); }
+.tl-title { font-family: var(--font-poetic); font-size: 20px; color: var(--body); line-height: 1.5; }
+
+/* Dress Code Swatches */
+.swatch-row { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.swatch {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: 0 6px 16px rgba(0,0,0,.3);
+}
+
+/* Rules & Wishes */
+.rules-list { list-style: none; max-width: 380px; margin: 12px auto 0; }
+.rules-list li {
+  font-family: var(--font-poetic); font-size: 19px; color: var(--body);
+  padding: 8px 0; border-bottom: 1px dashed rgba(226,195,145,.28);
+}
+.rules-list li:last-child { border-bottom: 0; }
+.wish-item {
+  max-width: 390px; margin: 14px auto 0; padding: 12px 10px;
+  border-bottom: 1px solid rgba(226,195,145,.25);
+}
+.wish-text { font-family: var(--font-poetic); font-size: 20px; color: var(--body); line-height: 1.6; }
+.wish-name { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+
+/* Calendar Grid — exact Qasr Crystal layout adapted for Burgundy Silk */
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+  margin: 14px auto 14px; max-width: 320px; font-size: 13px;
+}
+.cal-dow {
+  font-weight: 600; color: var(--primary); padding-bottom: 4px; font-size: 12px;
+}
+.cal-day {
+  padding: 6px 0; border-radius: 50%; color: var(--body); line-height: 1.4;
+}
+.cal-day.mark {
+  background: var(--primary); color: #3B0E1A; font-weight: 700;
+  box-shadow: 0 8px 18px -6px rgba(226, 195, 145, .6);
+}
+.cal-day.mark::after {
+  content: "♥"; font-size: 8px; margin-inline-start: 2px; color: #7A1A32;
+}
+
+/* Editorial RSVP Fields — exact Qasr Crystal structure with crisp light-on-burgundy contrast */
+.field {
+  display: flex; flex-direction: column; gap: 4px;
+  margin-bottom: 11px; text-align: start;
+}
+.field span {
+  font-size: 12.5px; font-weight: 500; color: var(--primary);
+}
+.field input, .field select, .field textarea {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+  border-radius: 0; padding: 9px 4px;
+  background: transparent; font-size: 14px;
+  color: var(--body); font-family: var(--font-ui);
+  width: 100%; outline: none;
+}
+.field input::placeholder, .field textarea::placeholder {
+  color: rgba(245, 236, 230, .58);
+}
+.field option { background: #3B0E1A; color: #F5ECE6; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-bottom-color: var(--primary);
+}
+.rsvp-note {
+  margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+  font-size: 13.5px; color: var(--primary); font-weight: 500;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: rgba(255,255,255,.72);
+  text-align: center;
+}
+.toast-msg {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #2C0B14; color: #F6ECE6;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  padding: 10px 20px; border-radius: 999px; font-size: 13px;
+  z-index: 260; box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  transition: opacity .25s ease;
+}
+.toast-msg.hidden { opacity: 0; pointer-events: none; }
+
+/* RSVP Form */
+.rsvp-form {
+  max-width: 390px; margin: 16px auto 0;
+  display: flex; flex-direction: column; gap: 12px; text-align: right;
+}
+.rsvp-form input, .rsvp-form select, .rsvp-form textarea {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(226,195,145,.38); background: rgba(255,255,255,.09);
+  color: var(--body); font-family: var(--font-ui); font-size: 14px; outline: none;
+}
+.rsvp-form input::placeholder, .rsvp-form textarea::placeholder { color: rgba(245,236,230,.65); }
+.rsvp-form option { background: #3B0E1A; color: #F5ECE6; }
+.rsvp-form input:focus, .rsvp-form textarea:focus { border-color: var(--primary); }
+.rsvp-ok {
+  margin-top: 10px; padding: 12px; border-radius: 12px;
+  font-size: 13.5px; color: var(--primary); font-weight: 500;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: rgba(255,255,255,.72);
+}
+
+/* Final Closing Blessing */
+.closing-msg {
+  font-family: var(--font-names); font-size: 24px;
+  color: var(--primary); line-height: 1.85; margin-top: 6px;
+  text-shadow: none;
+}
+.designer-credit { margin-top: 22px; font-size: 12px; color: var(--body); opacity: .7; }
+
+/* Subtle Floating Music Toggle */
+.bottom-bar {
+  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+  width: min(396px, calc(100vw - 20px)); z-index: 50;
+  background: rgba(59, 14, 26, 0.92);
+  border: 1px solid color-mix(in srgb, var(--accent) 52%, rgba(255,255,255,.18));
+  border-radius: 999px; display: flex; justify-content: space-around; padding: 8px 6px;
+  box-shadow: 0 16px 34px rgba(0,0,0,.38);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.bottom-bar button {
+  background: none; border: 0; color: #FFF6E8;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-family: var(--font-ui); font-size: 10.5px; font-weight: 500;
+  cursor: pointer; padding: 4px 10px; opacity: .92; transition: opacity .2s, transform .2s;
+}
+.bottom-bar button:hover { opacity: 1; transform: translateY(-1px); }
+.bottom-bar button svg { color: var(--accent); }
+.invite-wrap { padding-bottom: 112px; }
+.music-fab { display: none; }
+
+/* Designer & Stats Mode Drawer (ONLY shown via ?mode=designer or ?mode=stats) */
+.mode-panel {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(15,8,12,.72); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.mode-panel.show { display: flex; }
+.mode-card {
+  width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  background: #FFFDFB; color: #262022; border-radius: 20px; padding: 22px;
+  font-family: var(--font-ui); text-align: right;
+}
+.mode-card h2 { font-size: 18px; color: #2C4B66; margin-bottom: 14px; }
+.m-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 11px; font-size: 12.5px; }
+.m-field input, .m-field textarea {
+  padding: 9px 11px; border: 1px solid #DDD; border-radius: 9px; font-family: inherit;
+}
+.m-btn {
+  border: 0; background: #2C4B66; color: #fff; padding: 10px 18px;
+  border-radius: 999px; font-family: inherit; font-weight: 700; cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="bg-stage" id="bgStage"></div>
+<div class="bg-scrim"></div>
+<div class="progress-bar" id="progressBar"></div>
+<div class="petals-layer" id="petalsLayer"></div>
+
+<!-- Frosted Crystal Glass Split Curtain -->
+<div class="curtain-stage" id="curtainStage">
+  <div class="curtain-panel curtain-left"></div>
+  <div class="curtain-panel curtain-right"></div>
+  <button type="button" class="seal-btn" id="openBtn" aria-label="فتح الدعوة">
+    <span class="seal-monogram" id="sealMonogram"></span>
+    <span class="seal-sub">اضغط للفتح</span>
+  </button>
+</div>
+
+
+<main class="invite-wrap" id="inviteRoot"></main>
+<nav class="bottom-bar" id="bottomBar" aria-label="أزرار سريعة">
+  <button type="button" id="bbContact"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>تواصل</span></button>
+  <button type="button" id="bbMusic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span id="musicLbl">موسيقى</span></button>
+  <button type="button" id="bbLoc"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>الموقع</span></button>
+  <button type="button" id="bbRsvp"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>تأكيد الحضور</span></button>
+</nav>
+
+<div class="toast-msg hidden" id="toastMsg"></div>
+<div class="mode-panel" id="modePanel"><div class="mode-card" id="modeCard"></div></div>
+
+<script>
+window.INVITE_CONFIG = {
+  "templateId": "lulu_porcelain",
+  "templateName": "لؤلؤ وبورسلان",
+  "designerCredit": "",
+  "theme": {
+    "primary": "#2C4B66",
+    "accent": "#A9B8C7",
+    "textBody": "#263440",
+    "ivory": "#F6F9FC",
+    "namesFont": "Aref Ruqaa",
+    "headingFont": "Amiri",
+    "poeticFont": "Amiri",
+    "uiFont": "Readex Pro"
+  },
+  "sealInitials": "آ · ل",
+  "eyebrow": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+  "groomName": "آسر",
+  "brideName": "ليان",
+  "subtitle": "يتشرفان بدعوتكم لمشاركتهما أجمل ليالي العمر",
+  "familiesText": "عائلتا الأستاذ شريف عبد الله والأستاذ هشام فؤاد",
+  "invitationText": "في صباح يضيئه النور واللؤلؤ وعبق الهيدرانجا، يسعدنا تشريفكم لمشاركتنا بداية حياتنا الجديدة على المودة والرحمة.",
+  "gratitudeText": "بكل الحب والامتنان، حضوركم الكريم يُكمّل فرحتنا.",
+  "eventDateISO": "2027-05-14T18:30",
+  "displayDateAr": "الجمعة ١٤ مايو ٢٠٢٧",
+  "displayTimeAr": "٦:٣٠ مساءً",
+  "venueName": "قاعة البورسلان — فندق نايل ريتز كارلتون",
+  "city": "القاهرة — كورنيش النيل",
+  "mapUrl": "",
+  "storyTitle": "حكايتنا",
+  "storyText": "تلاقت قلوبنا على الهدوء والمودة والصدق، واليوم نكتب معاً أجمل فصل في قصة العمر وسط من نحب.",
+  "contactPhone": "",
+  "whatsappNumber": "",
+  "bgImage": "../assets/img/lulu_porcelain/bg.webp",
+  "coupleHeroImage": "../assets/img/lulu_porcelain/couple-hero.webp",
+  "storyImage": "",
+  "detailsStripImage": "../assets/img/lulu_porcelain/details-table.webp",
+  "galleryImages": [],
+  "musicUrl": "",
+  "closingMessage": "اللهم بارك لهما وبارك عليهما واجمع بينهما في خير",
+  "sections": {
+    "families": true,
+    "story": true,
+    "saveTheDate": true,
+    "countdown": true,
+    "schedule": true,
+    "rules": true,
+    "dressCode": true,
+    "detailsStrip": true,
+    "wishes": true,
+    "rsvp": true
+  },
+  "schedule": [
+    {
+      "time": "٦:٣٠ م",
+      "title": "استقبال الضيوف والضيافة الترحيبية"
+    },
+    {
+      "time": "٧:١٥ م",
+      "title": "زفة العروسين ودخول القاعة"
+    },
+    {
+      "time": "٨:٠٠ م",
+      "title": "التهاني والصور التذكارية"
+    },
+    {
+      "time": "٨:٤٥ م",
+      "title": "العشاء الفاخر وتقطيع التورتة"
+    }
+  ],
+  "rules": [
+    "الدعوة خاصة وتشرفنا بمشاركتكم الكريمة",
+    "نرجو التكرم بالحضور في موعد بدء الزفة",
+    "لراحة الجميع، نرجو عدم اصطحاب الأطفال"
+  ],
+  "dressCodeText": "إطلالة رسمية راقية بدرجات الأزرق السماوي الهادئ واللؤلؤي والفضي والأبيض.",
+  "dressCodeColors": [
+    "#2C4B66",
+    "#A9B8C7",
+    "#E6EEF5",
+    "#FFFFFF"
+  ],
+  "wishes": [
+    {
+      "name": "عائلة العروسين",
+      "text": "بارك الله لكما وبارك عليكما وجمع بينكما في خير وسعادة دائمة."
+    }
+  ]
+};
+</script>
+<script>
+const STORAGE_CFG = "omni_lulu_porcelain_cfg_v1";
+const STORAGE_RSVP = "omni_lulu_porcelain_rsvp_v1";
+const PETAL_SRC = "../assets/img/lulu_porcelain/rose-petal.webp";
+const FLOURISH = `<svg class="flourish" viewBox="0 0 160 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 12 H58 M102 12 H152"/><path d="M68 12 L80 4 L92 12 L80 20 Z" fill="currentColor" fill-opacity=".22"/><circle cx="80" cy="12" r="2.2" fill="currentColor"/></svg>`;
+let cfg = Object.assign({}, window.INVITE_CONFIG || {}, JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}"));
+let rsvps = JSON.parse(localStorage.getItem(STORAGE_RSVP) || "[]");
+let opened = false, audio = null, cdTimer = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function applyTheme() {
+  const th = cfg.theme || {};
+  const r = document.documentElement.style;
+  if (th.primary) r.setProperty('--primary', th.primary);
+  if (th.accent) r.setProperty('--accent', th.accent);
+  if (th.textBody) r.setProperty('--body', th.textBody);
+  if (th.ivory) r.setProperty('--ivory', th.ivory);
+  if (th.namesFont) r.setProperty('--font-names', `'${th.namesFont}', 'Amiri', serif`);
+  if (th.headingFont) r.setProperty('--font-heading', `'${th.headingFont}', serif`);
+  if (th.poeticFont) r.setProperty('--font-poetic', `'${th.poeticFont}', serif`);
+  if (th.uiFont) r.setProperty('--font-ui', `'${th.uiFont}', sans-serif`);
+  if (cfg.bgImage) $('bgStage').style.backgroundImage = `url('${cfg.bgImage}')`;
+}
+
+function renderMonogram() {
+  const raw = String(cfg.sealInitials || "").trim();
+  let parts = raw.split(/[·&|\/\-]+/).map(s => s.trim()).filter(Boolean);
+  if (!parts.length) {
+    const a = (cfg.groomName || "").trim()[0] || "";
+    const b = (cfg.brideName || "").trim()[0] || "";
+    parts = [a, b].filter(Boolean);
+  }
+  if (parts.length >= 2) {
+    $('sealMonogram').innerHTML = `<b>${esc(parts[0])}</b><i></i><b>${esc(parts[1])}</b>`;
+  } else {
+    $('sealMonogram').innerHTML = `<b>${esc(parts[0] || "✦")}</b>`;
+  }
+}
+
+function spawnPetals() {
+  const layer = $('petalsLayer');
+  layer.innerHTML = '';
+  for (let i = 0; i < 14; i++) {
+    const img = document.createElement('img');
+    img.src = PETAL_SRC;
+    img.alt = '';
+    img.className = 'petal';
+    img.style.left = ((i * 7.4) % 98) + '%';
+    img.style.width = (18 + (i % 4) * 6) + 'px';
+    img.style.animationDuration = (11 + (i % 5) * 2.6) + 's';
+    img.style.animationDelay = (i * 0.9) + 's';
+    img.style.setProperty('--drift', ((i % 2 ? 1 : -1) * (20 + (i % 3) * 18)) + 'px');
+    layer.appendChild(img);
+  }
+}
+
+function buildSections() {
+  const s = cfg.sections || {};
+  const hasName2 = !!(cfg.brideName && String(cfg.brideName).trim());
+  const namesHtml = hasName2
+    ? `${esc(cfg.groomName)}<span class="hero-amp">&amp;</span>${esc(cfg.brideName)}`
+    : `${esc(cfg.groomName)}`;
+
+  const blocks = [];
+
+  // 1. Hero Opening — COMPLETELY FRAMELESS (البسملة + الصورة + الاسم + سطر البداية)
+  blocks.push(`
+    <section class="band" id="secHero" style="padding-top:18px">
+      ${cfg.eyebrow ? `<div class="eyebrow rv" style="--d:60ms">${esc(cfg.eyebrow)}</div>` : ''}
+      <div class="rv" style="--d:130ms">${FLOURISH}</div>
+      <h1 class="hero-names rv" style="--d:210ms">${namesHtml}</h1>
+      ${cfg.subtitle ? `<p class="subtitle rv" style="--d:300ms">${esc(cfg.subtitle)}</p>` : ''}
+      ${(cfg.displayDateAr || cfg.displayTimeAr) ? `<div class="meta-small rv" style="--d:380ms;margin-top:8px;margin-bottom:6px;font-weight:500">${esc(cfg.displayDateAr)}${(cfg.displayDateAr && cfg.displayTimeAr) ? ' · ' : ''}${esc(cfg.displayTimeAr)}</div>` : ''}
+      ${cfg.coupleHeroImage ? `<div class="cameo-wrap rv" style="--d:460ms"><img class="cameo-photo" src="${esc(cfg.coupleHeroImage)}" alt=""></div>` : ''}
+    </section>`);
+
+  // 2. عائلتا العروسين (ultra-transparent glass frame)
+  if (s.families !== false && cfg.familiesText) {
+    blocks.push(`
+    <section class="band" id="secFamilies">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">عائلتا العروسين</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <p class="meta-small rv" style="--d:250ms;font-weight:600;color:var(--primary);font-size:15px">${esc(cfg.familiesText)}</p>
+      </div>
+    </section>`);
+  }
+
+  // 3. دعوة من القلب (ultra-transparent glass frame)
+  if (cfg.invitationText || cfg.gratitudeText) {
+    blocks.push(`
+    <section class="band" id="secInvite">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">دعوة من القلب</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.invitationText ? `<p class="poetic-copy rv" style="--d:250ms">${esc(cfg.invitationText)}</p>` : ''}
+        ${cfg.gratitudeText ? `<p class="meta-small rv" style="--d:340ms;margin-top:12px">${esc(cfg.gratitudeText)}</p>` : ''}
+      </div>
+    </section>`);
+  }
+
+  // 4. الحكاية (text inside ultra-transparent glass frame; story photo FRAMELESS outside)
+  if (s.story !== false && (cfg.storyTitle || cfg.storyText || cfg.storyImage)) {
+    blocks.push(`
+    <section class="band" id="secStory">
+      ${(cfg.storyTitle || cfg.storyText) ? `
+      <div class="glass-box rv" style="--d:50ms">
+        ${cfg.storyTitle ? `<h2 class="sec-heading rv" style="--d:120ms">${esc(cfg.storyTitle)}</h2>` : ''}
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.storyText ? `<p class="poetic-copy rv" style="--d:250ms">${esc(cfg.storyText)}</p>` : ''}
+      </div>` : ''}
+      ${cfg.storyImage ? `<div class="cameo-wrap rv" style="--d:340ms;margin-top:22px"><img class="cameo-photo" src="${esc(cfg.storyImage)}" alt=""></div>` : ''}
+    </section>`);
+  }
+
+  // 5. مكان الحفل (ultra-transparent glass frame)
+  if (s.saveTheDate !== false && (cfg.venueName || cfg.city || cfg.mapUrl)) {
+    const mapHref = cfg.mapUrl ? esc(cfg.mapUrl) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([cfg.venueName, cfg.city].filter(Boolean).join(' '))}`;
+    const mapBtn = `<a class="action-pill rv" style="--d:340ms" href="${mapHref}" target="_blank" rel="noopener">📍 فتح الموقع على الخريطة</a>`;
+    blocks.push(`
+    <section class="band" id="secVenue">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">مكان الحفل</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.venueName ? `<div class="meta-small rv" style="--d:240ms;font-weight:600;font-size:15.5px;color:var(--primary)">${esc(cfg.venueName)}</div>` : ''}
+        ${cfg.city ? `<div class="meta-small rv" style="--d:290ms;margin-top:4px">${esc(cfg.city)}</div>` : ''}
+        ${mapBtn}
+      </div>
+    </section>`);
+  }
+
+  // 6. احفظ الموعد (مطابق لقصر الكريستال والورود: التاريخ + الوقت + التقويم الشهري + زر حفظ الموعد)
+  if (s.saveTheDate !== false && (cfg.displayDateAr || cfg.displayTimeAr || cfg.eventDateISO)) {
+    const _rawDt = cfg.eventDateISO ? new Date(cfg.eventDateISO) : null;
+    const _dt = (_rawDt && !isNaN(_rawDt.getTime())) ? _rawDt : new Date('2027-02-14T20:00:00');
+    const _yr = _dt.getFullYear(), _mo = _dt.getMonth(), _day = _dt.getDate();
+    const _firstDow = new Date(_yr, _mo, 1).getDay();
+    const _daysInMonth = new Date(_yr, _mo + 1, 0).getDate();
+    const _dows = ['ح','ن','ث','ر','خ','ج','س'];
+    let _calCells = _dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+    for (let i = 0; i < _firstDow; i++) _calCells += '<div></div>';
+    for (let d = 1; d <= _daysInMonth; d++) _calCells += `<div class="cal-day ${d===_day?'mark':''}">${d}</div>`;
+
+    blocks.push(`
+    <section class="band" id="secDate">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">احفظ الموعد</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.displayDateAr ? `<div class="std-date rv" style="--d:240ms">${esc(cfg.displayDateAr)}</div>` : ''}
+        ${cfg.displayTimeAr ? `<div class="std-time rv" style="--d:290ms">${esc(cfg.displayTimeAr)}</div>` : ''}
+        <div class="cal-grid rv" style="--d:340ms">${_calCells}</div>
+        <div class="rv" style="--d:400ms"><button type="button" class="action-pill solid" onclick="saveEventDate()">احفظ الموعد</button></div>
+      </div>
+    </section>`);
+  }
+
+  // 7. العد التنازلي للفرح (ultra-transparent glass frame)
+  if (s.countdown !== false && cfg.eventDateISO) {
+    blocks.push(`
+    <section class="band" id="secCountdown">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">العد التنازلي للفرح</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <div class="cd-row">
+          <div class="cd-unit rv" style="--d:220ms"><strong class="cd-num" id="cdD">00</strong><span class="cd-lbl">يوم</span></div>
+          <div class="cd-unit rv" style="--d:300ms"><strong class="cd-num" id="cdH">00</strong><span class="cd-lbl">ساعة</span></div>
+          <div class="cd-unit rv" style="--d:380ms"><strong class="cd-num" id="cdM">00</strong><span class="cd-lbl">دقيقة</span></div>
+          <div class="cd-unit rv" style="--d:460ms"><strong class="cd-num" id="cdS">00</strong><span class="cd-lbl">ثانية</span></div>
+        </div>
+      </div>
+    </section>`);
+  }
+
+  // 8. برنامج السهرة (ultra-transparent glass frame)
+  if (s.schedule !== false && Array.isArray(cfg.schedule) && cfg.schedule.length) {
+    const items = cfg.schedule.map((it, idx) => `
+      <div class="tl-item rv" style="--d:${200 + idx * 120}ms">
+        ${it.time ? `<div class="tl-time">${esc(it.time)}</div>` : ''}
+        <div class="tl-title">${esc(it.title)}</div>
+      </div>`).join('');
+    blocks.push(`
+    <section class="band" id="secSchedule">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">برنامج السهرة</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <div class="tl-list">${items}</div>
+      </div>
+    </section>`);
+  }
+
+  // 9. تفاصيل الحضور (ultra-transparent glass frame)
+  if (s.rules !== false && Array.isArray(cfg.rules) && cfg.rules.length) {
+    blocks.push(`
+    <section class="band" id="secRules">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">تفاصيل الحضور</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <ul class="rules-list">
+          ${cfg.rules.map((r, i) => `<li class="rv" style="--d:${220 + i * 110}ms">${esc(r)}</li>`).join('')}
+        </ul>
+      </div>
+    </section>`);
+  }
+
+  // 10. ألوان الإطلالة (ultra-transparent glass frame)
+  if (s.dressCode !== false && (cfg.dressCodeText || (cfg.dressCodeColors || []).length)) {
+    const sw = (cfg.dressCodeColors || []).map((c, i) =>
+      `<span class="swatch rv" style="--d:${280 + i * 90}ms;background:${esc(c)}"></span>`).join('');
+    blocks.push(`
+    <section class="band" id="secDress">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">ألوان الإطلالة</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.dressCodeText ? `<p class="poetic-copy rv" style="--d:240ms">${esc(cfg.dressCodeText)}</p>` : ''}
+        ${sw ? `<div class="swatch-row">${sw}</div>` : ''}
+      </div>
+    </section>`);
+  }
+
+  // 11. الجاليري / صور التفاصيل — FRAMELESS IMAGES (NO glass box!)
+  const gal = Array.isArray(cfg.galleryImages) ? cfg.galleryImages.filter(Boolean) : [];
+  if (cfg.detailsStripImage && !gal.includes(cfg.detailsStripImage)) gal.unshift(cfg.detailsStripImage);
+  if (s.detailsStrip !== false && gal.length) {
+    blocks.push(`
+    <section class="band" id="secGallery">
+      ${gal.map((src, i) => `<div class="cameo-strip-wrap rv" style="--d:${100 + i * 140}ms"><img class="cameo-strip" src="${esc(src)}" alt=""></div>`).join('')}
+    </section>`);
+  }
+
+  // 12. أمنيات الأحباب (ultra-transparent glass frame)
+  if (s.wishes !== false && Array.isArray(cfg.wishes) && cfg.wishes.length) {
+    blocks.push(`
+    <section class="band" id="secWishes">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">أمنيات الأحباب</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.wishes.map((w, i) => `
+          <div class="wish-item rv" style="--d:${220 + i * 130}ms">
+            <p class="wish-text">«${esc(w.text)}»</p>
+            <div class="wish-name">${esc(w.name)}</div>
+          </div>`).join('')}
+      </div>
+    </section>`);
+  }
+
+  // 13. تأكيد الحضور (ultra-transparent glass frame)
+  if (s.rsvp !== false) {
+    blocks.push(`
+    <section class="band" id="secRsvp">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">تأكيد الحضور</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <form class="rsvp-form rv" style="--d:240ms;max-width:350px;margin:14px auto 0" id="rsvpForm">
+          <label class="field"><span>الاسم الكامل</span><input id="rName" required placeholder="اكتب اسمك الكريم"></label>
+          <label class="field"><span>رقم الهاتف (اختياري)</span><input id="rPhone" type="tel" placeholder="01xxxxxxxxx"></label>
+          <label class="field"><span>الحالة</span><select id="rStatus" onchange="onRsvpStatusChange()">
+            <option value="yes">حاضر بإذن الله</option>
+            <option value="no">أعتذر عن الحضور</option>
+          </select></label>
+          <label class="field" id="rCountWrap"><span>عدد الأفراد</span><input id="rCount" type="number" min="1" max="15" value="1" inputmode="numeric"></label>
+          <label class="field" style="margin-top:4px"><span>أمنية للعروسين (اختياري)</span><input id="rWish" placeholder="اكتب تهنئتك هنا"></label>
+          <button type="submit" class="action-pill solid" style="margin-top:10px">إرسال التأكيد</button>
+        </form>
+        <div id="rsvpFeedback"></div>
+      </div>
+    </section>`);
+  }
+
+  // 14. الخاتمة (الرسالة الأخيرة + الأسماء + توقيع المصمم الاختياري)
+  blocks.push(`
+  <section class="band" id="secClosing">
+    <div class="glass-box rv" style="--d:50ms">
+      <div class="rv" style="--d:120ms">${FLOURISH}</div>
+      <div class="hero-names rv" style="--d:200ms;font-size:38px">${namesHtml}</div>
+      ${cfg.closingMessage ? `<p class="closing-msg rv" style="--d:280ms;font-size:21px">${esc(cfg.closingMessage)}</p>` : ''}
+      ${cfg.designerCredit ? `<div class="designer-credit rv" style="--d:360ms">${esc(cfg.designerCredit)}</div>` : ''}
+    </div>
+  </section>`);
+
+  $('inviteRoot').innerHTML = blocks.join('');
+
+  const form = $('rsvpForm');
+  if (form) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const status = $('rStatus').value;
+      const count = status === 'yes' ? Math.max(1, Math.min(15, parseInt($('rCount').value || '1', 10) || 1)) : 0;
+      const entry = {
+        name: $('rName').value.trim(),
+        phone: ($('rPhone') ? $('rPhone').value.trim() : ''),
+        status,
+        count,
+        wish: $('rWish').value.trim(),
+        at: new Date().toISOString()
+      };
+      rsvps.unshift(entry);
+      localStorage.setItem(STORAGE_RSVP, JSON.stringify(rsvps));
+      if (entry.wish) {
+        cfg.wishes = Array.isArray(cfg.wishes) ? cfg.wishes : [];
+        cfg.wishes.unshift({ name: entry.name, text: entry.wish });
+      }
+      const msg = status === 'yes'
+        ? `تم تأكيد حضورك يا ${entry.name} (${count}) — ننتظركم بكل حب!`
+        : `تم تسجيل اعتذارك يا ${entry.name} — شكراً لاهتمامك`;
+      $('rsvpFeedback').innerHTML = `<div class="rsvp-note rv in">${esc(msg)}</div>`;
+      form.reset();
+      if ($('rCount')) $('rCount').value = '1';
+      onRsvpStatusChange();
+      showToast('تم تسجيل ردك بنجاح');
+    });
+  }
+}
+
+let _toastTimer = null;
+function showToast(msg) {
+  const t = $('toastMsg');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+function onRsvpStatusChange() {
+  const st = $('rStatus');
+  const wrap = $('rCountWrap');
+  const inp = $('rCount');
+  if (!st || !wrap) return;
+  const attending = st.value === 'yes';
+  wrap.style.display = attending ? 'flex' : 'none';
+  if (inp) inp.disabled = !attending;
+}
+function saveEventDate() {
+  showToast('تم حفظ الموعد في ذاكرة الصفحة');
+}
+
+let revealObserver = null;
+function initBreathingReveal() {
+  if (revealObserver) revealObserver.disconnect();
+  const els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(el => el.classList.add('in'));
+    return;
+  }
+  revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        revealObserver.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
+  els.forEach(el => revealObserver.observe(el));
+}
+
+function startCountdown() {
+  clearInterval(cdTimer);
+  const dt = cfg.eventDateISO ? new Date(cfg.eventDateISO) : null;
+  if (!dt || isNaN(dt)) return;
+  const tick = () => {
+    const diff = Math.max(0, dt.getTime() - Date.now());
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    if ($('cdD')) $('cdD').textContent = String(d).padStart(2, '0');
+    if ($('cdH')) $('cdH').textContent = String(h).padStart(2, '0');
+    if ($('cdM')) $('cdM').textContent = String(m).padStart(2, '0');
+    if ($('cdS')) $('cdS').textContent = String(s).padStart(2, '0');
+  };
+  tick();
+  cdTimer = setInterval(tick, 1000);
+}
+
+// Ultra-slow romantic auto-scroll (28px/s) stopping immediately on user interaction
+let autoScrollActive = false, autoScrollRaf = null, lastTs = 0, scrollAccum = 0;
+function stopAutoScroll() {
+  autoScrollActive = false;
+  if (autoScrollRaf) { cancelAnimationFrame(autoScrollRaf); autoScrollRaf = null; }
+}
+function startAutoScroll() {
+  stopAutoScroll();
+  autoScrollActive = true; lastTs = 0; scrollAccum = window.scrollY;
+  const step = ts => {
+    if (!autoScrollActive) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(64, ts - lastTs); lastTs = ts;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (window.scrollY >= maxY - 2) { stopAutoScroll(); return; }
+    scrollAccum += (28 * dt) / 1000;
+    window.scrollTo({ top: scrollAccum, left: 0, behavior: 'instant' });
+    autoScrollRaf = requestAnimationFrame(step);
+  };
+  autoScrollRaf = requestAnimationFrame(step);
+}
+['touchstart','touchmove','wheel','pointerdown','mousedown','keydown'].forEach(ev =>
+  window.addEventListener(ev, stopAutoScroll, { passive: true })
+);
+
+window.addEventListener('scroll', () => {
+  const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const pct = Math.min(100, (window.scrollY / maxY) * 100);
+  $('progressBar').style.width = pct + '%';
+  $('bgStage').style.transform = `translate3d(0, ${(window.scrollY * -0.05).toFixed(1)}px, 0)`;
+}, { passive: true });
+
+function setupAudio() {
+  const lbl = $('musicLbl');
+  if (cfg.musicUrl) {
+    audio = new Audio(cfg.musicUrl);
+    audio.loop = true;
+  }
+  const bbMusic = $('bbMusic');
+  if (bbMusic) {
+    bbMusic.onclick = () => {
+      if (!audio) { if (lbl) lbl.textContent = 'بلا صوت'; setTimeout(()=>{ if(lbl) lbl.textContent='موسيقى'; }, 1400); return; }
+      if (audio.paused) { audio.play().catch(()=>{}); if (lbl) lbl.textContent = 'إيقاف'; }
+      else { audio.pause(); if (lbl) lbl.textContent = 'موسيقى'; }
+    };
+  }
+  const bbContact = $('bbContact');
+  if (bbContact) {
+    bbContact.onclick = () => {
+      stopAutoScroll();
+      const num = String(cfg.whatsappNumber || cfg.contactPhone || '').replace(/\D/g, '');
+      if (num) window.open('https://wa.me/' + num, '_blank');
+      else { const el = $('secFamilies') || $('secInvite'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+    };
+  }
+  const bbLoc = $('bbLoc');
+  if (bbLoc) {
+    bbLoc.onclick = () => {
+      stopAutoScroll();
+      if (cfg.mapUrl) window.open(cfg.mapUrl, '_blank');
+      else { const el = $('secVenue') || $('secDate'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+    };
+  }
+  const bbRsvp = $('bbRsvp');
+  if (bbRsvp) {
+    bbRsvp.onclick = () => {
+      stopAutoScroll();
+      const el = $('secRsvp'); if (el) el.scrollIntoView({ behavior: 'smooth' });
+    };
+  }
+}
+
+function openInvitation() {
+  if (opened) return;
+  opened = true;
+  $('curtainStage').classList.add('open');
+  if (audio) audio.play().catch(()=>{});
+  setTimeout(() => initBreathingReveal(), 450);
+  setTimeout(() => {
+    $('curtainStage').classList.add('done');
+    startAutoScroll();
+  }, 4900);
+}
+
+function checkUrlMode() {
+  const mode = new URLSearchParams(window.location.search).get('mode');
+  if (mode === 'designer') {
+    const p = $('modePanel'), c = $('modeCard');
+    c.innerHTML = `
+      <h2>تعديل القالب</h2>
+      <div class="m-field"><label>اسم العريس</label><input id="edN1" value="${esc(cfg.groomName)}"></div>
+      <div class="m-field"><label>اسم العروسة</label><input id="edN2" value="${esc(cfg.brideName)}"></div>
+      <div class="m-field"><label>نص الدعوة</label><textarea id="edMsg" rows="3">${esc(cfg.invitationText)}</textarea></div>
+      <div class="m-field"><label>القاعة / المكان</label><input id="edVenue" value="${esc(cfg.venueName)}"></div>
+      <div class="m-field"><label>رابط اللوكيشن (Google Maps)</label><input id="edMap" type="url" placeholder="https://maps.google.com/..." value="${esc(cfg.mapUrl)}"></div>
+      <div class="m-field"><label>رابط الأغنية (MP3)</label><input id="edSong" value="${esc(cfg.musicUrl)}"></div>
+      <div class="m-field"><label>توقيع المصمم (أسفل الدعوة)</label><input id="edCredit" value="${esc(cfg.designerCredit)}"></div>
+      <button type="button" class="m-btn" id="edSave">حفظ وتحديث</button>`;
+    p.classList.add('show');
+    $('edSave').onclick = () => {
+      cfg.groomName = $('edN1').value.trim();
+      cfg.brideName = $('edN2').value.trim();
+      cfg.invitationText = $('edMsg').value.trim();
+      cfg.venueName = $('edVenue').value.trim();
+      cfg.mapUrl = $('edMap').value.trim();
+      cfg.musicUrl = $('edSong').value.trim();
+      cfg.designerCredit = $('edCredit').value.trim();
+      localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+      p.classList.remove('show');
+      renderMonogram(); buildSections(); setupAudio(); initBreathingReveal();
+    };
+  } else if (mode === 'stats') {
+    const yes = rsvps.filter(r => r.status === 'yes').reduce((a, b) => a + (b.count || 1), 0);
+    const no = rsvps.filter(r => r.status === 'no').length;
+    $('modeCard').innerHTML = `<h2>إحصائيات الحضور</h2><p>مؤكدين: <b>${yes}</b> · معتذرين: <b>${no}</b></p><div style="margin-top:12px">${rsvps.map(r=>`<div style="padding:7px 0;border-bottom:1px solid #eee">${esc(r.name)} — ${r.status==='yes'?'حاضر':'معتذر'} (${r.count})</div>`).join('') || 'لا توجد ردود بعد'}</div>`;
+    $('modePanel').classList.add('show');
+  }
+}
+
+applyTheme();
+renderMonogram();
+spawnPetals();
+buildSections();
+startCountdown();
+setupAudio();
+initBreathingReveal();
+$('openBtn').addEventListener('click', openInvitation);
+checkUrlMode();
+</script>
+
+<script>
+// Modular Omniposts Bridge: receives live invitation config from parent via postMessage
+// (Also works standalone with window.INVITE_CONFIG / ?id=<uuid> from Supabase!)
+window.addEventListener('message', function(ev) {
+  var msg = ev.data;
+  if (!msg || msg.type !== 'OMNI_APPLY_CONFIG') return;
+  try {
+    var base = window.INVITE_CONFIG || {};
+    var patch = msg.patch || {};
+    var nextCfg = Object.assign({}, base, patch, {
+      theme: Object.assign({}, base.theme || {}, patch.theme || {}),
+      sections: Object.assign({}, base.sections || {}, patch.sections || {})
+    });
+    window.INVITE_CONFIG = nextCfg;
+    if (typeof cfg !== 'undefined') cfg = nextCfg;
+    if (typeof applyTheme === 'function') applyTheme();
+    if (typeof renderMonogram === 'function') renderMonogram();
+    if (typeof renderAll === 'function') renderAll();
+    else {
+      if (typeof buildSections === 'function') buildSections();
+      if (typeof startCountdown === 'function') startCountdown();
+      if (typeof setupAudio === 'function') setupAudio();
+      if (typeof initBreathingReveal === 'function') initBreathingReveal();
+      if (typeof observeSections === 'function') observeSections();
+    }
+    window.__omniActiveInvId = msg.invId || null;
+  } catch (err) {
+    console.warn('OMNI_APPLY_CONFIG error:', err);
+  }
+});
+// Signal parent that template is ready to receive live invitation config
+if (window.parent && window.parent !== window) {
+  window.addEventListener('DOMContentLoaded', function() {
+    window.parent.postMessage({ type: 'OMNI_TEMPLATE_READY' }, '*');
+  });
+}
+</script>
+</body>
+</html>

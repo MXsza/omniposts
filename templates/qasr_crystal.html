@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قصر الكريستال والورود</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Lateef:wght@400;600;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* STRICT 2-COLOR TYPOGRAPHY SYSTEM + 1 decorative gold accent */
+  --primary:#5C1D32;
+  --text-body:#3B282E;
+  --accent:#C49B55;
+  --ivory:#FCF8F2;
+  --font-names:'Aref Ruqaa',serif;
+  --font-head:'Amiri',serif;
+  --font-poetic:'Lateef',serif;
+  --font-ui:'Readex Pro',sans-serif;
+}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable;overflow-x:clip}
+body{margin:0;background:#1A1114;color:var(--text-body);font-family:var(--font-ui);line-height:1.68;overflow-x:clip}
+button,input,select,textarea{font-family:inherit}
+.hidden{display:none!important}
+
+/* Ultra-thin scroll progress bar */
+.progress-bar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(420px,100vw);height:2.5px;z-index:48;background:rgba(255,255,255,.15);pointer-events:none}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .08s linear}
+
+/* Mobile Column — Seamless Frameless Editorial Flow */
+.phone-col{
+  position:relative;max-width:420px;min-height:100dvh;margin:0 auto;
+  background-color:var(--ivory);
+  box-shadow:0 0 70px rgba(0,0,0,.55);overflow:hidden;
+}
+.bg-photo-fixed{
+  position:fixed;top:-4%;left:50%;transform:translate3d(-50%,0,0) scale(1.06);
+  width:min(420px,100vw);height:108dvh;z-index:0;pointer-events:none;
+  background-size:cover;background-position:center top;
+  will-change:transform;
+}
+/* Airy luminous veil so text reads effortlessly WITHOUT heavy boxes */
+.ambient-layer{
+  position:fixed;inset:0;max-width:420px;margin:0 auto;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,
+    rgba(252,248,242,.36) 0%,
+    rgba(252,248,242,.66) 24%,
+    rgba(252,248,242,.79) 55%,
+    rgba(252,248,242,.82) 100%);
+}
+
+/* Floating Gold Bokeh Light */
+.sparkles{position:fixed;inset:0;max-width:420px;margin:0 auto;pointer-events:none;z-index:2;overflow:hidden}
+.spark{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,244,210,.95),rgba(196,155,85,0) 70%);will-change:transform,opacity;animation:sparkFloat ease-in-out infinite}
+@keyframes sparkFloat{0%,100%{transform:translate3d(0,0,0) scale(.8);opacity:.12}50%{transform:translate3d(10px,-24px,0) scale(1.22);opacity:.78}}
+
+/* Real Photographic Falling Rose Petals */
+.petals-wrap{position:fixed;inset:0;max-width:420px;margin:0 auto;pointer-events:none;z-index:42;overflow:hidden}
+.petal{position:absolute;top:-40px;background-size:contain;background-repeat:no-repeat;background-position:center;opacity:0;will-change:transform,opacity;animation:petalDrift linear infinite;filter:drop-shadow(0 4px 6px rgba(24,14,18,.14))}
+.petal.far{filter:blur(.75px) drop-shadow(0 2px 3px rgba(24,14,18,.08))}
+@keyframes petalDrift{
+  0%{transform:translate3d(0,-20px,0) rotate(0deg) rotateY(0deg);opacity:0}
+  8%{opacity:.92}
+  30%{transform:translate3d(18px,28dvh,0) rotate(75deg) rotateY(42deg)}
+  58%{transform:translate3d(-14px,58dvh,0) rotate(160deg) rotateY(-38deg)}
+  85%{opacity:.8}
+  100%{transform:translate3d(22px,106dvh,0) rotate(270deg) rotateY(28deg);opacity:0}
+}
+
+/* Locked Realistic Crystal Frosted Glass Split Curtain (4.9s GPU translate3d) */
+.gate-overlay{position:fixed;inset:0;max-width:420px;margin:0 auto;z-index:40;background:transparent;overflow:hidden;touch-action:none}
+.gate-overlay.opened{pointer-events:none}
+.curtain-panel{
+  position:absolute;top:0;bottom:0;width:50.25%;z-index:2;overflow:hidden;
+  background:
+    linear-gradient(125deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.14) 38%,rgba(255,255,255,.04) 55%,rgba(255,255,255,.26) 82%,rgba(255,255,255,.10) 100%),
+    linear-gradient(180deg,color-mix(in srgb,var(--ivory) 36%,rgba(255,255,255,.22)),color-mix(in srgb,var(--primary) 13%,rgba(255,255,255,.18)) 55%,color-mix(in srgb,var(--ivory) 40%,rgba(255,255,255,.22)));
+  -webkit-backdrop-filter:blur(18px) saturate(1.25) brightness(1.04);
+  backdrop-filter:blur(18px) saturate(1.25) brightness(1.04);
+  will-change:transform;transform:translate3d(0,0,0);
+  transition:transform 4.9s cubic-bezier(.2,.76,.26,1) .28s;
+}
+.curtain-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(108deg,transparent 24%,rgba(255,255,255,.44) 34%,rgba(255,255,255,.08) 42%,transparent 52%);opacity:.88}
+.curtain-panel::after{content:"";position:absolute;top:0;bottom:0;width:1px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.94) 35%,rgba(255,255,255,.98) 50%,rgba(255,255,255,.86) 65%,rgba(255,255,255,.12))}
+.curtain-panel.right{right:0;border-left:1px solid rgba(255,255,255,.72);box-shadow:inset 1px 0 0 rgba(255,255,255,.6),inset 10px 0 28px rgba(255,255,255,.18),-14px 0 38px rgba(18,8,12,.18)}
+.curtain-panel.right::after{left:2px}
+.curtain-panel.left{left:0;border-right:1px solid rgba(255,255,255,.72);box-shadow:inset -1px 0 0 rgba(255,255,255,.6),inset -10px 0 28px rgba(255,255,255,.18),14px 0 38px rgba(18,8,12,.18)}
+.curtain-panel.left::after{right:2px}
+.curtain-seam{position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-50%);z-index:3;background:linear-gradient(180deg,transparent,rgba(255,255,255,.92) 20%,color-mix(in srgb,var(--accent) 60%,#fff) 50%,rgba(255,255,255,.92) 80%,transparent);box-shadow:0 0 12px rgba(255,255,255,.75);transition:opacity .75s ease .12s}
+.gate-overlay.opened .curtain-panel.right{transform:translate3d(105%,0,0)}
+.gate-overlay.opened .curtain-panel.left{transform:translate3d(-105%,0,0)}
+.gate-overlay.opened .curtain-seam{opacity:0}
+
+/* Theme-Matched Editorial Monogram Medallion */
+.seal-btn{
+  position:absolute;top:50%;left:50%;transform:translate3d(-50%,-50%,0);z-index:5;
+  width:140px;height:140px;border-radius:50%;
+  background:color-mix(in srgb,var(--primary) 92%,#11080B);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid color-mix(in srgb,var(--accent) 76%,rgba(255,255,255,.55));
+  color:#FFFDF8;
+  box-shadow:0 0 0 6px rgba(255,255,255,.24),0 0 0 7px color-mix(in srgb,var(--accent) 36%,transparent),0 22px 46px -10px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  cursor:pointer;padding:0;
+  transition:transform .72s cubic-bezier(.22,1,.36,1),opacity .65s ease,background .3s ease;
+}
+.seal-btn::before{content:"";position:absolute;inset:7px;border-radius:50%;pointer-events:none;border:1px solid color-mix(in srgb,var(--accent) 55%,rgba(255,255,255,.28))}
+.seal-btn::after{content:"";position:absolute;inset:-9px;border-radius:50%;pointer-events:none;border:1px solid color-mix(in srgb,var(--accent) 58%,rgba(255,255,255,.5));animation:ringBreath 2.8s cubic-bezier(.25,.46,.45,.94) infinite}
+@keyframes ringBreath{0%{transform:scale(.98);opacity:.72}70%{transform:scale(1.18);opacity:0}100%{transform:scale(1.18);opacity:0}}
+.gate-overlay.opened .seal-btn{opacity:0;transform:translate3d(-50%,-50%,0) scale(.88);pointer-events:none}
+.seal-monogram{display:flex;align-items:center;justify-content:center;gap:8px;direction:rtl;margin-top:2px}
+.seal-monogram b{font-family:'Amiri',serif;font-size:34px;line-height:1;font-weight:400;color:#FFFDF8}
+.seal-monogram i{display:inline-block;width:1px;height:22px;background:color-mix(in srgb,var(--accent) 85%,#fff);opacity:.85}
+.seal-btn strong{font-family:'Amiri',serif;font-size:30px;line-height:1;font-weight:400;color:#FFFDF8}
+.seal-btn .seal-div{width:38px;height:1px;margin:2px 0;background:color-mix(in srgb,var(--accent) 75%,#fff);opacity:.7}
+.seal-btn > span:last-child{font-family:var(--font-ui);font-size:11px;font-weight:400;letter-spacing:.3px;color:rgba(255,251,244,.92)}
+
+/* FRAMELESS EDITORIAL SECTIONS + TRUE STAGGERED MOTION GRAPHICS */
+.content{position:relative;z-index:3;padding:28px 20px 104px;text-align:center}
+.ed-sec{
+  position:relative;
+  padding:28px 20px;
+  margin:0 auto 20px;
+  border-radius:26px;
+  background:rgba(255,253,249,.32);
+  backdrop-filter:blur(11px) saturate(1.12);
+  -webkit-backdrop-filter:blur(11px) saturate(1.12);
+  border:1px solid color-mix(in srgb,var(--accent) 38%,rgba(255,255,255,.68));
+  box-shadow:0 14px 36px rgba(40,24,20,.07),inset 0 1px 0 rgba(255,255,255,.74);
+}
+.ed-sec::after{
+  content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);
+  width:42%;height:1px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 46%,transparent),transparent);
+}
+.ed-sec:last-child::after{display:none}
+
+/* Staggered element choreography (reveals item-by-item on scroll!) */
+.rv{
+  opacity:0;
+  transform:translate3d(0,22px,0);
+  transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1);
+  transition-delay:var(--d, 0s);
+  will-change:opacity,transform;
+}
+.rv.scale-in{transform:translate3d(0,16px,0) scale(.94)}
+.ed-sec.visible .rv{opacity:1;transform:none}
+
+/* Animated SVG Ornamental Flourish */
+.flourish{display:block;width:140px;height:18px;margin:6px auto 14px;color:var(--accent)}
+.flourish path{stroke-dasharray:200;stroke-dashoffset:200;transition:stroke-dashoffset 1.35s cubic-bezier(.22,1,.36,1) .18s}
+.ed-sec.visible .flourish path{stroke-dashoffset:0}
+
+/* Clean 2-Color Editorial Typography Hierarchy */
+.eyebrow-text{font-family:var(--font-names);font-size:21px;color:var(--primary);margin:0 0 12px;text-shadow:0 2px 10px rgba(255,255,255,.8)}
+.sec-title{font-family:var(--font-head);font-size:29px;font-weight:700;color:var(--primary);margin:0;line-height:1.25}
+.poetic-copy{font-family:var(--font-poetic);font-size:26px;line-height:1.65;color:var(--text-body);margin:0 auto;max-width:340px}
+.body-copy{font-family:var(--font-ui);font-size:13.5px;font-weight:400;color:var(--text-body);margin:6px auto 0;max-width:330px;line-height:1.75}
+.meta-strong{font-family:var(--font-ui);font-size:14.5px;font-weight:600;color:var(--primary);margin:4px 0}
+
+/* Hero Arch (no clunky card box around it!) */
+.hero-arch{
+  position:relative;border-radius:180px 180px 16px 16px;overflow:hidden;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent),0 22px 44px -18px rgba(45,18,28,.45);
+  aspect-ratio:3/3.65;margin:4px auto 16px;max-width:306px;
+}
+.ken-burns{width:100%;height:100%;object-fit:cover;display:block;animation:kenBurns 18s ease-in-out infinite alternate;will-change:transform}
+@keyframes kenBurns{0%{transform:scale(1)}100%{transform:scale(1.07)}}
+.hero-names{
+  font-family:var(--font-names);font-size:50px;line-height:1.2;font-weight:700;
+  color:var(--primary);margin:4px 0 4px;
+  text-shadow:0 2px 16px rgba(255,255,255,.92);
+}
+.hero-amp{color:var(--accent);font-family:var(--font-head);font-size:32px;margin-inline:6px}
+.hero-date{
+  display:inline-flex;align-items:center;gap:10px;margin-top:8px;
+  font-family:var(--font-ui);font-size:13px;font-weight:500;color:var(--primary);
+  padding:6px 0;border-top:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+}
+.scroll-cue{
+  display:inline-flex;align-items:center;gap:6px;margin-top:16px;
+  color:var(--primary);font-size:11.5px;font-weight:500;cursor:pointer;
+  transition:opacity .35s ease;
+}
+.scroll-cue.hide{opacity:0;pointer-events:none}
+.scroll-cue svg{animation:scrollBounce 1.5s ease-in-out infinite}
+@keyframes scrollBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+/* Floating Clean Images (Zero box wrappers) */
+.story-img{width:100%;aspect-ratio:4/2.85;object-fit:cover;border-radius:16px;margin:6px 0 12px;box-shadow:0 18px 36px -18px rgba(45,18,28,.38)}
+.strip-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;box-shadow:0 18px 36px -18px rgba(45,18,28,.38)}
+
+/* Frameless Calendar & Hairline Countdown */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px auto 6px;max-width:320px;font-size:13px}
+.cal-dow{font-weight:600;color:var(--primary);padding-bottom:4px;font-size:12px}
+.cal-day{padding:6px 0;border-radius:50%;color:var(--text-body)}
+.cal-day.mark{background:var(--primary);color:#FFF8EC;font-weight:600;box-shadow:0 8px 18px -6px rgba(92,29,50,.55)}
+.cal-day.mark::after{content:"♥";font-size:8px;margin-inline-start:2px;color:#F8C8D4}
+.cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.cd-box{padding:10px 4px;border-inline-start:1px solid color-mix(in srgb,var(--accent) 36%,transparent)}
+.cd-box:first-child{border-inline-start:0}
+.cd-box strong{display:block;font-family:var(--font-head);font-size:32px;color:var(--primary);line-height:1.1}
+.cd-box span{font-size:11px;color:var(--text-body);font-weight:400}
+
+/* Airy Timeline (no stacked rectangular boxes) */
+.tl-list{position:relative;margin:10px auto 0;max-width:340px;text-align:start}
+.tl-list::before{content:"";position:absolute;top:12px;bottom:12px;inset-inline-start:7px;width:1px;background:linear-gradient(180deg,transparent,var(--accent),transparent)}
+.tl-row{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 4px;padding-inline-start:26px;border-bottom:1px solid color-mix(in srgb,var(--accent) 22%,transparent);font-size:13.5px;color:var(--text-body)}
+.tl-row:last-child{border-bottom:0}
+.tl-row::before{content:"";position:absolute;inset-inline-start:3.5px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(252,248,242,.95)}
+.tl-row time{font-weight:600;color:var(--primary);white-space:nowrap;font-size:12.5px}
+
+/* Rules & Dress Code */
+.rule-item{padding:8px 4px;font-family:var(--font-poetic);font-size:23px;color:var(--text-body);line-height:1.5}
+.rule-item span{color:var(--primary);margin-inline-end:6px;font-size:15px}
+.swatches{display:flex;justify-content:center;gap:14px;margin-top:12px}
+.swatch{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+
+/* Editorial Wishes */
+.wish-box{padding:12px 6px;border-bottom:1px solid color-mix(in srgb,var(--accent) 22%,transparent);font-family:var(--font-poetic);font-size:23px;line-height:1.55;color:var(--text-body)}
+.wish-box:last-child{border-bottom:0}
+.wish-author{font-family:var(--font-ui);font-size:11.5px;font-weight:600;color:var(--primary);margin-top:2px}
+
+/* Minimal Translucent Form & Buttons */
+.pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--primary);color:#FFF9EF;border:0;border-radius:999px;padding:11px 24px;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;margin-top:12px;box-shadow:0 12px 24px -10px color-mix(in srgb,var(--primary) 80%,#000)}
+.pill-btn.outline{background:rgba(255,255,255,.55);color:var(--primary);border:1px solid color-mix(in srgb,var(--primary) 35%,transparent);box-shadow:none}
+.pill-btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;text-align:start}
+.field span{font-size:12px;font-weight:500;color:var(--primary)}
+.field input,.field select,.field textarea{border:0;border-bottom:1px solid color-mix(in srgb,var(--primary) 28%,transparent);border-radius:0;padding:8px 2px;background:transparent;font-size:14px;color:var(--text-body);width:100%;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--primary)}
+.drawer-panel .field input,.drawer-panel .field select,.drawer-panel .field textarea{border:1px solid rgba(0,0,0,.14);border-radius:10px;padding:8px 10px;background:#fff}
+
+/* Theme-Matched Fixed Bottom Bar & Sheets */
+.bottom-bar{
+  position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+  width:min(396px,calc(100vw - 20px));z-index:30;
+  background:color-mix(in srgb,var(--primary) 94%,#0A0406);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,rgba(255,255,255,.18));
+  border-radius:999px;display:flex;justify-content:space-around;padding:8px 6px;
+  box-shadow:0 16px 34px rgba(0,0,0,.34);
+}
+.bottom-bar button{background:none;border:0;color:#FFF6E8;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.sheet-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:min(420px,100vw);background:var(--ivory);border-radius:22px 22px 0 0;padding:20px 18px 28px;max-height:86dvh;overflow-y:auto}
+
+/* Mode Bar & Designer Drawer */
+.mode-bar{position:fixed;top:10px;inset-inline-end:10px;z-index:45;display:flex;gap:5px}
+.mode-chip{
+  background:color-mix(in srgb,var(--primary) 90%,#0A0406);color:#FFF8EC;
+  border:1px solid color-mix(in srgb,var(--accent) 55%,rgba(255,255,255,.22));
+  border-radius:999px;padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;
+}
+.designer-drawer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;justify-content:flex-end}
+.drawer-panel{width:min(420px,100vw);height:100%;background:#fff;padding:18px;overflow-y:auto}
+
+@media(prefers-reduced-motion:reduce){
+  .ken-burns,.seal-btn::after,.petal,.spark,.scroll-cue svg{animation:none!important}
+  .rv{opacity:1;transform:none;transition:none}
+  .flourish path{stroke-dashoffset:0;transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="mode-bar hidden" id="modeBar">
+  <button class="mode-chip" onclick="openDesigner()">تعديل المصمم</button>
+  <button class="mode-chip" onclick="toggleStatsView()">إحصائيات العميل</button>
+  <button class="mode-chip" onclick="replayCurtain()">إعادة الفتح</button>
+</div>
+
+<main class="phone-col" id="guestView">
+  <div class="bg-photo-fixed" id="bgPhotoFixed"></div>
+  <div class="ambient-layer"></div>
+  <div class="sparkles" id="sparklesWrap"></div>
+  <div class="petals-wrap" id="petalsWrap"></div>
+
+  <!-- Locked Crystal Frosted Glass Split Curtain -->
+  <div class="gate-overlay" id="gateOverlay">
+    <div class="curtain-panel right"></div>
+    <div class="curtain-panel left"></div>
+    <div class="curtain-seam"></div>
+    <button class="seal-btn" id="sealBtn" onclick="startOpening()" aria-label="افتح الدعوة">
+      <span class="seal-monogram" id="sealInitials"><b>ي</b><i></i><b>م</b></span>
+      <span class="seal-div"></span>
+      <span>افتح الدعوة</span>
+    </button>
+  </div>
+
+  <div class="content" id="invContent"></div>
+
+  <nav class="bottom-bar" id="bottomBar">
+    <button onclick="openSheet('contact')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>تواصل</span></button>
+    <button onclick="toggleMusic()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span id="musicLbl">موسيقى</span></button>
+    <button onclick="openSheet('location')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>الموقع</span></button>
+    <button onclick="openSheet('rsvp')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>تأكيد الحضور</span></button>
+  </nav>
+</main>
+
+<section class="phone-col hidden" id="statsView" style="padding:62px 20px 32px;background:var(--ivory)">
+  <h2 class="sec-title">لوحة إحصائيات العميل</h2>
+  <p class="body-copy">ملخص مباشر لردود الضيوف وتأكيدات الحضور.</p>
+  <div id="statsSummary" class="cd-grid" style="grid-template-columns:repeat(3,1fr);margin-top:16px"></div>
+  <div id="statsList" style="margin-top:16px;text-align:start"></div>
+  <button class="pill-btn" onclick="toggleStatsView()">العودة للدعوة</button>
+</section>
+
+<div class="sheet-bg hidden" id="sheetBg" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheetBody"></div>
+</div>
+
+<div class="designer-drawer hidden" id="designerDrawer" onclick="if(event.target===this)closeDesigner()">
+  <div class="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 class="sec-title" style="margin:0;font-size:24px">محرر القالب والمصمم</h2>
+      <button class="pill-btn" style="margin:0;padding:6px 14px" onclick="closeDesigner()">إغلاق</button>
+    </div>
+    <div id="designerForm"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const STORAGE_CFG = "omni_qasr_editorial_cfg_v2";
+const STORAGE_RSVP = "omni_qasr_editorial_rsvp_v2";
+let cfg = Object.assign({}, window.INVITE_CONFIG || {}, JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}"));
+let rsvps = JSON.parse(localStorage.getItem(STORAGE_RSVP) || "[]");
+let opened = false, audio = null, cdTimer = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const resolveAsset = u => u || "";
+const flourishSVG = () => `<svg class="flourish" viewBox="0 0 150 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M6 10 H60 M90 10 H144"/><path d="M67 10 L75 3 L83 10 L75 17 Z" fill="currentColor" fill-opacity=".22"/></svg>`;
+
+function applyTheme(){
+  const t = cfg.theme || {};
+  const r = document.documentElement.style;
+  if (t.primary) r.setProperty('--primary', t.primary);
+  if (t.textBody) r.setProperty('--text-body', t.textBody);
+  if (t.accent) r.setProperty('--accent', t.accent);
+  if (t.ivory) r.setProperty('--ivory', t.ivory);
+  if (t.namesFont) r.setProperty('--font-names', `'${t.namesFont}',serif`);
+  if (t.headingFont) r.setProperty('--font-head', `'${t.headingFont}',serif`);
+  if (t.poeticFont) r.setProperty('--font-poetic', `'${t.poeticFont}',serif`);
+  if (t.uiFont) r.setProperty('--font-ui', `'${t.uiFont}',sans-serif`);
+}
+
+function initSparkles(){
+  const w = $('sparklesWrap'); w.innerHTML = '';
+  for (let i = 0; i < 14; i++){
+    const s = document.createElement('span');
+    s.className = 'spark';
+    const sz = 4 + (i % 4) * 3;
+    s.style.width = sz + 'px'; s.style.height = sz + 'px';
+    s.style.left = ((i * 17 + 7) % 94) + '%';
+    s.style.top = ((i * 23 + 11) % 92) + '%';
+    s.style.animationDuration = (3.8 + (i % 5) * 0.9) + 's';
+    s.style.animationDelay = (i * 0.45) + 's';
+    w.appendChild(s);
+  }
+}
+
+const PETAL_IMG = "../assets/img/qasr_crystal/rose-petal.webp";
+function initPetals(){
+  const wrap = $('petalsWrap'); wrap.innerHTML = '';
+  const specs = [
+    {l:6,  s:24, d:9.5,  dl:0.0, f:false},
+    {l:18, s:16, d:12.5, dl:2.2, f:true},
+    {l:31, s:26, d:8.8,  dl:1.1, f:false},
+    {l:44, s:18, d:13.2, dl:3.7, f:true},
+    {l:57, s:22, d:10.4, dl:0.6, f:false},
+    {l:69, s:15, d:11.8, dl:4.4, f:true},
+    {l:81, s:25, d:9.2,  dl:1.9, f:false},
+    {l:91, s:19, d:12.0, dl:3.1, f:true},
+    {l:24, s:21, d:11.0, dl:5.6, f:false},
+    {l:64, s:20, d:10.2, dl:6.4, f:false}
+  ];
+  specs.forEach(sp => {
+    const p = document.createElement('span');
+    p.className = 'petal' + (sp.f ? ' far' : '');
+    p.style.left = sp.l + '%';
+    p.style.width = sp.s + 'px'; p.style.height = sp.s + 'px';
+    p.style.backgroundImage = `url('${PETAL_IMG}')`;
+    p.style.animationDuration = sp.d + 's';
+    p.style.animationDelay = sp.dl + 's';
+    wrap.appendChild(p);
+  });
+}
+
+function renderInvitation(){
+  applyTheme();
+  $('bgPhotoFixed').style.backgroundImage = `url('${resolveAsset(cfg.bgImage)}')`;
+  {
+    const raw = String(cfg.sealInitials || 'ي · م').trim();
+    const parts = raw.split(/[&·|/\-\s]+/).filter(Boolean);
+    if (parts.length >= 2) {
+      $('sealInitials').innerHTML = `<b>${esc(parts[0])}</b><i></i><b>${esc(parts[1])}</b>`;
+    } else {
+      $('sealInitials').innerHTML = `<strong>${esc(raw)}</strong>`;
+    }
+  }
+
+  const _rawDt = cfg.eventDateISO ? new Date(cfg.eventDateISO) : null;
+  const hasValidDt = !!(_rawDt && !isNaN(_rawDt.getTime()));
+  const dt = hasValidDt ? _rawDt : new Date('2027-02-14T20:00:00');
+  const yr = dt.getFullYear(), mo = dt.getMonth(), day = dt.getDate();
+  const firstDow = new Date(yr, mo, 1).getDay();
+  const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+  const dows = ['ح','ن','ث','ر','خ','ج','س'];
+  let calCells = dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for (let i=0; i<firstDow; i++) calCells += '<div></div>';
+  for (let d=1; d<=daysInMonth; d++) calCells += `<div class="cal-day ${d===day?'mark':''}">${d}</div>`;
+
+  const sec = cfg.sections || {};
+  let html = '';
+
+  // 1. Frameless Editorial Hero
+  html += `<section class="ed-sec visible" style="padding-top:14px">
+    <p class="eyebrow-text rv" style="--d:.05s">${esc(cfg.eyebrow)}</p>
+    <div class="hero-arch rv scale-in" style="--d:.12s"><img class="ken-burns" src="${resolveAsset(cfg.coupleHeroImage)}" alt="العروسان" loading="eager"></div>
+    <h1 class="hero-names rv" style="--d:.22s">${esc(cfg.groomName)}<span class="hero-amp">&amp;</span>${esc(cfg.brideName)}</h1>
+    <p class="body-copy rv" style="--d:.30s">${esc(cfg.subtitle || '')}</p>
+    <div class="hero-date rv" style="--d:.38s"><span>${esc(cfg.displayDateAr)}</span><span>•</span><span>${esc(cfg.displayTimeAr)}</span></div>
+    <p class="meta-strong rv" style="--d:.44s;margin-top:8px">${esc(cfg.venueName)}</p>
+    <div class="scroll-cue rv" id="scrollCue" style="--d:.52s" onclick="stopAutoScroll();window.scrollBy({top:300,behavior:'smooth'})">
+      <span>اسحب للأسفل لاستكشاف الدعوة</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/></svg>
+    </div>
+  </section>`;
+
+  // 2. Families
+  if (sec.families) html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">عائلتا العروسين</h2>
+    ${flourishSVG()}
+    <p class="meta-strong rv" style="--d:.18s;font-family:var(--font-head);font-size:21px">${esc(cfg.familiesText)}</p>
+    <p class="body-copy rv" style="--d:.32s">${esc(cfg.gratitudeText)}</p>
+  </section>`;
+
+  // 3. Poetic Invitation Message
+  html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">دعوة من القلب</h2>
+    ${flourishSVG()}
+    <p class="poetic-copy rv" style="--d:.2s">${esc(cfg.invitationText)}</p>
+  </section>`;
+
+  // 4. Story
+  if (sec.story) html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">${esc(cfg.storyTitle)}</h2>
+    ${flourishSVG()}
+    <div class="rv scale-in" style="--d:.15s"><img class="story-img ken-burns" src="${resolveAsset(cfg.storyImage)}" alt="${esc(cfg.storyTitle)}" loading="lazy"></div>
+    <p class="poetic-copy rv" style="--d:.30s">${esc(cfg.storyText)}</p>
+  </section>`;
+
+  // 5. Location
+  html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">مكان الحفل</h2>
+    ${flourishSVG()}
+    <p class="meta-strong rv" style="--d:.16s;font-size:16px">${esc(cfg.venueName)}</p>
+    <p class="body-copy rv" style="--d:.26s">${esc(cfg.city)}</p>
+    <div class="rv" style="--d:.36s">${cfg.mapUrl ? `<a class="pill-btn" href="${esc(cfg.mapUrl)}" target="_blank" rel="noopener">فتح الموقع على خرائط Google</a>` : `<button class="pill-btn outline" disabled>رابط الخريطة غير مضاف بعد</button>`}</div>
+  </section>`;
+
+  // 6. Save the Date
+  if (sec.saveTheDate) {
+    html += `<section class="ed-sec" id="saveDateSec">
+    <h2 class="sec-title rv" style="--d:0s">احفظ الموعد</h2>
+    ${flourishSVG()}
+    <div class="meta-strong rv" style="--d:.12s">${esc(cfg.displayDateAr || '')}</div>
+    <div class="body-copy rv" style="--d:.18s">${esc(cfg.displayTimeAr || '')}</div>
+    <div class="cal-grid rv" style="--d:.24s">${calCells}</div>
+    <div class="rv" style="--d:.30s"><button class="pill-btn" onclick="showToast('تم حفظ الموعد في ذاكرة الصفحة')">احفظ الموعد</button></div>
+  </section>`;
+  }
+  // 7. Live Countdown (staggered digits!)
+  if (sec.countdown) html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">العد التنازلي للفرح</h2>
+    ${flourishSVG()}
+    <div class="cd-grid">
+      <div class="cd-box rv" style="--d:.12s"><strong id="cdD">00</strong><span>أيام</span></div>
+      <div class="cd-box rv" style="--d:.22s"><strong id="cdH">00</strong><span>ساعات</span></div>
+      <div class="cd-box rv" style="--d:.32s"><strong id="cdM">00</strong><span>دقائق</span></div>
+      <div class="cd-box rv" style="--d:.42s"><strong id="cdS">00</strong><span>ثوانٍ</span></div>
+    </div>
+  </section>`;
+
+  // 8. Schedule (staggered rows appearing one-by-one!)
+  if (sec.schedule && (cfg.schedule||[]).length) html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">برنامج السهرة</h2>
+    ${flourishSVG()}
+    <div class="tl-list">${cfg.schedule.map((s,i)=>`<div class="tl-row rv" style="--d:${(0.12 + i*0.11).toFixed(2)}s"><span>${esc(s.title)}</span><time>${esc(s.time)}</time></div>`).join('')}</div>
+  </section>`;
+
+  // 9. Rules
+  if (sec.rules && (cfg.rules||[]).length) html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">تفاصيل الحضور</h2>
+    ${flourishSVG()}
+    ${cfg.rules.map((r,i)=>`<div class="rule-item rv" style="--d:${(0.12 + i*0.12).toFixed(2)}s"><span>✦</span>${esc(r)}</div>`).join('')}
+  </section>`;
+
+  // 10. Dress Code
+  if (sec.dressCode) html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">ألوان الإطلالة</h2>
+    ${flourishSVG()}
+    <p class="body-copy rv" style="--d:.15s">${esc(cfg.dressCodeText)}</p>
+    <div class="swatches">${(cfg.dressCodeColors||[]).map((c,i)=>`<span class="swatch rv scale-in" style="--d:${(0.24 + i*0.09).toFixed(2)}s;background:${esc(c)}"></span>`).join('')}</div>
+  </section>`;
+
+  // 11. Reception Details Photo
+  if (sec.detailsStrip) html += `<section class="ed-sec">
+    <div class="rv scale-in" style="--d:.1s"><img class="strip-img ken-burns" src="${resolveAsset(cfg.detailsStripImage)}" alt="تفاصيل الحفل" loading="lazy"></div>
+  </section>`;
+
+  // 12. Wishes
+  const allWishes = [...rsvps.filter(r=>r.wish).map(r=>({name:r.name,text:r.wish})), ...(cfg.wishes||[])];
+  if (sec.wishes) html += `<section class="ed-sec">
+    <h2 class="sec-title rv" style="--d:0s">أمنيات الأحباب</h2>
+    ${flourishSVG()}
+    ${allWishes.map((w,i)=>`<div class="wish-box rv" style="--d:${(0.12 + i*0.12).toFixed(2)}s">“${esc(w.text)}”<div class="wish-author">— ${esc(w.name)}</div></div>`).join('')}
+  </section>`;
+
+  // 13. Frameless RSVP Form
+  if (sec.rsvp) html += `<section class="ed-sec" id="rsvpSec">
+    <h2 class="sec-title rv" style="--d:0s">تأكيد الحضور</h2>
+    ${flourishSVG()}
+    <form class="rv" style="--d:.18s;max-width:350px;margin:0 auto" onsubmit="submitRsvp(event)">
+      <label class="field"><span>الاسم الكامل</span><input id="rName" required placeholder="اكتب اسمك الكريم"></label>
+      <label class="field"><span>رقم الهاتف (اختياري)</span><input id="rPhone" type="tel" placeholder="01xxxxxxxxx"></label>
+      <label class="field"><span>الحالة</span><select id="rStatus">
+        <option value="yes">حاضر بإذن الله</option>
+        <option value="no">أعتذر عن الحضور</option>
+      </select></label>
+      <label class="field"><span>عدد الأفراد</span><input id="rCount" type="number" min="1" max="15" value="1"></label>
+      <label class="field" style="margin-top:8px"><span>أمنية للعروسين (اختياري)</span><input id="rWish" placeholder="اكتب تهنئتك هنا"></label>
+      <button class="pill-btn" style="width:100%" type="submit">تأكيد وإرسال الرد</button>
+      <div id="rsvpOk" class="hidden" style="margin-top:10px;color:var(--primary);font-weight:600;font-size:13.5px"></div>
+    </form>
+  </section>`;
+
+  // 15. Closing
+  html += `<section class="ed-sec">
+    <h2 class="hero-names rv" style="--d:.08s;font-size:40px">${esc(cfg.groomName)}<span class="hero-amp">&amp;</span>${esc(cfg.brideName)}</h2>
+    <p class="meta-strong rv" style="--d:.22s">${esc(cfg.displayDateAr)}</p>
+    ${cfg.designerCredit ? `<p class="body-copy rv" style="--d:.32s;font-size:12px">${esc(cfg.designerCredit)}</p>` : ''}
+  </section>`;
+
+  $('invContent').innerHTML = html;
+  observeSections();
+  startCountdown(dt);
+}
+
+function observeSections(){
+  const els = document.querySelectorAll('.ed-sec');
+  if (!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('visible')); return; }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting){ en.target.classList.add('visible'); io.unobserve(en.target); } });
+  }, {threshold:0.14});
+  els.forEach(e => io.observe(e));
+}
+
+function startCountdown(dt){
+  clearInterval(cdTimer);
+  const tick = () => {
+    const diff = Math.max(0, dt.getTime() - Date.now());
+    const d=Math.floor(diff/86400000), h=Math.floor((diff%86400000)/3600000), m=Math.floor((diff%3600000)/60000), s=Math.floor((diff%60000)/1000);
+    if ($('cdD')){ $('cdD').textContent=String(d).padStart(2,'0'); $('cdH').textContent=String(h).padStart(2,'0'); $('cdM').textContent=String(m).padStart(2,'0'); $('cdS').textContent=String(s).padStart(2,'0'); }
+  };
+  tick(); cdTimer = setInterval(tick, 1000);
+}
+
+/* Smooth scroll progress + subtle background parallax */
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const pf = $('progressFill'); if (pf) pf.style.width = Math.min(100, (sy / docH) * 100) + '%';
+  const bg = $('bgPhotoFixed'); if (bg) bg.style.transform = `translate3d(-50%, ${-(sy * 0.045)}px, 0) scale(1.06)`;
+  const cue = $('scrollCue'); if (cue) cue.classList.toggle('hide', sy > 90);
+}, {passive:true});
+
+/* Locked Crystal Curtain Opening + Silky Auto-Scroll */
+let autoScrollRaf = null, autoScrollActive = false, autoScrollTimer = null, autoScrollY = 0, lastTs = 0;
+function stopAutoScroll(){
+  autoScrollActive = false;
+  if (autoScrollTimer){ clearTimeout(autoScrollTimer); autoScrollTimer = null; }
+  if (autoScrollRaf){ cancelAnimationFrame(autoScrollRaf); autoScrollRaf = null; }
+}
+function startAutoScroll(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  stopAutoScroll();
+  autoScrollActive = true;
+  autoScrollY = window.scrollY;
+  lastTs = 0;
+  const step = (ts) => {
+    if (!autoScrollActive) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(64, ts - lastTs) / 1000;
+    lastTs = ts;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (autoScrollY >= maxY - 2){ stopAutoScroll(); return; }
+    autoScrollY += 28 * dt;
+    window.scrollTo(0, autoScrollY);
+    autoScrollRaf = requestAnimationFrame(step);
+  };
+  autoScrollRaf = requestAnimationFrame(step);
+}
+['touchstart','wheel','pointerdown','mousedown','keydown'].forEach(ev => {
+  window.addEventListener(ev, () => { if (autoScrollActive) stopAutoScroll(); }, {passive:true});
+});
+
+function startOpening(){
+  if (opened) return;
+  opened = true;
+  startMusic();
+  const ov = $('gateOverlay');
+  ov.classList.add('opened');
+  autoScrollTimer = setTimeout(() => { if (opened) startAutoScroll(); }, 4900);
+  setTimeout(() => { ov.classList.add('hidden'); }, 5400);
+}
+function replayCurtain(){
+  stopAutoScroll();
+  opened = false;
+  window.scrollTo(0, 0);
+  $('gateOverlay').classList.remove('hidden','opened');
+}
+
+function startMusic(){
+  if (!cfg.musicUrl) return;
+  try{
+    if (audio){ audio.pause(); }
+    audio = new Audio(cfg.musicUrl);
+    audio.loop = true;
+    audio.play().then(() => { $('musicLbl').textContent = 'إيقاف'; }).catch(() => {
+      showToast('تعذّر التشغيل التلقائي — اضغط زر موسيقى للتشغيل.');
+    });
+  }catch(e){}
+}
+function toggleMusic(){
+  if (!cfg.musicUrl) return showToast('أضف رابط الأغنية أو ارفع ملف MP3 من تعديل المصمم.');
+  if (!audio || audio.src !== cfg.musicUrl){ startMusic(); return; }
+  if (audio.paused){ audio.play().then(()=>{ $('musicLbl').textContent='إيقاف'; }).catch(()=>{ showToast('تأكد أن الرابط مباشر لملف صوتي MP3/M4A.'); }); }
+  else { audio.pause(); $('musicLbl').textContent='موسيقى'; }
+}
+
+function submitRsvp(e){
+  e.preventDefault();
+  const status = $('rStatus').value;
+  const count = status === 'yes' ? Math.max(1, parseInt($('rCount').value || '1', 10)) : 0;
+  const entry = {
+    name: $('rName').value.trim(),
+    phone: $('rPhone').value.trim(),
+    status,
+    count,
+    wish: $('rWish').value.trim(),
+    at: new Date().toISOString()
+  };
+  rsvps.unshift(entry);
+  localStorage.setItem(STORAGE_RSVP, JSON.stringify(rsvps));
+  const ok = $('rsvpOk');
+  if (ok){
+    ok.textContent = status === 'yes'
+      ? `تم تأكيد حضورك يا ${entry.name} (${count}) — ننتظركم بكل حب!`
+      : `تم تسجيل اعتذارك يا ${entry.name} — شكراً لاهتمامك.`;
+    ok.classList.remove('hidden');
+  }
+  e.target.reset();
+  renderInvitation();
+}
+
+function openSheet(type){
+  stopAutoScroll();
+  const body = $('sheetBody');
+  if (type === 'rsvp'){
+    closeSheet();
+    const el = $('rsvpSec'); if (el) el.scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  if (type === 'location'){
+    body.innerHTML = `<h3 class="sec-title">موقع الحفل</h3><p class="body-copy">${esc(cfg.venueName)} — ${esc(cfg.city)}</p>
+      ${cfg.mapUrl ? `<a class="pill-btn" href="${esc(cfg.mapUrl)}" target="_blank" rel="noopener">فتح خرائط Google</a>` : `<p class="body-copy">لم يُدخل المصمم رابط الخريطة بعد.</p>`}`;
+  } else if (type === 'contact'){
+    const tel = cfg.contactPhone ? `<a class="pill-btn" href="tel:${esc(cfg.contactPhone)}">اتصال هاتفي</a>` : '';
+    const wa = cfg.whatsappNumber ? `<a class="pill-btn outline" href="https://wa.me/${esc(cfg.whatsappNumber.replace(/\D/g,''))}" target="_blank" rel="noopener">واتساب</a>` : '';
+    body.innerHTML = `<h3 class="sec-title">التواصل</h3>${(tel||wa) ? `<div style="display:flex;gap:8px;justify-content:center">${tel}${wa}</div>` : `<p class="body-copy">أزرار التواصل مخفية حتى يدخل المصمم رقم العميل.</p>`}`;
+  }
+  $('sheetBg').classList.remove('hidden');
+}
+function closeSheet(){ $('sheetBg').classList.add('hidden'); }
+
+function toggleStatsView(){
+  stopAutoScroll();
+  const sv = $('statsView'), gv = $('guestView');
+  const show = sv.classList.contains('hidden');
+  sv.classList.toggle('hidden', !show);
+  gv.classList.toggle('hidden', show);
+  if (show){
+    const yes = rsvps.filter(r=>r.status==='yes');
+    const guests = yes.reduce((a,b)=>a+(b.count||1),0);
+    const no = rsvps.filter(r=>r.status==='no').length;
+    $('statsSummary').innerHTML = `<div class="cd-box"><strong>${yes.length}</strong><span>حاضر</span></div>
+      <div class="cd-box"><strong>${guests}</strong><span>إجمالي المدعوين</span></div>
+      <div class="cd-box"><strong>${no}</strong><span>معتذر</span></div>`;
+    $('statsList').innerHTML = rsvps.length ? rsvps.map(r=>`<div class="tl-row"><span>${esc(r.name)} (${r.status==='yes'?'حاضر':'معتذر'} · ${r.count})</span><time>${new Date(r.at).toLocaleDateString('ar-EG')}</time></div>`).join('') : '<p class="body-copy">لا توجد ردود مسجلة بعد.</p>';
+  }
+}
+
+function openDesigner(){
+  stopAutoScroll();
+  const f = $('designerForm');
+  const t = cfg.theme || {};
+  const sec = cfg.sections || {};
+  f.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+      <label class="field"><span>لون الكرت والخط</span><input type="color" value="${esc(t.primary||'#5C1D32')}" oninput="updateTheme('primary',this.value)" style="height:36px;padding:2px"></label>
+      <label class="field"><span>النص الثانوي</span><input type="color" value="${esc(t.textBody||'#3B282E')}" oninput="updateTheme('textBody',this.value)" style="height:36px;padding:2px"></label>
+      <label class="field"><span>لون الزخرفة</span><input type="color" value="${esc(t.accent||'#C49B55')}" oninput="updateTheme('accent',this.value)" style="height:36px;padding:2px"></label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label class="field"><span>خط الأسماء</span><select onchange="updateTheme('namesFont',this.value)"><option value="Aref Ruqaa" ${t.namesFont==='Aref Ruqaa'?'selected':''}>Aref Ruqaa (رقعة)</option><option value="Amiri" ${t.namesFont==='Amiri'?'selected':''}>Amiri (نسخ)</option><option value="Lateef" ${t.namesFont==='Lateef'?'selected':''}>Lateef (شاعري)</option></select></label>
+      <label class="field"><span>خط العناوين</span><select onchange="updateTheme('headingFont',this.value)"><option value="Amiri" ${t.headingFont==='Amiri'?'selected':''}>Amiri (نسخ)</option><option value="Aref Ruqaa" ${t.headingFont==='Aref Ruqaa'?'selected':''}>Aref Ruqaa</option><option value="Cairo" ${t.headingFont==='Cairo'?'selected':''}>Cairo</option></select></label>
+    </div>
+    <label class="field"><span>اسم العريس</span><input value="${esc(cfg.groomName)}" oninput="updateCfg('groomName',this.value)"></label>
+    <label class="field"><span>اسم العروسة</span><input value="${esc(cfg.brideName)}" oninput="updateCfg('brideName',this.value)"></label>
+    <label class="field"><span>اسم / توقيع المصمم (أسفل الدعوة)</span><input placeholder="مثال: تصميم استوديو ..." value="${esc(cfg.designerCredit||'')}" oninput="updateCfg('designerCredit',this.value)"></label>
+    <label class="field"><span>حروف الميدالية</span><input value="${esc(cfg.sealInitials)}" oninput="updateCfg('sealInitials',this.value)"></label>
+    <label class="field"><span>تاريخ ووقت الحفل</span><input type="datetime-local" value="${esc((cfg.eventDateISO||'').slice(0,16))}" oninput="updateDateCfg(this.value)"></label>
+    <label class="field"><span>القاعة</span><input value="${esc(cfg.venueName)}" oninput="updateCfg('venueName',this.value)"></label>
+    <label class="field"><span>المدينة</span><input value="${esc(cfg.city)}" oninput="updateCfg('city',this.value)"></label>
+    <label class="field"><span>رابط خرائط Google</span><input value="${esc(cfg.mapUrl)}" oninput="updateCfg('mapUrl',this.value)"></label>
+    <label class="field"><span>رقم الهاتف</span><input value="${esc(cfg.contactPhone)}" oninput="updateCfg('contactPhone',this.value)"></label>
+    <label class="field"><span>رقم واتساب (دولي)</span><input value="${esc(cfg.whatsappNumber)}" oninput="updateCfg('whatsappNumber',this.value)"></label>
+    <label class="field"><span>نص الدعوة</span><textarea rows="2" oninput="updateCfg('invitationText',this.value)">${esc(cfg.invitationText)}</textarea></label>
+    <hr style="border:0;border-top:1px solid rgba(0,0,0,.1);margin:10px 0">
+    <strong style="display:block;margin-bottom:6px;color:var(--primary)">الأغنية (رابط مباشر أو رفع ملف)</strong>
+    <label class="field"><span>رابط الأغنية (MP3 / M4A)</span><input type="url" placeholder="https://example.com/song.mp3" value="${esc(cfg.musicUrl && !cfg.musicUrl.startsWith('blob:') ? cfg.musicUrl : '')}" oninput="updateCfg('musicUrl',this.value)"></label>
+    <label class="field"><span>أو رفع ملف صوتي من الجهاز</span><input type="file" accept="audio/*" onchange="uploadMedia('musicUrl',this)"></label>
+    <hr style="border:0;border-top:1px solid rgba(0,0,0,.1);margin:10px 0">
+    <strong style="display:block;margin-bottom:6px;color:var(--primary)">استبدال الصور</strong>
+    <label class="field"><span>صورة الخلفية</span><input type="file" accept="image/*" onchange="uploadMedia('bgImage',this)"></label>
+    <label class="field"><span>صورة العروسين الرئيسية</span><input type="file" accept="image/*" onchange="uploadMedia('coupleHeroImage',this)"></label>
+    <label class="field"><span>صورة حكاية فرحتنا</span><input type="file" accept="image/*" onchange="uploadMedia('storyImage',this)"></label>
+    <label class="field"><span>صورة تفاصيل الحفل</span><input type="file" accept="image/*" onchange="uploadMedia('detailsStripImage',this)"></label>
+    <div style="margin:10px 0;text-align:start"><strong>إظهار الأقسام:</strong><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+      ${Object.keys(sec).map(k=>`<label style="font-size:12.5px"><input type="checkbox" ${sec[k]?'checked':''} onchange="toggleSec('${k}',this.checked)"> ${k}</label>`).join('')}
+    </div></div>
+    <div style="display:flex;gap:8px">
+      <button class="pill-btn" style="flex:1" onclick="exportConfig()">تصدير config.js</button>
+      <button class="pill-btn outline" style="flex:1" onclick="resetCfg()">إعادة الافتراضي</button>
+    </div>
+  `;
+  $('designerDrawer').classList.remove('hidden');
+}
+function closeDesigner(){ $('designerDrawer').classList.add('hidden'); }
+function updateCfg(k,v){ cfg[k]=v; localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg)); renderInvitation(); }
+function updateTheme(k,v){ cfg.theme=cfg.theme||{}; cfg.theme[k]=v; localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg)); renderInvitation(); }
+function updateDateCfg(val){
+  if (!val) return;
+  cfg.eventDateISO = val;
+  const d = new Date(val);
+  if (!isNaN(d.getTime())){
+    cfg.displayDateAr = d.toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    cfg.displayTimeAr = d.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' });
+  }
+  localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+  renderInvitation();
+}
+function uploadMedia(k, input){
+  const file = input.files && input.files[0]; if (!file) return;
+  if (k === 'musicUrl') { cfg[k] = URL.createObjectURL(file); renderInvitation(); showToast('تم تحميل الأغنية بنجاح'); return; }
+  const fr = new FileReader();
+  fr.onload = () => { cfg[k] = fr.result; try{localStorage.setItem(STORAGE_CFG,JSON.stringify(cfg));}catch(e){} renderInvitation(); showToast('تم تحديث الصورة بنجاح'); };
+  fr.readAsDataURL(file);
+}
+function toggleSec(k,v){ cfg.sections=cfg.sections||{}; cfg.sections[k]=v; localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg)); renderInvitation(); }
+function exportConfig(){
+  const blob = new Blob(["window.INVITE_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n"], {type:"application/javascript;charset=utf-8"});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'config.js'; a.click();
+  showToast('تم تصدير config.js');
+}
+function resetCfg(){ localStorage.removeItem(STORAGE_CFG); cfg = Object.assign({}, window.INVITE_CONFIG); renderInvitation(); openDesigner(); }
+function showToast(msg){
+  let t = $('toastBox');
+  if (!t){
+    t = document.createElement('div'); t.id = 'toastBox';
+    t.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:80;background:#5C1D32;color:#FFF8EC;border:1px solid #C49B55;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:500;box-shadow:0 10px 24px rgba(0,0,0,.3)';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2800);
+}
+
+initSparkles();
+initPetals();
+renderInvitation();
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const m = params.get('mode');
+  if (m === 'designer') { $('modeBar').classList.remove('hidden'); openDesigner(); }
+  else if (m === 'stats') { $('modeBar').classList.remove('hidden'); toggleStatsView(); }
+})();
+</script>
+
+<script>
+// Modular Omniposts Bridge: receives live invitation config from parent via postMessage
+// (Also works standalone with window.INVITE_CONFIG / ?id=<uuid> from Supabase!)
+window.addEventListener('message', function(ev) {
+  var msg = ev.data;
+  if (!msg || msg.type !== 'OMNI_APPLY_CONFIG') return;
+  try {
+    var base = window.INVITE_CONFIG || {};
+    var patch = msg.patch || {};
+    var nextCfg = Object.assign({}, base, patch, {
+      theme: Object.assign({}, base.theme || {}, patch.theme || {}),
+      sections: Object.assign({}, base.sections || {}, patch.sections || {})
+    });
+    window.INVITE_CONFIG = nextCfg;
+    if (typeof cfg !== 'undefined') cfg = nextCfg;
+    if (typeof applyTheme === 'function') applyTheme();
+    if (typeof renderMonogram === 'function') renderMonogram();
+    if (typeof renderAll === 'function') renderAll();
+    else {
+      if (typeof buildSections === 'function') buildSections();
+      if (typeof startCountdown === 'function') startCountdown();
+      if (typeof setupAudio === 'function') setupAudio();
+      if (typeof initBreathingReveal === 'function') initBreathingReveal();
+      if (typeof observeSections === 'function') observeSections();
+    }
+    window.__omniActiveInvId = msg.invId || null;
+  } catch (err) {
+    console.warn('OMNI_APPLY_CONFIG error:', err);
+  }
+});
+// Signal parent that template is ready to receive live invitation config
+if (window.parent && window.parent !== window) {
+  window.addEventListener('DOMContentLoaded', function() {
+    window.parent.postMessage({ type: 'OMNI_TEMPLATE_READY' }, '*');
+  });
+}
+</script>
+</body>
+</html>
