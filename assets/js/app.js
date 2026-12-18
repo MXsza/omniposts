@@ -1237,11 +1237,11 @@ async function issueInvitation(e){
 
   // New publish: requires active account AND available credit (or unlimited)
   if (!currentUser.active){
-    toast(lang==='ar'?'يمكنك المعاينة مجاناً الآن، ولكن الحفظ وإصدار الروابط يتطلب تفعيل الحساب من الإدارة':'Preview is free, but publishing requires account activation');
+    toast(lang==='ar'?'حسابك غير مفعّل بعد، فلم يتم إصدار الدعوة ولم يتم خصم أي رصيد. يمكنك المعاينة مجاناً، والحفظ وإصدار الروابط يتطلب تفعيل الحساب من الإدارة':'Your account is not activated yet, so nothing was issued and no credit was deducted. Preview is free, but publishing requires account activation');
     return;
   }
   if (!currentUser.unlimited && (currentUser.credits || 0) <= 0){
-    toast(lang==='ar'?'رصيدك غير كافٍ لإصدار دعوة جديدة — يمكنك المعاينة أو تعديل دعواتك السابقة بحرية':'No credits left for a new invite — you can still preview or edit issued invites');
+    toast(lang==='ar'?'رصيدك غير كافٍ لإصدار دعوة جديدة، ولم يتم خصم أي رصيد — يمكنك المعاينة أو تعديل دعواتك السابقة بحرية':'No credits left for a new invite, and no credit was deducted. You can still preview or edit issued invites');
     return;
   }
 
