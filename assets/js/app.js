@@ -239,8 +239,8 @@ function renderAuth(){
   $('mobileAdmin').classList.toggle('hidden', !isOwner());
   const box = $('authActions');
   if (!logged){
-    box.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="navigate('login')">${lang==='ar'?'دخول':'Sign in'}</button>
-      <button class="btn btn-primary btn-sm" onclick="navigate('signup')">${lang==='ar'?'حساب جديد':'Sign up'}</button>`;
+    box.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="navigate('login')">${lang==='ar'?'تسجيل الدخول':'Sign in'}</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('signup')">${lang==='ar'?'إنشاء حساب':'Create account'}</button>`;
   } else {
     box.innerHTML = `<button class="btn btn-outline btn-sm" onclick="navigate('dashboard')">${lang==='ar'?'لوحتي':'Dashboard'}</button>
       <button class="btn btn-ghost btn-sm" onclick="logout()">${lang==='ar'?'خروج':'Sign out'}</button>`;
