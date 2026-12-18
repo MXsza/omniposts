@@ -172,6 +172,7 @@ function authErrorText(err){
   if (raw.indexOf('User already registered') > -1) return lang==='ar'?'هذا البريد مسجل بالفعل':'Email already registered';
   if (raw.indexOf('Password should be') > -1) return lang==='ar'?'كلمة المرور قصيرة جداً (6 أحرف على الأقل)':'Password is too short (6 characters minimum)';
   if (raw.indexOf('rate limit') > -1 || raw.indexOf('Too many') > -1) return lang==='ar'?'محاولات كثيرة، جرب بعد شوية':'Too many attempts, try again shortly';
+  if (raw.indexOf('over_email_send_rate_limit') > -1 || raw.indexOf('email rate limit') > -1) return lang==='ar'?'تم إرسال رسائل كثيرة من الموقع في آخر ساعة، جرب تاني بعد شوية أو راسلنا على الدعم':'Too many emails were sent from the site in the last hour, try again a bit later';
   if (raw.indexOf('different from the old') > -1) return lang==='ar'?'كلمة المرور الجديدة لازم تختلف عن القديمة':'New password must be different from the old one';
   if (raw.indexOf('Auth session missing') > -1 || raw.indexOf('expired') > -1 || raw.indexOf('Invalid token') > -1) return lang==='ar'?'لينك الاستعادة غير صالح أو منتهي، اطلب لينك جديد':'Reset link is invalid or expired, request a new one';
   return (err && err.message) || (lang==='ar'?'حدث خطأ، حاول تاني':'Something went wrong, try again');
