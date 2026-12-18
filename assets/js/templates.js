@@ -8,6 +8,12 @@ const TEMPLATES = [
     "nameEn": "Crystal & Roses Palace",
     "cover": "assets/img/qasr_crystal/cover_thumb.webp",
     "envImg": "",
+    "defaults": {
+      "bg1": "#5C1D32",
+      "bg2": "#FCF8F2",
+      "accent": "#C49B55",
+      "textColor": "#3B282E"
+    },
     "sampleName1": "يوسف",
     "sampleName2": "مريم",
     "previewUrl": "qasr-crystal/index.html",
