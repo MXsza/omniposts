@@ -126,7 +126,7 @@
     if (!ownerId) return [];
     const { data, error } = await sb
       .from('invitations')
-      .select('id, slug, tpl_id, title, payload, created_at, updated_at, owner_id')
+      .select('id, slug, tpl_id, title, payload, created_at, updated_at, owner_id, rsvps(guest_name, status, guest_count, wish, created_at)')
       .eq('owner_id', ownerId)
       .order('created_at', { ascending: false });
     if (error || !Array.isArray(data)) return [];
