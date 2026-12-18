@@ -210,8 +210,8 @@ const TEMPLATES = [
         "labelAr": "صورة العروسين",
         "labelEn": "Couple Photo",
         "def": "",
-        "hintAr": "المقاس المقترح: 760×1013 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 760×1013 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦760×1013⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦760×1013⁩ px (3:4 portrait)"
       },
       {
         "id": "storyImage",
@@ -220,8 +220,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة فقرة الحكاية",
         "labelEn": "Story Photo",
-        "hintAr": "المقاس المقترح: 760×540 بكسل (≈1.4:1 أفقي)",
-        "hintEn": "Suggested size: 760×540 px (≈1.4:1 landscape)"
+        "hintAr": "المقاس المقترح: ⁦760×540⁩ بكسل (≈1.4:1 أفقي)",
+        "hintEn": "Suggested size: ⁦760×540⁩ px (≈1.4:1 landscape)"
       },
       {
         "id": "bgFile",
@@ -231,8 +231,8 @@ const TEMPLATES = [
         "labelAr": "خلفية الدعوة",
         "labelEn": "Background Image",
         "def": "",
-        "hintAr": "المقاس المقترح: 756×1344 بكسل (9:16 رأسي)",
-        "hintEn": "Suggested size: 756×1344 px (9:16 portrait)"
+        "hintAr": "المقاس المقترح: ⁦756×1344⁩ بكسل (9:16 رأسي)",
+        "hintEn": "Suggested size: ⁦756×1344⁩ px (9:16 portrait)"
       },
       {
         "id": "detailsStripImage",
@@ -241,8 +241,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة القاعة / شريط التفاصيل",
         "labelEn": "Details Strip Photo",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "songUrl",
@@ -494,8 +494,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "تغيير خلفية الدعوة",
         "labelEn": "Custom Background",
-        "hintAr": "المقاس المقترح: 756×1344 بكسل (9:16 رأسي)",
-        "hintEn": "Suggested size: 756×1344 px (9:16 portrait)"
+        "hintAr": "المقاس المقترح: ⁦756×1344⁩ بكسل (9:16 رأسي)",
+        "hintEn": "Suggested size: ⁦756×1344⁩ px (9:16 portrait)"
       },
       {
         "id": "photoFile",
@@ -504,8 +504,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة العروسين",
         "labelEn": "Couple Hero Photo",
-        "hintAr": "المقاس المقترح: 760×1013 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 760×1013 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦760×1013⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦760×1013⁩ px (3:4 portrait)"
       },
       {
         "id": "gallery1",
@@ -514,8 +514,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ١ (اختياري)",
         "labelEn": "Gallery Photo 1",
-        "hintAr": "المقاس المقترح: 760×540 بكسل (≈1.4:1 أفقي)",
-        "hintEn": "Suggested size: 760×540 px (≈1.4:1 landscape)"
+        "hintAr": "المقاس المقترح: ⁦760×540⁩ بكسل (≈1.4:1 أفقي)",
+        "hintEn": "Suggested size: ⁦760×540⁩ px (≈1.4:1 landscape)"
       },
       {
         "id": "gallery2",
@@ -524,8 +524,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ٢ (اختياري)",
         "labelEn": "Gallery Photo 2",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "songUrl",
@@ -773,8 +773,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "تغيير خلفية الدعوة",
         "labelEn": "Custom Background",
-        "hintAr": "المقاس المقترح: 756×1344 بكسل (9:16 رأسي)",
-        "hintEn": "Suggested size: 756×1344 px (9:16 portrait)"
+        "hintAr": "المقاس المقترح: ⁦756×1344⁩ بكسل (9:16 رأسي)",
+        "hintEn": "Suggested size: ⁦756×1344⁩ px (9:16 portrait)"
       },
       {
         "id": "photoFile",
@@ -783,8 +783,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة العروسين الرئيسية",
         "labelEn": "Couple Hero Photo",
-        "hintAr": "المقاس المقترح: 760×1013 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 760×1013 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦760×1013⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦760×1013⁩ px (3:4 portrait)"
       },
       {
         "id": "storyImage",
@@ -793,8 +793,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة فقرة الحكاية (اختياري)",
         "labelEn": "Story Photo",
-        "hintAr": "المقاس المقترح: 760×1013 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 760×1013 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦760×1013⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦760×1013⁩ px (3:4 portrait)"
       },
       {
         "id": "detailsStripImage",
@@ -803,8 +803,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة القاعة / شريط التفاصيل",
         "labelEn": "Details Strip Photo",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "gallery1",
@@ -813,8 +813,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ١ (اختياري)",
         "labelEn": "Gallery Photo 1",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "gallery2",
@@ -823,8 +823,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ٢ (اختياري)",
         "labelEn": "Gallery Photo 2",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "songUrl",
@@ -1072,8 +1072,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "تغيير خلفية الدعوة",
         "labelEn": "Custom Background",
-        "hintAr": "المقاس المقترح: 756×1344 بكسل (9:16 رأسي)",
-        "hintEn": "Suggested size: 756×1344 px (9:16 portrait)"
+        "hintAr": "المقاس المقترح: ⁦756×1344⁩ بكسل (9:16 رأسي)",
+        "hintEn": "Suggested size: ⁦756×1344⁩ px (9:16 portrait)"
       },
       {
         "id": "photoFile",
@@ -1082,8 +1082,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة العروسين الرئيسية",
         "labelEn": "Couple Hero Photo",
-        "hintAr": "المقاس المقترح: 760×1013 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 760×1013 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦760×1013⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦760×1013⁩ px (3:4 portrait)"
       },
       {
         "id": "storyImage",
@@ -1092,8 +1092,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة فقرة الحكاية (اختياري)",
         "labelEn": "Story Photo",
-        "hintAr": "المقاس المقترح: 760×1013 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 760×1013 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦760×1013⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦760×1013⁩ px (3:4 portrait)"
       },
       {
         "id": "detailsStripImage",
@@ -1102,8 +1102,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة القاعة / شريط التفاصيل",
         "labelEn": "Details Strip Photo",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "gallery1",
@@ -1112,8 +1112,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ١ (اختياري)",
         "labelEn": "Gallery Photo 1",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "gallery2",
@@ -1122,8 +1122,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ٢ (اختياري)",
         "labelEn": "Gallery Photo 2",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "songUrl",
@@ -1371,8 +1371,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "تغيير خلفية الدعوة",
         "labelEn": "Custom Background",
-        "hintAr": "المقاس المقترح: 756×1344 بكسل (9:16 رأسي)",
-        "hintEn": "Suggested size: 756×1344 px (9:16 portrait)"
+        "hintAr": "المقاس المقترح: ⁦756×1344⁩ بكسل (9:16 رأسي)",
+        "hintEn": "Suggested size: ⁦756×1344⁩ px (9:16 portrait)"
       },
       {
         "id": "photoFile",
@@ -1381,8 +1381,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة العروسين الرئيسية",
         "labelEn": "Hero Photo",
-        "hintAr": "المقاس المقترح: 760×1013 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 760×1013 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦760×1013⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦760×1013⁩ px (3:4 portrait)"
       },
       {
         "id": "storyImage",
@@ -1391,8 +1391,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة فقرة الحكاية (اختياري)",
         "labelEn": "Story Photo",
-        "hintAr": "المقاس المقترح: 760×1013 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 760×1013 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦760×1013⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦760×1013⁩ px (3:4 portrait)"
       },
       {
         "id": "detailsStripImage",
@@ -1401,8 +1401,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة القاعة / شريط التفاصيل",
         "labelEn": "Details Strip Photo",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "gallery1",
@@ -1411,8 +1411,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ١ (اختياري)",
         "labelEn": "Gallery Photo 1",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "gallery2",
@@ -1421,8 +1421,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ٢ (اختياري)",
         "labelEn": "Gallery Photo 2",
-        "hintAr": "المقاس المقترح: 960×540 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 960×540 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦960×540⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦960×540⁩ px (16:9 landscape)"
       },
       {
         "id": "songUrl",
@@ -1670,8 +1670,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "تغيير خلفية الدعوة (يستبدل الفيديو)",
         "labelEn": "Custom Background",
-        "hintAr": "المقاس المقترح: 1080×1920 بكسل (9:16 رأسي)",
-        "hintEn": "Suggested size: 1080×1920 px (9:16 portrait)"
+        "hintAr": "المقاس المقترح: ⁦1080×1920⁩ بكسل (9:16 رأسي)",
+        "hintEn": "Suggested size: ⁦1080×1920⁩ px (9:16 portrait)"
       },
       {
         "id": "photoFile",
@@ -1680,8 +1680,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة العروسين الرئيسية",
         "labelEn": "Couple Hero Photo",
-        "hintAr": "المقاس المقترح: 864×1152 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 864×1152 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦864×1152⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦864×1152⁩ px (3:4 portrait)"
       },
       {
         "id": "storyImage",
@@ -1690,8 +1690,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة فقرة الحكاية (اختياري)",
         "labelEn": "Story Photo",
-        "hintAr": "المقاس المقترح: 895×1120 بكسل (4:5 رأسي)",
-        "hintEn": "Suggested size: 895×1120 px (4:5 portrait)"
+        "hintAr": "المقاس المقترح: ⁦895×1120⁩ بكسل (4:5 رأسي)",
+        "hintEn": "Suggested size: ⁦895×1120⁩ px (4:5 portrait)"
       },
       {
         "id": "detailsStripImage",
@@ -1700,8 +1700,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة القاعة / شريط التفاصيل",
         "labelEn": "Details Strip Photo",
-        "hintAr": "المقاس المقترح: 1344×756 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 1344×756 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦1344×756⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦1344×756⁩ px (16:9 landscape)"
       },
       {
         "id": "gallery1",
@@ -1710,8 +1710,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ١ (اختياري)",
         "labelEn": "Gallery Photo 1",
-        "hintAr": "المقاس المقترح: 864×1152 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 864×1152 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦864×1152⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦864×1152⁩ px (3:4 portrait)"
       },
       {
         "id": "gallery2",
@@ -1720,8 +1720,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ٢ (اختياري)",
         "labelEn": "Gallery Photo 2",
-        "hintAr": "المقاس المقترح: 864×1152 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 864×1152 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦864×1152⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦864×1152⁩ px (3:4 portrait)"
       },
       {
         "id": "songUrl",
@@ -1969,8 +1969,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "تغيير خلفية الدعوة (يستبدل الفيديو)",
         "labelEn": "Custom Background",
-        "hintAr": "المقاس المقترح: 1080×1920 بكسل (9:16 رأسي)",
-        "hintEn": "Suggested size: 1080×1920 px (9:16 portrait)"
+        "hintAr": "المقاس المقترح: ⁦1080×1920⁩ بكسل (9:16 رأسي)",
+        "hintEn": "Suggested size: ⁦1080×1920⁩ px (9:16 portrait)"
       },
       {
         "id": "photoFile",
@@ -1979,8 +1979,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة العروسين الرئيسية",
         "labelEn": "Hero Photo",
-        "hintAr": "المقاس المقترح: 864×1152 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 864×1152 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦864×1152⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦864×1152⁩ px (3:4 portrait)"
       },
       {
         "id": "storyImage",
@@ -1989,8 +1989,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة فقرة الحكاية (اختياري)",
         "labelEn": "Story Photo",
-        "hintAr": "المقاس المقترح: 864×1152 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 864×1152 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦864×1152⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦864×1152⁩ px (3:4 portrait)"
       },
       {
         "id": "detailsStripImage",
@@ -1999,8 +1999,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة القاعة / شريط التفاصيل",
         "labelEn": "Details Strip Photo",
-        "hintAr": "المقاس المقترح: 1344×756 بكسل (16:9 أفقي)",
-        "hintEn": "Suggested size: 1344×756 px (16:9 landscape)"
+        "hintAr": "المقاس المقترح: ⁦1344×756⁩ بكسل (16:9 أفقي)",
+        "hintEn": "Suggested size: ⁦1344×756⁩ px (16:9 landscape)"
       },
       {
         "id": "gallery1",
@@ -2009,8 +2009,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ١ (اختياري)",
         "labelEn": "Gallery Photo 1",
-        "hintAr": "المقاس المقترح: 864×1152 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 864×1152 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦864×1152⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦864×1152⁩ px (3:4 portrait)"
       },
       {
         "id": "gallery2",
@@ -2019,8 +2019,8 @@ const TEMPLATES = [
         "type": "image",
         "labelAr": "صورة الجاليري ٢ (اختياري)",
         "labelEn": "Gallery Photo 2",
-        "hintAr": "المقاس المقترح: 864×1152 بكسل (3:4 رأسي)",
-        "hintEn": "Suggested size: 864×1152 px (3:4 portrait)"
+        "hintAr": "المقاس المقترح: ⁦864×1152⁩ بكسل (3:4 رأسي)",
+        "hintEn": "Suggested size: ⁦864×1152⁩ px (3:4 portrait)"
       },
       {
         "id": "songUrl",
