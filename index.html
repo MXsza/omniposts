@@ -3,6 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Guest and client links (/i/<slug>, /i/<slug>/stats and the older ?id= / ?stats=
+     links) must never show the landing page first. This runs while the head is
+     still being parsed, before any body markup exists: it hides the app shell
+     and paints a plain loading screen until the invitation or the report is
+     ready. The two hosts the lookup needs are warmed at the same moment. -->
+<script>
+(function(){
+  var path = location.pathname || '';
+  var search = location.search || '';
+  var pretty = /^\/i\/[A-Za-z0-9_-]+(\/stats)?\/?$/.test(path);
+  if (!pretty && !/[?&](id|inv|stats)=/.test(search)) return;
+  var isStats = /\/stats\/?$/.test(path) || /[?&]stats=/.test(search);
+  var html = document.documentElement;
+  html.className += ' omni-plink';
+  window.__omniBootStats = isStats;
+  var css = document.createElement('style');
+  css.id = 'omniBootCss';
+  css.textContent = [
+    'html.omni-plink{background:#FFFBF8}',
+    'html.omni-plink body{background:#FFFBF8;margin:0;overflow:hidden}',
+    'html.omni-plink body>*{display:none!important}',
+    'html.omni-plink body>#omniBoot{display:flex!important}',
+    '#omniBoot{position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:#FFFBF8;color:#1E1B2E;text-align:center;padding:28px;font-family:"IBM Plex Sans Arabic","Readex Pro","Segoe UI",system-ui,sans-serif}',
+    '#omniBoot .ob-mark{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#E11D48,#F43F5E);color:#fff;font:800 27px/1 "Cairo","IBM Plex Sans Arabic",sans-serif;box-shadow:0 12px 26px -12px rgba(225,29,72,.55)}',
+    '#omniBoot .ob-ring{width:32px;height:32px;border-radius:50%;border:3px solid #FFE4E9;border-top-color:#E11D48;animation:obSpin .85s linear infinite}',
+    '#omniBoot .ob-title{margin:0;font-size:15.5px;font-weight:700;color:#1E1B2E}',
+    '#omniBoot .ob-sub{margin:8px 0 0;font-size:13.5px;color:#78728C;line-height:1.75;max-width:36ch}',
+    '#omniBoot .ob-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}',
+    '#omniBoot .ob-btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:11px 22px;font:700 14px/1.2 "IBM Plex Sans Arabic",sans-serif;border:1.5px solid #E4CEC5;background:#fff;color:#1E1B2E;cursor:pointer;text-decoration:none}',
+    '#omniBoot .ob-btn-primary{background:#E11D48;border-color:#E11D48;color:#fff}',
+    '@keyframes obSpin{to{transform:rotate(360deg)}}',
+    '@media (prefers-reduced-motion:reduce){#omniBoot .ob-ring{animation-duration:2.6s}}'
+  ].join('\n');
+  (document.head || html).appendChild(css);
+
+  // Warm the database host and the Supabase SDK host right away, so the
+  // invitation lookup is not stuck behind a cold TLS handshake later.
+  function addLink(rel, href, extra){
+    var l = document.createElement('link');
+    l.rel = rel;
+    l.href = href;
+    if (extra) for (var k in extra) l.setAttribute(k, extra[k]);
+    (document.head || html).appendChild(l);
+  }
+  addLink('preconnect', 'https://kljpelpjdzoagpxwdsnr.supabase.co', {crossorigin: ''});
+  addLink('preconnect', 'https://cdn.jsdelivr.net', {crossorigin: ''});
+  addLink('preload', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js', {as: 'script'});
+
+  // The loader also owns the failure states, so a missing invitation never
+  // falls back to the landing page.
+  window.__omniBootFail = function(title, sub, retry){
+    var el = document.getElementById('omniBoot');
+    if (!el) return;
+    var esc = function(s){
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];
+      });
+    };
+    el.innerHTML = '<span class="ob-mark" aria-hidden="true">O</span>' +
+      '<div><p class="ob-title">' + esc(title) + '</p><p class="ob-sub">' + esc(sub) + '</p></div>' +
+      '<div class="ob-actions">' +
+        (retry ? '<button type="button" class="ob-btn ob-btn-primary" onclick="location.reload()">إعادة المحاولة</button>' : '') +
+        '<a class="ob-btn" href="/">العودة إلى الرئيسية</a>' +
+      '</div>';
+  };
+  window.__omniBootTimer = setTimeout(function(){
+    if (document.documentElement.className.indexOf('omni-plink') > -1){
+      window.__omniBootFail('تعذر تحميل الدعوة', 'التحميل استغرق وقتاً أطول من المتوقع. جرّب تحديث الصفحة.', true);
+    }
+  }, 30000);
+})();
+</script>
 <!-- The guest and stats links live at /i/<slug>, which the host serves with
      this same file. A document base at the site root keeps every relative
      path (assets, templates) pointing at the same files from any address. -->
@@ -14,6 +86,20 @@
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+
+<!-- Only shown for guest and client links (see the inline script in <head>);
+     removed the moment the invitation or the report is on screen. -->
+<div id="omniBoot" hidden role="status" aria-live="polite" aria-label="جارٍ التحميل">
+  <span class="ob-mark" aria-hidden="true">O</span>
+  <span class="ob-ring" aria-hidden="true"></span>
+  <p class="ob-title">جارٍ تحميل الدعوة…</p>
+</div>
+<script>
+if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__omniBootStats){
+  var obTitle = document.querySelector('#omniBoot .ob-title');
+  if (obTitle) obTitle.textContent = 'جارٍ تحميل الإحصائيات…';
+}
+</script>
 
 <header class="topbar">
   <div class="wrap topbar-in">

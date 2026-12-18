@@ -2235,6 +2235,9 @@ function initScrollReveal(){
 }
 
 async function init(){
+  // Guest and client links start their lookup here, in parallel with the
+  // session restore below, so the invitation opens as early as possible.
+  prefetchPublicLink();
   $('year').textContent = new Date().getFullYear();
   loadState();
   await restoreSession();
@@ -2271,6 +2274,8 @@ async function init(){
     openInvById(invParam);
   }
   initScrollReveal();
+  // No public link on this address: nothing was hidden, this is a no-op.
+  omniBootDone();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -2389,39 +2394,107 @@ function prettyLink(){
   return m ? { slug: m[1], stats: !!m[2] } : null;
 }
 
+// The inline boot screen in index.html covers the app shell while a guest or
+// client link resolves, so the landing page never flashes before the invite.
+// These helpers hand the screen back once the data is on the page.
+function omniBootActive(){
+  return document.documentElement.classList.contains('omni-plink');
+}
+function omniBootDone(){
+  if (!omniBootActive()) return;
+  if (window.__omniBootTimer) clearTimeout(window.__omniBootTimer);
+  document.documentElement.classList.remove('omni-plink');
+  const el = document.getElementById('omniBoot');
+  if (el) el.remove();
+}
+function omniBootFail(title, sub, retry){
+  if (window.__omniBootTimer) clearTimeout(window.__omniBootTimer);
+  if (typeof window.__omniBootFail === 'function'){ window.__omniBootFail(title, sub, retry); return; }
+  const el = document.getElementById('omniBoot');
+  if (el) el.innerHTML = '<p class="ob-title"></p>';
+  const t = el && el.querySelector('.ob-title');
+  if (t) t.textContent = title;
+}
+function omniBootTimeout(promise, ms){
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('omni-boot-timeout')), ms))
+  ]);
+}
+
+// The lookup starts as soon as the app boots, so it runs while the session is
+// restored instead of after it. A prefetch that is never consumed stays quiet.
+var publicLinkFetch = null;
+function prefetchPublicLink(){
+  const route = prettyLink();
+  if (!route || publicLinkFetch) return;
+  const sb = window.OmniSupabase || {};
+  const run = route.stats
+    ? () => sb.fetchPublicStats(route.slug)
+    : () => sb.fetchInvitationBySlug(route.slug);
+  const promise = Promise.resolve().then(run);
+  promise.catch(() => {});
+  publicLinkFetch = { slug: route.slug, stats: route.stats, promise: promise };
+}
+function publicLinkPromise(route, fallback){
+  if (publicLinkFetch && publicLinkFetch.slug === route.slug && publicLinkFetch.stats === route.stats){
+    return publicLinkFetch.promise;
+  }
+  return fallback();
+}
+
 async function handlePrettyLink(){
   const route = prettyLink();
   if (!route) return false;
   const sb = window.OmniSupabase || {};
+  const lookup = (fallback) => omniBootTimeout(publicLinkPromise(route, fallback), 20000);
 
   if (route.stats){
+    const bootTitle = document.querySelector('#omniBoot .ob-title');
+    if (bootTitle) bootTitle.textContent = 'جارٍ تحميل الإحصائيات…';
     let data = null;
-    try{ data = await sb.fetchPublicStats(route.slug); }catch(e){ data = null; }
-    if (data){
-      const inv = {
-        id: data.id || ('slug_' + route.slug),
-        remoteId: data.id || null,
-        slug: data.slug || route.slug,
-        tplId: data.tpl_id || '',
-        name1: data.name1 || '',
-        name2: data.name2 || '',
-        venue: data.venue || '',
-        datetime: data.datetime || '',
-        rsvps: Array.isArray(data.rsvps) ? data.rsvps : []
-      };
-      invitations = invitations.filter(i => i.id !== inv.id);
-      invitations.unshift(inv);
-      activeStatsId = inv.id;
-    } else {
-      activeStatsId = null;
+    let failed = false;
+    try{ data = await lookup(() => sb.fetchPublicStats(route.slug)); }catch(e){ failed = true; data = null; }
+    if (!data){
+      omniBootFail(
+        failed ? 'تعذر تحميل الإحصائيات' : 'الدعوة غير موجودة',
+        failed ? 'التحميل استغرق وقتاً أطول من المتوقع. جرّب تحديث الصفحة.' : 'الرابط غير صحيح أو تم حذف الدعوة.',
+        failed
+      );
+      return true;
     }
+    const inv = {
+      id: data.id || ('slug_' + route.slug),
+      remoteId: data.id || null,
+      slug: data.slug || route.slug,
+      tplId: data.tpl_id || '',
+      name1: data.name1 || '',
+      name2: data.name2 || '',
+      venue: data.venue || '',
+      datetime: data.datetime || '',
+      rsvps: Array.isArray(data.rsvps) ? data.rsvps : []
+    };
+    invitations = invitations.filter(i => i.id !== inv.id);
+    invitations.unshift(inv);
+    activeStatsId = inv.id;
     navigate('stats', true);
+    omniBootDone();
     return true;
   }
 
   let inv = null;
-  try{ inv = await sb.fetchInvitationBySlug(route.slug); }catch(e){ inv = null; }
-  if (inv) openInvModal(inv, false);
+  let failed = false;
+  try{ inv = await lookup(() => sb.fetchInvitationBySlug(route.slug)); }catch(e){ failed = true; inv = null; }
+  if (!inv){
+    omniBootFail(
+      failed ? 'تعذر تحميل الدعوة' : 'الدعوة غير موجودة',
+      failed ? 'التحميل استغرق وقتاً أطول من المتوقع. جرّب تحديث الصفحة.' : 'الرابط غير صحيح أو تم حذف الدعوة.',
+      failed
+    );
+    return true;
+  }
+  openInvModal(inv, false);
+  omniBootDone();
   return true;
 }
 
@@ -2436,7 +2509,7 @@ async function handleLegacyLink(){
   const sb = window.OmniSupabase || {};
 
   let slug = null;
-  try{ slug = await sb.fetchInvitationSlugById(id); }catch(e){ slug = null; }
+  try{ slug = await omniBootTimeout(sb.fetchInvitationSlugById(id), 20000); }catch(e){ slug = null; }
   if (slug){
     location.replace('/i/' + slug + (statsParam ? '/stats' : ''));
     return true;
@@ -2445,14 +2518,16 @@ async function handleLegacyLink(){
   if (statsParam && invitations.some(i => i.id === statsParam)){
     activeStatsId = statsParam;
     navigate('stats', true);
+    omniBootDone();
     return true;
   }
   if (idParam){
     let inv = null;
-    try{ inv = await sb.fetchInvitationById(idParam); }catch(e){ inv = null; }
+    try{ inv = await omniBootTimeout(sb.fetchInvitationById(idParam), 20000); }catch(e){ inv = null; }
     if (!inv) inv = invitations.find(x => x.id === idParam) || null;
-    if (inv){ openInvModal(inv, false); return true; }
+    if (inv){ openInvModal(inv, false); omniBootDone(); return true; }
   }
-  return false;
+  omniBootFail('الدعوة غير موجودة', 'الرابط غير صحيح أو تم حذف الدعوة.', false);
+  return true;
 }
 
