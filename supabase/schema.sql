@@ -131,3 +131,167 @@ on conflict (id) do update set
 --   - SELECT: public (anon, authenticated)
 --   - INSERT: authenticated only
 -- ============================================================================
+
+-- ============================================================================
+-- AUTH: designer accounts live in Supabase Auth (auth.users) with one row in
+-- public.profiles per account. Added 2026-12-18.
+--
+-- Rules enforced by the database, not by the website code:
+--   * a new signup gets a profile with is_owner = false, active = false, credits = 0
+--   * the client can only read profiles (own row, or every row for the owner)
+--   * there is no policy that lets the client write is_owner, active or credits
+--   * credits are spent only through public.consume_credit()
+--   * the owner changes designers only through public.admin_update_designer(),
+--     which re-checks is_owner inside the database
+-- ============================================================================
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  full_name text,
+  plan text,
+  is_owner boolean not null default false,
+  active boolean not null default false,
+  credits integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+-- Helper used by the policies and the admin function. SECURITY DEFINER so the
+-- lookup does not recurse through profiles' own RLS.
+create or replace function public.is_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((select p.is_owner from public.profiles p where p.id = auth.uid()), false);
+$$;
+
+revoke all on function public.is_owner() from public, anon;
+grant execute on function public.is_owner() to authenticated, service_role;
+
+drop policy if exists "profiles read own" on public.profiles;
+create policy "profiles read own"
+  on public.profiles for select
+  to authenticated
+  using (id = auth.uid());
+
+drop policy if exists "profiles owner reads all" on public.profiles;
+create policy "profiles owner reads all"
+  on public.profiles for select
+  to authenticated
+  using (public.is_owner());
+
+-- Every new account gets a plain profile. Owner is NEVER decided here:
+-- an email address is not proof that someone owns the mailbox, so the owner
+-- flag is granted once, to a specific verified user id (see the note below).
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, full_name, is_owner, active, credits)
+  values (new.id, new.email, nullif(new.raw_user_meta_data->>'full_name', ''), false, false, 0)
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row
+  execute function public.handle_new_user();
+
+-- Spend one credit when a designer publishes a new invitation. The owner never
+-- spends. The client cannot decrement credits by any other route.
+create or replace function public.consume_credit()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  prof public.profiles;
+begin
+  if auth.uid() is null then
+    raise exception 'not_authenticated' using errcode = '28000';
+  end if;
+  select * into prof from public.profiles where id = auth.uid() for update;
+  if not found then
+    raise exception 'no_profile' using errcode = 'P0002';
+  end if;
+  if prof.is_owner then
+    return prof.credits;
+  end if;
+  if not prof.active then
+    raise exception 'inactive' using errcode = 'P0001';
+  end if;
+  if prof.credits <= 0 then
+    raise exception 'no_credits' using errcode = 'P0001';
+  end if;
+  update public.profiles set credits = credits - 1 where id = prof.id returning credits into prof.credits;
+  return prof.credits;
+end;
+$$;
+
+revoke all on function public.consume_credit() from public, anon;
+grant execute on function public.consume_credit() to authenticated;
+
+-- Admin panel writes. is_owner is checked here, so a non-owner client call fails
+-- with "not_owner" even though it uses the same public API.
+create or replace function public.admin_update_designer(
+  p_user uuid,
+  p_credits integer default null,
+  p_credits_mode text default 'set',
+  p_plan text default null,
+  p_active boolean default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  row_out public.profiles;
+begin
+  if not public.is_owner() then
+    raise exception 'not_owner' using errcode = '42501';
+  end if;
+  update public.profiles
+     set credits = case
+                     when p_credits is null then credits
+                     when p_credits_mode = 'add' then greatest(0, credits + p_credits)
+                     else greatest(0, p_credits)
+                   end,
+         plan    = coalesce(p_plan, plan),
+         active  = coalesce(p_active, active)
+   where id = p_user
+   returning * into row_out;
+  if row_out.id is null then
+    raise exception 'no_profile' using errcode = 'P0002';
+  end if;
+  return jsonb_build_object('id', row_out.id, 'email', row_out.email, 'credits', row_out.credits, 'plan', row_out.plan, 'active', row_out.active, 'is_owner', row_out.is_owner);
+end;
+$$;
+
+revoke all on function public.admin_update_designer(uuid, integer, text, text, boolean) from public, anon;
+grant execute on function public.admin_update_designer(uuid, integer, text, text, boolean) to authenticated;
+
+-- ============================================================================
+-- OWNER GRANT (run once, by hand, on a project that already has accounts).
+-- Replace the uuid with the id of the owner's confirmed auth.users row:
+--
+--   select id, email, email_confirmed_at from auth.users where lower(email) = '...';
+--
+--   update public.profiles
+--      set is_owner = true, active = true, credits = greatest(credits, 999999)
+--    where id = '<owner-auth-user-uuid>'::uuid;
+--
+-- No trigger, function or policy grants owner from an email address.
+-- ============================================================================
