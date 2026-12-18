@@ -1168,26 +1168,36 @@ function updateEditModeUI(){
   }
 }
 
-// Publish an invitation to the database (source of truth for guest links).
-// localStorage keeps the local copy; a failure here never loses the invite.
+// Update an invitation that is already in the database (source of truth for
+// guest links). Editing costs no credit. Resolves only when the database
+// confirms the row, so the caller never reports a save that did not happen.
 async function publishInvitation(inv){
   try{
-    if (!inv || !window.OmniSupabase || typeof window.OmniSupabase.saveInvitation !== 'function') return null;
+    if (!inv || !window.OmniSupabase || typeof window.OmniSupabase.saveInvitation !== 'function') return { ok: false, reason: 'not_configured' };
     const res = await window.OmniSupabase.saveInvitation(inv);
     if (res && res.ok && res.id){
       inv.remoteId = res.id;
       inv.publishedAt = new Date().toISOString();
       saveState();
       renderDashboard();
-      return res.id;
+      return { ok: true, id: res.id };
     }
-    if (res && res.reason === 'not_configured') return null;
-    toast(lang==='ar'
-      ? 'الدعوة اتحفظت على جهازك، لكن النشر على السيرفر فشل: ' + ((res && res.error) || 'خطأ غير معروف')
-      : 'Saved on this device, but publishing to the server failed: ' + ((res && res.error) || 'unknown error'));
-    return null;
+    return { ok: false, reason: (res && res.reason) || 'error', error: (res && res.error) || '' };
   }catch(e){
-    return null;
+    return { ok: false, reason: 'exception', error: (e && e.message) || '' };
+  }
+}
+
+// Issue a brand-new invitation. The database writes the row and spends the
+// credit in ONE transaction (public.issue_invitation), so a failed call leaves
+// no row behind and charges nothing. The credit check lives in the database,
+// never in the browser.
+async function issueNewInvitation(inv){
+  if (!window.OmniSupabase || typeof window.OmniSupabase.issueInvitation !== 'function') return { ok: false, reason: 'not_configured' };
+  try{
+    return await window.OmniSupabase.issueInvitation(inv);
+  }catch(e){
+    return { ok: false, reason: 'exception', error: (e && e.message) || '' };
   }
 }
 
@@ -1214,8 +1224,14 @@ async function issueInvitation(e){
     saveState();
     updateEditModeUI();
     renderDashboard();
-    publishInvitation(invitations[idx]);
-    toast(lang==='ar'?'تم حفظ التعديلات على الدعوة بنجاح بدون خصم رصيد':'Invitation updated with no extra credit deducted');
+    const upd = await publishInvitation(invitations[idx]);
+    if (upd && upd.ok){
+      toast(lang==='ar'?'تم حفظ التعديلات على الدعوة بنجاح بدون خصم رصيد':'Invitation updated with no extra credit deducted');
+    } else if (upd && upd.reason === 'not_configured'){
+      toast(lang==='ar'?'تم حفظ التعديلات على جهازك':'Changes saved on this device');
+    } else {
+      toast(lang==='ar'?'فشل حفظ التعديلات على السيرفر، فلم يتغير رابط الدعوة، ولم يتم خصم أي رصيد. التعديل موجود على جهازك فقط، جرّب تاني':'Saving the changes to the server failed, so the invite link is unchanged and no credit was deducted. The edit is on this device only. Try again');
+    }
     return;
   }
 
@@ -1229,37 +1245,47 @@ async function issueInvitation(e){
     return;
   }
 
-  // Spend the credit in the database (the client cannot touch credits itself)
-  const client = await sbClient();
-  if (!client){ toast(lang==='ar'?'تعذر الاتصال بالسيرفر، حاول تاني':'Could not reach the server, try again'); return; }
-  let creditsLeft;
-  try{
-    const { data, error } = await client.rpc('consume_credit');
-    if (error) throw error;
-    creditsLeft = Number(data);
-  }catch(err){
-    const raw = String((err && (err.message || err.code)) || '');
-    if (raw.indexOf('inactive') > -1){
-      toast(lang==='ar'?'يمكنك المعاينة مجاناً الآن، ولكن الحفظ وإصدار الروابط يتطلب تفعيل الحساب من الإدارة':'Preview is free, but publishing requires account activation');
-    } else if (raw.indexOf('no_credits') > -1){
-      toast(lang==='ar'?'رصيدك غير كافٍ لإصدار دعوة جديدة — يمكنك المعاينة أو تعديل دعواتك السابقة بحرية':'No credits left for a new invite — you can still preview or edit issued invites');
-    } else {
-      toast(lang==='ar'?'تعذر خصم الرصيد، حاول تاني':'Could not deduct a credit, try again');
-    }
-    return;
-  }
-  currentUser.credits = creditsLeft;
-
+  // Issue a new invitation: the database spends the credit AND writes the row
+  // in one transaction, so the success message can only appear after the row
+  // exists. If it fails, nothing was created and no credit was spent.
   const inv = collectDraft();
   inv.createdAt = new Date().toISOString();
   inv.updatedAt = inv.createdAt;
+
+  const submitBtn = $('btnSubmitInv');
+  if (submitBtn) submitBtn.disabled = true;
+  let issued;
+  try{
+    issued = await issueNewInvitation(inv);
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+
+  if (!issued || !issued.ok){
+    const raw = String((issued && (issued.error || issued.reason)) || '');
+    if (raw.indexOf('inactive') > -1){
+      toast(lang==='ar'?'حسابك غير مفعّل بعد، فلم يتم إصدار الدعوة ولم يتم خصم أي رصيد. فعّل الحساب من الإدارة وحاول تاني':'Your account is not activated yet, so nothing was issued and no credit was deducted.');
+    } else if (raw.indexOf('no_credits') > -1){
+      toast(lang==='ar'?'رصيدك غير كافٍ لإصدار دعوة جديدة، ولم يتم خصم أي رصيد. يمكنك المعاينة أو تعديل دعواتك السابقة بحرية':'No credits left for a new invite, and no credit was deducted. You can still preview or edit your previous invites.');
+    } else if (raw.indexOf('not_authenticated') > -1 || raw.indexOf('not_signed_in') > -1){
+      toast(lang==='ar'?'انتهت جلستك، فلم يتم إصدار الدعوة ولم يتم خصم أي رصيد. سجّل الدخول من جديد':'Your session ended, so nothing was issued and no credit was deducted. Please sign in again.');
+    } else if (raw.indexOf('unknown_template') > -1){
+      toast(lang==='ar'?'القالب غير متاح على السيرفر، فلم يتم إصدار الدعوة ولم يتم خصم أي رصيد. اختر قالباً تاني':'That template is not available on the server, so nothing was issued and no credit was deducted. Pick another template.');
+    } else {
+      toast(lang==='ar'?'فشل إصدار الدعوة على السيرفر، ولم يتم خصم أي رصيد من رصيدك. جرّب تاني بعد شوية':'Issuing the invitation failed on the server, and no credit was deducted from your balance. Please try again.');
+    }
+    return;
+  }
+
+  inv.remoteId = issued.id;
+  inv.publishedAt = new Date().toISOString();
   invitations.unshift(inv);
   draftSongData = '';
   draftSongFile = null;
   draftSongMeta = null;
+  if (!currentUser.unlimited && typeof issued.credits === 'number' && isFinite(issued.credits)) currentUser.credits = issued.credits;
   saveState();
   renderDashboard();
-  publishInvitation(inv);
   toast(lang==='ar'?'تم إصدار الدعوة والرابطين بنجاح':'Invitation & links issued');
 }
 

@@ -67,9 +67,11 @@
     return typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
   }
 
-  // Publish (or re-publish) one invitation to Postgres. The database row is the
+  // Update one already-published invitation in Postgres. The database row is the
   // source of truth for guest links; localStorage stays as an offline fallback.
-  // Updating an invitation that is already published reuses its row id.
+  // Editing reuses the existing row id and never spends a credit. There is no
+  // insert fallback here on purpose: new invitations can only be created by
+  // public.issue_invitation(), which charges the credit in the same transaction.
   async function saveInvitation(inv){
     const sb = await getClient();
     if (!sb) return { ok: false, reason: 'not_configured' };
@@ -79,6 +81,7 @@
 
     const payload = Object.assign({}, inv);
     delete payload.remoteId;
+    delete payload.publishedAt;
     const row = {
       owner_id: ownerId,
       tpl_id: inv.tplId,
@@ -88,22 +91,41 @@
     };
 
     const existing = inv.remoteId || (isUuid(inv.id) ? inv.id : null);
-    if (existing){
-      const { data, error } = await sb
-        .from('invitations')
-        .update(row)
-        .eq('id', existing)
-        .select('id')
-        .single();
-      if (!error && data && data.id) return { ok: true, id: data.id, updated: true };
-    }
+    if (!existing) return { ok: false, reason: 'not_issued' };
     const { data, error } = await sb
       .from('invitations')
-      .insert(row)
+      .update(row)
+      .eq('id', existing)
       .select('id')
       .single();
-    if (error) return { ok: false, error: error.message };
-    return { ok: true, id: data.id, created: true };
+    if (error || !data || !data.id) return { ok: false, error: (error && error.message) || 'update_failed' };
+    return { ok: true, id: data.id, updated: true };
+  }
+
+  // Issue a brand-new invitation. One database call writes the invitation row
+  // and spends the credit inside a single transaction, so the two can never
+  // disagree: on any error there is no row and no charge. Resolves with
+  // { ok:true, id, credits } only after the row is committed.
+  async function issueInvitation(inv){
+    const sb = await getClient();
+    if (!sb) return { ok: false, reason: 'not_configured' };
+    const { data: authData } = await sb.auth.getUser();
+    const ownerId = (authData && authData.user) ? authData.user.id : null;
+    if (!ownerId) return { ok: false, reason: 'not_signed_in' };
+
+    const payload = Object.assign({}, inv);
+    delete payload.remoteId;
+    delete payload.publishedAt;
+    const title = (inv.name2 ? `${inv.name1} & ${inv.name2}` : inv.name1) || inv.tplId;
+
+    const { data, error } = await sb.rpc('issue_invitation', {
+      p_tpl_id: inv.tplId,
+      p_title: title,
+      p_payload: payload
+    });
+    if (error) return { ok: false, error: error.message, code: error.code };
+    if (!data || !data.id) return { ok: false, error: 'no_row_returned' };
+    return { ok: true, id: data.id, credits: Number(data.credits) };
   }
 
   // RSVPs a guest left through a published guest link.
@@ -307,6 +329,6 @@
 
   window.OmniSupabase = {
     isConfigured, getClient, resolveAsset, applyStorageAssets, attachRsvpBridge,
-    fetchInvitationById, saveInvitation, fetchRsvps, submitRsvpRemote, uploadMediaToStorage, isUuid
+    fetchInvitationById, saveInvitation, issueInvitation, fetchRsvps, submitRsvpRemote, uploadMediaToStorage, isUuid
   };
 })();

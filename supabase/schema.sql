@@ -64,12 +64,11 @@ create policy "public read published invitations"
   to anon, authenticated
   using (is_published = true);
 
--- Authenticated designers can create / update / delete ONLY their own invitations
+-- Authenticated designers can update / delete ONLY their own invitations.
+-- There is deliberately NO insert policy: a new invitation row can only be
+-- created by public.issue_invitation(), which spends the credit in the same
+-- transaction. That closes the old "insert without paying" path.
 drop policy if exists "owner insert invitations" on public.invitations;
-create policy "owner insert invitations"
-  on public.invitations for insert
-  to authenticated
-  with check (auth.uid() = owner_id);
 
 drop policy if exists "owner update invitations" on public.invitations;
 create policy "owner update invitations"
@@ -140,7 +139,7 @@ on conflict (id) do update set
 --   * a new signup gets a profile with is_owner = false, active = false, credits = 0
 --   * the client can only read profiles (own row, or every row for the owner)
 --   * there is no policy that lets the client write is_owner, active or credits
---   * credits are spent only through public.consume_credit()
+--   * credits are spent only through public.issue_invitation()
 --   * the owner changes designers only through public.admin_update_designer(),
 --     which re-checks is_owner inside the database
 -- ============================================================================
@@ -208,40 +207,74 @@ create trigger on_auth_user_created
   for each row
   execute function public.handle_new_user();
 
--- Spend one credit when a designer publishes a new invitation. The owner never
--- spends. The client cannot decrement credits by any other route.
-create or replace function public.consume_credit()
-returns integer
+-- Issue one invitation AND spend one credit in a single transaction.
+-- This replaced public.consume_credit(): that function spent the credit in its
+-- own call, so a publish that failed afterwards left the designer with one
+-- credit less and no link. Here the row insert and the credit update commit
+-- together or not at all, and the function returns the new row id only after
+-- both are written. The owner never spends. The client cannot decrement credits
+-- by any other route, and cannot insert an invitation row at all.
+create or replace function public.issue_invitation(
+  p_tpl_id text,
+  p_title text,
+  p_payload jsonb
+)
+returns jsonb
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
   prof public.profiles;
+  new_id uuid;
+  left_credits integer;
 begin
   if auth.uid() is null then
     raise exception 'not_authenticated' using errcode = '28000';
   end if;
+
+  -- Lock the profile row first so two parallel publishes cannot both read the
+  -- same balance and both spend the last credit.
   select * into prof from public.profiles where id = auth.uid() for update;
   if not found then
     raise exception 'no_profile' using errcode = 'P0002';
   end if;
+
+  if p_tpl_id is null or not exists (select 1 from public.templates t where t.id = p_tpl_id) then
+    raise exception 'unknown_template' using errcode = 'P0001';
+  end if;
+  if p_payload is null or jsonb_typeof(p_payload) <> 'object' then
+    raise exception 'bad_payload' using errcode = 'P0001';
+  end if;
+
   if prof.is_owner then
-    return prof.credits;
+    left_credits := prof.credits;
+  else
+    if not prof.active then
+      raise exception 'inactive' using errcode = 'P0001';
+    end if;
+    if prof.credits <= 0 then
+      raise exception 'no_credits' using errcode = 'P0001';
+    end if;
+    update public.profiles
+       set credits = credits - 1
+     where id = prof.id
+     returning credits into left_credits;
   end if;
-  if not prof.active then
-    raise exception 'inactive' using errcode = 'P0001';
-  end if;
-  if prof.credits <= 0 then
-    raise exception 'no_credits' using errcode = 'P0001';
-  end if;
-  update public.profiles set credits = credits - 1 where id = prof.id returning credits into prof.credits;
-  return prof.credits;
+
+  insert into public.invitations (owner_id, tpl_id, title, payload, is_published)
+  values (auth.uid(), p_tpl_id, coalesce(nullif(btrim(p_title), ''), p_tpl_id), p_payload, true)
+  returning id into new_id;
+
+  return jsonb_build_object('id', new_id, 'credits', left_credits);
 end;
 $$;
 
-revoke all on function public.consume_credit() from public, anon;
-grant execute on function public.consume_credit() to authenticated;
+revoke all on function public.issue_invitation(text, text, jsonb) from public, anon;
+grant execute on function public.issue_invitation(text, text, jsonb) to authenticated;
+
+-- The old split call is removed: it could charge a credit without writing a row.
+drop function if exists public.consume_credit();
 
 -- Admin panel writes. is_owner is checked here, so a non-owner client call fails
 -- with "not_owner" even though it uses the same public API.
