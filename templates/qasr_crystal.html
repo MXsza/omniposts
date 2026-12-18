@@ -629,9 +629,11 @@ function replayCurtain(){
 
 function startMusic(){
   if (!cfg.musicUrl) return;
+  if (typeof omniIsAudioPageUrl === 'function' && omniIsAudioPageUrl(cfg.musicUrl)) return showToast('رابط الأغنية صفحة مش ملف صوتي — حط رابط مباشر MP3/M4A.');
   try{
     if (audio){ audio.pause(); }
     audio = new Audio(cfg.musicUrl);
+    audio.__omniUrl = cfg.musicUrl;
     audio.loop = true;
     audio.play().then(() => { $('musicLbl').textContent = 'إيقاف'; }).catch(() => {
       showToast('تعذّر التشغيل التلقائي — اضغط زر موسيقى للتشغيل.');
@@ -828,8 +830,11 @@ window.addEventListener('message', function(ev) {
     if (typeof renderAll === 'function') renderAll();
     else {
       if (typeof buildSections === 'function') buildSections();
+      if (typeof renderInvitation === 'function') renderInvitation();
       if (typeof startCountdown === 'function') startCountdown();
       if (typeof setupAudio === 'function') setupAudio();
+      if (typeof omniMusicSync === 'function') omniMusicSync();
+      if (typeof omniMusicPlayIfOpened === 'function') omniMusicPlayIfOpened();
       if (typeof initBreathingReveal === 'function') initBreathingReveal();
       if (typeof observeSections === 'function') observeSections();
     }
@@ -870,11 +875,50 @@ if (window.parent && window.parent !== window) {
       if (typeof applyTheme === 'function') applyTheme();
       if (typeof renderMonogram === 'function') renderMonogram();
       if (typeof renderAll === 'function') renderAll();
+      if (typeof renderInvitation === 'function') renderInvitation();
+      if (typeof omniMusicSync === 'function') omniMusicSync();
       window.__omniActiveInvId = inv.id || id;
       window.__omniConfigApplied = true;
     } catch (e) { console.warn('guest id load warning:', e); }
   }, 1500);
 })();
+
+// --- Omniposts music bridge helpers -----------------------------------------
+// A page link (YouTube, Drive, SoundCloud...) is not an audio file: say so
+// instead of failing silently. Direct MP3/M4A links and uploaded files play.
+function omniIsAudioPageUrl(u){
+  return /(?:youtube\.com|youtu\.be|soundcloud\.com|spotify\.com|drive\.google\.com|dropbox\.com\/s|facebook\.com|instagram\.com|tiktok\.com|vimeo\.com)/i.test(String(u || ''));
+}
+function omniMusicSync(){
+  var url = (typeof cfg !== 'undefined' && cfg.musicUrl) ? cfg.musicUrl : '';
+  if (!url) return;
+  if (omniIsAudioPageUrl(url)){
+    try{ if (audio) audio.pause(); }catch(e){}
+    audio = null;
+    if (typeof showToast === 'function') showToast('رابط الأغنية صفحة مش ملف صوتي — حط رابط مباشر MP3/M4A.');
+    return;
+  }
+  if (audio && audio.__omniUrl === url) return;
+  try{ if (audio) audio.pause(); }catch(e){}
+  try{
+    audio = new Audio(url);
+    audio.__omniUrl = url;
+    audio.loop = true;
+    audio.addEventListener('error', function(){
+      if (typeof showToast === 'function') showToast('رابط الأغنية مش شغال — تأكد إنه ملف صوتي مباشر MP3/M4A.');
+    });
+  }catch(e){}
+}
+function omniMusicPlay(){
+  if (!audio) return;
+  var p;
+  try{ p = audio.play(); }catch(e){ p = null; }
+  if (p && p.catch) p.catch(function(){
+    if (typeof showToast === 'function') showToast('المتصفح منع التشغيل التلقائي — اضغط زر «موسيقى» لتشغيل الأغنية.');
+  });
+}
+function omniMusicPlayIfOpened(){ if (typeof opened !== 'undefined' && opened) omniMusicPlay(); }
+
 </script>
 </body>
 </html>
