@@ -48,6 +48,7 @@ let templatePreviewUrls = {};
 let editingInvId = null;
 let pendingTplId = null;
 let currentPage = 'home';
+let recoveryMode = false;
 
 const $ = id => document.getElementById(id);
 function esc(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -152,6 +153,11 @@ async function restoreSession(){
   }catch(e){ console.warn('Session restore failed:', e && e.message); }
   try{
     client.auth.onAuthStateChange((evt) => {
+      if (evt === 'PASSWORD_RECOVERY'){
+        recoveryMode = true;
+        setTimeout(() => { showResetPassword(); }, 0);
+        return;
+      }
       if (evt === 'SIGNED_OUT'){
         setTimeout(() => { currentUser = null; users = []; renderAuth(); navigate('home'); }, 0);
       }
@@ -166,6 +172,8 @@ function authErrorText(err){
   if (raw.indexOf('User already registered') > -1) return lang==='ar'?'هذا البريد مسجل بالفعل':'Email already registered';
   if (raw.indexOf('Password should be') > -1) return lang==='ar'?'كلمة المرور قصيرة جداً (6 أحرف على الأقل)':'Password is too short (6 characters minimum)';
   if (raw.indexOf('rate limit') > -1 || raw.indexOf('Too many') > -1) return lang==='ar'?'محاولات كثيرة، جرب بعد شوية':'Too many attempts, try again shortly';
+  if (raw.indexOf('different from the old') > -1) return lang==='ar'?'كلمة المرور الجديدة لازم تختلف عن القديمة':'New password must be different from the old one';
+  if (raw.indexOf('Auth session missing') > -1 || raw.indexOf('expired') > -1 || raw.indexOf('Invalid token') > -1) return lang==='ar'?'لينك الاستعادة غير صالح أو منتهي، اطلب لينك جديد':'Reset link is invalid or expired, request a new one';
   return (err && err.message) || (lang==='ar'?'حدث خطأ، حاول تاني':'Something went wrong, try again');
 }
 
@@ -212,6 +220,7 @@ function navigate(page, skipSave){
   });
   $('mobileMenu').classList.add('hidden');
   if (!skipSave) localStorage.setItem('op_v2_page', currentPage);
+  if (currentPage === 'login') showLogin();
   if (currentPage === 'stats') renderStats();
   if (currentPage === 'admin') renderAdmin();
   if (currentPage === 'home') initScrollReveal();
@@ -313,6 +322,91 @@ async function logout(){
   users = [];
   renderAuth();
   navigate('home');
+}
+
+// ---------------------------------------------------------------------------
+// Password recovery: request a reset link, then set a new password from it.
+// ---------------------------------------------------------------------------
+function setLoginNotice(msgAr, msgEn, kind){
+  const el = $('liNotice');
+  if (!el) return;
+  if (!msgAr){ el.className = 'hidden'; el.textContent = ''; return; }
+  el.className = 'dash-notice ' + (kind || 'info');
+  el.textContent = lang === 'ar' ? msgAr : msgEn;
+}
+
+function showForgot(e){
+  if (e && e.preventDefault) e.preventDefault();
+  const lc = $('loginCard'), fc = $('forgotCard'), st = $('fpStatus');
+  if (st){ st.className = 'hidden'; st.textContent = ''; }
+  if (lc) lc.classList.add('hidden');
+  if (fc) fc.classList.remove('hidden');
+  const inp = $('fpEmail'); if (inp) inp.focus();
+}
+
+function showLogin(e){
+  if (e && e.preventDefault) e.preventDefault();
+  setLoginNotice('', '');
+  const lc = $('loginCard'), fc = $('forgotCard');
+  if (fc) fc.classList.add('hidden');
+  if (lc) lc.classList.remove('hidden');
+}
+
+function showResetPassword(){
+  setLoginNotice('', '');
+  navigate('reset', true);
+}
+
+async function handleForgotPassword(e){
+  e.preventDefault();
+  const email = $('fpEmail').value.trim().toLowerCase();
+  if (!email) return;
+  const client = await sbClient();
+  if (!client){ toast(lang==='ar'?'تعذر الاتصال بالسيرفر، حاول تاني':'Could not reach the server, try again'); return; }
+  const btn = e.target ? e.target.querySelector('button[type=submit]') : null;
+  if (btn) btn.disabled = true;
+  try{
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/' });
+    if (error){ toast(authErrorText(error)); return; }
+    const box = $('fpStatus');
+    if (box){
+      box.className = 'dash-notice ok';
+      box.textContent = lang==='ar'
+        ? 'لو البريد ده مسجل عندنا، بعتنالك لينك لإعادة تعيين كلمة المرور. افتح إيميلك واضغط اللينك.'
+        : 'If this email is registered, we sent a reset link. Open your email and click it.';
+    }
+    toast(lang==='ar'?'تم إرسال لينك الاستعادة':'Reset link sent');
+  }catch(err){
+    toast(authErrorText(err));
+  }finally{
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function handleResetPassword(e){
+  e.preventDefault();
+  const pass = $('rpPass').value;
+  const pass2 = $('rpPass2').value;
+  if (pass !== pass2){ toast(lang==='ar'?'كلمتا المرور غير متطابقتين':'Passwords do not match'); return; }
+  const client = await sbClient();
+  if (!client){ toast(lang==='ar'?'تعذر الاتصال بالسيرفر، حاول تاني':'Could not reach the server, try again'); return; }
+  const btn = e.target ? e.target.querySelector('button[type=submit]') : null;
+  if (btn) btn.disabled = true;
+  try{
+    const { error } = await client.auth.updateUser({ password: pass });
+    if (error){ toast(authErrorText(error)); return; }
+    recoveryMode = false;
+    try{ await client.auth.signOut(); }catch(err){}
+    currentUser = null;
+    users = [];
+    renderAuth();
+    navigate('login');
+    setLoginNotice('تم تغيير كلمة المرور. سجل الدخول بكلمة المرور الجديدة.', 'Password updated. Sign in with your new password.', 'ok');
+  }catch(err){
+    toast(authErrorText(err));
+  }finally{
+    if (btn) btn.disabled = false;
+  }
 }
 
 function getTplCode(t, idx){
@@ -1642,6 +1736,13 @@ async function init(){
   await restoreSession();
   renderIcons();
   applyLang();
+
+  // A password-recovery link lands on the site with auth tokens in the hash.
+  if (recoveryMode || /(^|[#&])type=recovery/.test(window.location.hash || '')){
+    recoveryMode = true;
+    showResetPassword();
+    return;
+  }
 
   // Handle direct shared links (?inv=ID or ?stats=ID)
   const params = new URLSearchParams(window.location.search);
