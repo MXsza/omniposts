@@ -140,13 +140,14 @@ button,input,select,textarea{font-family:inherit}
 /* Staggered element choreography (reveals item-by-item on scroll!) */
 .rv{
   opacity:0;
-  transform:translate3d(0,22px,0);
-  transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1);
+  transform:translate3d(0,26px,0);
+  filter:blur(7px);
+  transition:opacity 1.15s cubic-bezier(.22,1,.36,1),transform 1.15s cubic-bezier(.22,1,.36,1),filter 1.2s cubic-bezier(.22,1,.36,1);
   transition-delay:var(--d, 0s);
-  will-change:opacity,transform;
+  will-change:opacity,transform,filter;
 }
-.rv.scale-in{transform:translate3d(0,16px,0) scale(.94)}
-.ed-sec.visible .rv{opacity:1;transform:none}
+.rv.scale-in{transform:translate3d(0,18px,0) scale(.95)}
+.ed-sec.visible .rv{opacity:1;transform:none;filter:blur(0)}
 
 /* Animated SVG Ornamental Flourish */
 .flourish{display:block;width:140px;height:18px;margin:6px auto 14px;color:var(--accent)}
@@ -323,18 +324,7 @@ button,input,select,textarea{font-family:inherit}
   </div>
 </div>
 
-<script>
-// ============================================================================
-// القيم الافتراضية للصور — نفس نمط باقي القوالب (layla_zomorod وغيره)
-// ============================================================================
-window.INVITE_CONFIG = {
-  bgImage: "../assets/img/qasr_crystal/bg-ballroom.webp",
-  coupleHeroImage: "../assets/img/qasr_crystal/couple-hero.webp",
-  storyImage: "../assets/img/qasr_crystal/couple-story.webp",
-  detailsStripImage: "../assets/img/qasr_crystal/details-table.webp"
-};
-</script>
-<script src="config.js"></script>
+<script src="qasr_crystal/config.js"></script>
 <script>
 const STORAGE_CFG = "omni_qasr_editorial_cfg_v2";
 const STORAGE_RSVP = "omni_qasr_editorial_rsvp_v2";
@@ -813,10 +803,14 @@ renderInvitation();
   else if (m === 'stats') { $('modeBar').classList.remove('hidden'); toggleStatsView(); }
 })();
 </script>
-
 <script>
-// Modular Omniposts Bridge: receives live invitation config from parent via postMessage
-// (Also works standalone with window.INVITE_CONFIG / ?id=<uuid> from Supabase!)
+// ---------------------------------------------------------------------------
+// Omniposts platform bridge (same contract as the other templates)
+//  - receives the live invitation config from the site via postMessage
+//  - signals OMNI_TEMPLATE_READY so the parent can push the config
+//  - standalone ?id=<uuid> fallback: asks the parent's Supabase client for the
+//    published invitation row (table: invitations) if no config arrived
+// ---------------------------------------------------------------------------
 window.addEventListener('message', function(ev) {
   var msg = ev.data;
   if (!msg || msg.type !== 'OMNI_APPLY_CONFIG') return;
@@ -840,16 +834,47 @@ window.addEventListener('message', function(ev) {
       if (typeof observeSections === 'function') observeSections();
     }
     window.__omniActiveInvId = msg.invId || null;
+    window.__omniConfigApplied = true;
   } catch (err) {
     console.warn('OMNI_APPLY_CONFIG error:', err);
   }
 });
-// Signal parent that template is ready to receive live invitation config
+
 if (window.parent && window.parent !== window) {
   window.addEventListener('DOMContentLoaded', function() {
     window.parent.postMessage({ type: 'OMNI_TEMPLATE_READY' }, '*');
   });
 }
+
+// Standalone deep link: templates/qasr_crystal.html?id=<uuid>
+(function(){
+  var id = null;
+  try { id = new URLSearchParams(window.location.search).get('id'); } catch (e) {}
+  if (!id) return;
+  setTimeout(async function(){
+    if (window.__omniConfigApplied) return;
+    try {
+      var api = (window.parent && window.parent !== window) ? window.parent.OmniSupabase : null;
+      if (!api || !api.fetchInvitationById) return;
+      var inv = await api.fetchInvitationById(id);
+      if (!inv) return;
+      var patch = (window.parent.buildInvitationPatch) ? window.parent.buildInvitationPatch(inv) : null;
+      if (!patch) return;
+      var base = window.INVITE_CONFIG || {};
+      var nextCfg = Object.assign({}, base, patch, {
+        theme: Object.assign({}, base.theme || {}, patch.theme || {}),
+        sections: Object.assign({}, base.sections || {}, patch.sections || {})
+      });
+      window.INVITE_CONFIG = nextCfg;
+      if (typeof cfg !== 'undefined') cfg = nextCfg;
+      if (typeof applyTheme === 'function') applyTheme();
+      if (typeof renderMonogram === 'function') renderMonogram();
+      if (typeof renderAll === 'function') renderAll();
+      window.__omniActiveInvId = inv.id || id;
+      window.__omniConfigApplied = true;
+    } catch (e) { console.warn('guest id load warning:', e); }
+  }, 1500);
+})();
 </script>
 </body>
 </html>
