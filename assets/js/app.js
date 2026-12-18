@@ -226,6 +226,7 @@ function navigate(page, skipSave){
   if (currentPage === 'login') showLogin();
   if (currentPage === 'stats') renderStats();
   if (currentPage === 'admin') renderAdmin();
+  if (currentPage === 'dashboard' && currentUser) refreshDashboardInvitations();
   if (currentPage === 'home') initScrollReveal();
   window.scrollTo({top:0, behavior:'instant'});
 }
@@ -1063,22 +1064,35 @@ function collectDraft(){
 
 function previewDraft(){ openInvModal(collectDraft(), true); }
 
-function getBaseShareUrl(){
-  try{ return location.origin + location.pathname; }catch(e){ return ''; }
+// Both public links live under /i/<slug>: the guest invitation and the client
+// report. The slug comes from the database row, so the two links never change
+// for the life of the invitation, even after an edit.
+function siteBase(){
+  try{
+    const o = location.origin;
+    return /^https?:\/\//.test(o) ? o : '';
+  }catch(e){ return ''; }
+}
+function findInvitation(invId){
+  return (typeof invitations !== 'undefined') ? invitations.find(i => i.id === invId) : null;
 }
 function getGuestUrl(invId){
-  const base = getBaseShareUrl();
-  const inv = (typeof invitations !== 'undefined') ? invitations.find(i => i.id === invId) : null;
+  const inv = findInvitation(invId);
+  const base = siteBase();
+  const slug = inv && inv.slug;
+  if (base && slug) return `${base}/i/${slug}`;
   const remote = inv && inv.remoteId;
-  const key = remote ? 'id' : 'inv';
   const value = remote || invId;
-  return base && base.startsWith('http')
-    ? `${base}?${key}=${encodeURIComponent(value)}`
-    : `#${key}=${encodeURIComponent(value)}`;
+  return base
+    ? `${base}/?${remote ? 'id' : 'inv'}=${encodeURIComponent(value)}`
+    : `#${remote ? 'id' : 'inv'}=${encodeURIComponent(value)}`;
 }
 function getStatsUrl(invId){
-  const base = getBaseShareUrl();
-  return base && base.startsWith('http') ? `${base}?stats=${encodeURIComponent(invId)}` : `#stats=${encodeURIComponent(invId)}`;
+  const inv = findInvitation(invId);
+  const base = siteBase();
+  if (base && inv && inv.slug) return `${base}/i/${inv.slug}/stats`;
+  const value = (inv && inv.remoteId) || invId;
+  return base ? `${base}/?stats=${encodeURIComponent(value)}` : `#stats=${encodeURIComponent(value)}`;
 }
 function copyTextValue(text, msgAr, msgEn){
   const ok = () => toast(lang==='ar'?msgAr:msgEn);
@@ -1177,6 +1191,7 @@ async function publishInvitation(inv){
     const res = await window.OmniSupabase.saveInvitation(inv);
     if (res && res.ok && res.id){
       inv.remoteId = res.id;
+      if (res.slug) inv.slug = res.slug;
       inv.publishedAt = new Date().toISOString();
       saveState();
       renderDashboard();
@@ -1216,6 +1231,7 @@ async function issueInvitation(e){
     // Keep the database row id: without it the save cannot find the published
     // row, and the edit would never reach the guest link.
     updated.remoteId = oldInv.remoteId;
+    updated.slug = oldInv.slug;
     updated.publishedAt = oldInv.publishedAt;
     updated.rsvps = Array.isArray(oldInv.rsvps) ? oldInv.rsvps : [];
     updated.createdAt = oldInv.createdAt || new Date().toISOString();
@@ -1282,6 +1298,7 @@ async function issueInvitation(e){
   }
 
   inv.remoteId = issued.id;
+  inv.slug = issued.slug || '';
   inv.publishedAt = new Date().toISOString();
   invitations.unshift(inv);
   draftSongData = '';
@@ -1329,26 +1346,113 @@ function renderDashboard(){
     list.innerHTML = `<div class="empty-box"><p class="muted">${lang==='ar'?'لم تصدر أي دعوات بعد. اختر قالباً بالأعلى للتخصيص والمعاينة أو الإصدار.':'No invitations issued yet.'}</p></div>`;
     return;
   }
-  list.innerHTML = mine.map(inv => {
+  // Published invitations first: they are the ones with working links. A row
+  // that only lives in this browser is shown as such, with its own issue button.
+  const ordered = mine.slice().sort((a, b) => (b.remoteId ? 1 : 0) - (a.remoteId ? 1 : 0));
+  list.innerHTML = ordered.map(inv => {
     const tplObj = TEMPLATES.find(t => t.id === inv.tplId);
     const tplName = tplObj ? (lang==='ar'?tplObj.nameAr:tplObj.nameEn) : (inv.tplId || '');
     const title = inv.name1 ? `${esc(inv.name1)}${inv.name2?' &amp; '+esc(inv.name2):''}` : esc(tplName);
     const rsvpCount = Array.isArray(inv.rsvps) ? inv.rsvps.length : 0;
+    const localOnly = !inv.remoteId;
+    const badge = localOnly
+      ? `<span class="status-pill wait" style="margin-inline-start:8px">${lang==='ar'?'محفوظة على جهازك — غير منشورة':'Saved on this device — not published'}</span>`
+      : '';
+    const links = localOnly ? '' : `
+        <div class="inv-link-block">
+          <div class="inv-link-line"><span>${lang==='ar'?'رابط الضيوف':'Guest link'}</span><a dir="ltr" href="${esc(getGuestUrl(inv.id))}" target="_blank" rel="noopener">${esc(getGuestUrl(inv.id))}</a></div>
+          <div class="inv-link-line"><span>${lang==='ar'?'رابط الإحصائيات':'Stats link'}</span><a dir="ltr" href="${esc(getStatsUrl(inv.id))}" target="_blank" rel="noopener">${esc(getStatsUrl(inv.id))}</a></div>
+        </div>`;
+    const actions = localOnly
+      ? `<button class="btn btn-primary btn-sm" type="button" onclick="issueLocalInvitation('${inv.id}')">${lang==='ar'?'إصدار':'Issue'}</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="editInvitation('${inv.id}')">${lang==='ar'?'تعديل الدعوة':'Edit'}</button>`
+      : `<button class="btn btn-outline btn-sm" type="button" onclick="editInvitation('${inv.id}')">${lang==='ar'?'تعديل الدعوة':'Edit'}</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="openInvById('${inv.id}')">${lang==='ar'?'معاينة الضيف':'Preview Guest'}</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="copyGuestLink('${inv.id}')">${lang==='ar'?'نسخ رابط الضيوف':'Copy Guest Link'}</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="copyStatsLink('${inv.id}')">${lang==='ar'?'نسخ رابط إحصائيات العميل':'Copy Client Stats Link'}</button>`;
     return `
     <div class="inv-card-item">
       <div>
-        <strong style="font-size:16px">${title}</strong>
+        <strong style="font-size:16px">${title}</strong>${badge}
         <div class="small muted">${esc(tplName)} · ${esc(inv.venue || (lang==='ar'?'بدون قاعة محددة':'No venue'))} · ${rsvpCount} ${lang==='ar'?'رد':'replies'}</div>
+        ${links}
       </div>
-      <div class="inv-row-actions">
-        <button class="btn btn-outline btn-sm" type="button" onclick="editInvitation('${inv.id}')">${lang==='ar'?'تعديل الدعوة':'Edit'}</button>
-        <button class="btn btn-outline btn-sm" type="button" onclick="openInvById('${inv.id}')">${lang==='ar'?'معاينة الضيف':'Preview Guest'}</button>
-        <button class="btn btn-outline btn-sm" type="button" onclick="copyGuestLink('${inv.id}')">${lang==='ar'?'نسخ رابط الضيوف':'Copy Guest Link'}</button>
-        <button class="btn btn-primary btn-sm" type="button" onclick="openStats('${inv.id}')">${lang==='ar'?'إحصائيات العميل':'Client Stats'}</button>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="copyStatsLink('${inv.id}')">${lang==='ar'?'نسخ رابط الإحصائيات':'Copy Stats Link'}</button>
-      </div>
+      <div class="inv-row-actions">${actions}</div>
     </div>`;
   }).join('');
+}
+
+// The dashboard list is the database's list, not this browser's. Anything that
+// only exists in localStorage stays visible, marked as unpublished.
+async function refreshDashboardInvitations(){
+  if (!currentUser) return;
+  if (!window.OmniSupabase || typeof window.OmniSupabase.listMyInvitations !== 'function') return;
+  let rows = [];
+  try{ rows = await window.OmniSupabase.listMyInvitations(); }catch(e){ rows = []; }
+  if (!Array.isArray(rows) || !rows.length) return;
+
+  let changed = false;
+  rows.forEach(row => {
+    const payload = (row.payload && typeof row.payload === 'object') ? row.payload : {};
+    let local = invitations.find(i => i.remoteId === row.id || i.id === row.id);
+    const remote = Object.assign({}, payload, {
+      id: row.id,
+      remoteId: row.id,
+      slug: row.slug || '',
+      tplId: row.tpl_id,
+      ownerId: row.owner_id,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    });
+    if (!local){
+      invitations.push(remote);
+      changed = true;
+      return;
+    }
+    // Keep what only this browser has (RSVP cache) and take the server's copy
+    // of everything else, so the list matches the database.
+    if (Array.isArray(local.rsvps) && local.rsvps.length) remote.rsvps = local.rsvps;
+    const idx = invitations.indexOf(local);
+    invitations[idx] = remote;
+    changed = true;
+  });
+  if (changed) saveState();
+  renderDashboard();
+}
+
+// Issue an invitation that until now existed only in this browser.
+async function issueLocalInvitation(id){
+  if (!currentUser) return navigate('login');
+  const inv = invitations.find(i => i.id === id);
+  if (!inv) return;
+  if (inv.remoteId) return;
+  if (!currentUser.active){
+    toast(lang==='ar'?'حسابك غير مفعّل بعد، فلم يتم إصدار الدعوة ولم يتم خصم أي رصيد':'Your account is not activated yet, so nothing was issued and no credit was deducted');
+    return;
+  }
+  if (!currentUser.unlimited && (currentUser.credits || 0) <= 0){
+    toast(lang==='ar'?'رصيدك غير كافٍ لإصدار دعوة جديدة، ولم يتم خصم أي رصيد':'No credits left for a new invite, and no credit was deducted');
+    return;
+  }
+  const issued = await issueNewInvitation(inv);
+  if (!issued || !issued.ok){
+    const raw = String((issued && (issued.error || issued.reason)) || '');
+    if (raw.indexOf('no_credits') > -1){
+      toast(lang==='ar'?'رصيدك غير كافٍ لإصدار دعوة جديدة، ولم يتم خصم أي رصيد':'No credits left for a new invite, and no credit was deducted');
+    } else if (raw.indexOf('inactive') > -1){
+      toast(lang==='ar'?'حسابك غير مفعّل بعد، فلم يتم إصدار الدعوة ولم يتم خصم أي رصيد':'Your account is not activated yet, so nothing was issued and no credit was deducted');
+    } else {
+      toast(lang==='ar'?'فشل إصدار الدعوة على السيرفر، ولم يتم خصم أي رصيد. جرّب تاني':'Issuing the invitation failed on the server, and no credit was deducted. Try again');
+    }
+    return;
+  }
+  inv.remoteId = issued.id;
+  inv.slug = issued.slug || '';
+  inv.publishedAt = new Date().toISOString();
+  if (!currentUser.unlimited && typeof issued.credits === 'number' && isFinite(issued.credits)) currentUser.credits = issued.credits;
+  saveState();
+  renderDashboard();
+  toast(lang==='ar'?'تم إصدار الدعوة والرابطين بنجاح':'Invitation & links issued');
 }
 
 function openInvById(id){
@@ -1489,6 +1593,20 @@ function hideGuestScrollbar(iframe){
   }catch(e){}
 }
 
+// Absolute URL for a background or poster value. An absolute URL is used
+// exactly as it is; a relative one is resolved against the document it came
+// from. Nothing is ever glued onto the site origin by hand, which is what
+// produced nested links like https://omniposts.online/https://<project>... 404s.
+function absAssetUrl(value, base){
+  if (!value) return '';
+  let raw = String(value).trim();
+  const m = raw.match(/^url\(\s*(['"]?)(.*?)\1\s*\)$/i);
+  if (m) raw = String(m[2] || '').trim();
+  if (!raw) return '';
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)) return raw;
+  try{ return new URL(raw, base || document.baseURI).href; }catch(e){ return ''; }
+}
+
 // Blurred copy of the invitation's own background image, painted behind the
 // framed desktop view. Reads the image the template itself renders, so a
 // designer-uploaded background is picked up too.
@@ -1507,14 +1625,14 @@ function applyGuestBackdrop(iframe, tplMeta){
         if (!el) continue;
         if (el.tagName === 'VIDEO'){
           const poster = el.getAttribute('poster');
-          if (poster) url = new URL(poster, doc.baseURI).href;
+          if (poster) url = absAssetUrl(poster, doc.baseURI);
           continue;
         }
         let bg = '';
         try{ bg = getComputedStyle(el).backgroundImage || ''; }catch(e){}
         if ((!bg || bg === 'none') && el.style && el.style.backgroundImage) bg = el.style.backgroundImage;
         const m = bg && bg.match(/url\((['"]?)(.*?)\1\)/);
-        if (m && m[2]) url = new URL(m[2], doc.baseURI).href;
+        if (m && m[2]) url = absAssetUrl(m[2], doc.baseURI);
       }
     }
   }catch(e){}
@@ -1536,7 +1654,17 @@ function applyGuestBackdrop(iframe, tplMeta){
     shell.style.setProperty('--inv-gutter', sw + 'px');
     if (matte && matte !== 'rgba(0, 0, 0, 0)') shell.style.setProperty('--inv-matte', matte);
   }
-  if (!url && tplMeta && tplMeta.cover) url = new URL(tplMeta.cover, document.baseURI).href;
+  if (!url && tplMeta && tplMeta.cover) url = absAssetUrl(tplMeta.cover, document.baseURI);
+  // A template asset served from the site itself is swapped for its Storage
+  // copy, which is where the live images live.
+  try{
+    const origin = location.origin;
+    if (url && origin && url.indexOf(origin + '/assets/img/') === 0 &&
+        window.OmniSupabase && typeof window.OmniSupabase.resolveAsset === 'function'){
+      const stored = window.OmniSupabase.resolveAsset(url.slice(origin.length + 1));
+      if (stored) url = stored;
+    }
+  }catch(e){}
   if (url && bd.getAttribute('data-src') !== url){
     bd.setAttribute('data-src', url);
     bd.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
@@ -1890,6 +2018,18 @@ async function loadDesigners(){
 async function renderAdmin(){
   if (!isOwner()) return;
   await loadDesigners();
+  // Real invitation counts come from the database, not from this browser.
+  let serverRows = [];
+  try{
+    if (window.OmniSupabase && typeof window.OmniSupabase.listAllInvitations === 'function'){
+      serverRows = await window.OmniSupabase.listAllInvitations();
+    }
+  }catch(e){ serverRows = []; }
+  const hasServerCount = Array.isArray(serverRows) && serverRows.length > 0;
+  const issuedTotal = hasServerCount ? serverRows.length : invitations.length;
+  const issuedBy = uid => hasServerCount
+    ? serverRows.filter(r => r.owner_id === uid).length
+    : invitations.filter(i => i.ownerId === uid).length;
   const designers = users.filter(u => !u.is_owner && u.id !== currentUser.id);
   const activeCount = designers.filter(u => u.active).length;
   const subscribedCount = designers.filter(u => u.active && (u.plan || (u.credits || 0) > 0)).length;
@@ -1906,7 +2046,7 @@ async function renderAdmin(){
       <div class="kpi"><span>${lang==='ar'?'إجمالي المسجلين':'Total Registered'}</span><strong>${designers.length}</strong></div>
       <div class="kpi"><span>${lang==='ar'?'المشتركون المفعلون':'Subscribed / Active'}</span><strong style="color:var(--teal)">${subscribedCount}</strong></div>
       <div class="kpi"><span>${lang==='ar'?'بانتظار التفعيل / معطّل':'Pending / Inactive'}</span><strong style="color:var(--amber)">${inactiveCount}</strong></div>
-      <div class="kpi"><span>${lang==='ar'?'إجمالي الدعوات الصادرة':'Total Issued Invites'}</span><strong>${invitations.length}</strong></div>`;
+      <div class="kpi"><span>${lang==='ar'?'إجمالي الدعوات الصادرة':'Total Issued Invites'}</span><strong>${issuedTotal}</strong></div>`;
   }
 
   const pbEl = $('adminPlanBreakdown');
@@ -1926,7 +2066,7 @@ async function renderAdmin(){
     tbody.innerHTML = `<tr><td colspan="5" class="muted center">${lang==='ar'?'لا يوجد مصممون مطابقون حالياً':'No matching designers'}</td></tr>`;
   } else {
     tbody.innerHTML = filtered.map(u => {
-      const issued = invitations.filter(i => i.ownerId === u.id).length;
+      const issued = issuedBy(u.id);
       const planBadge = `<span class="plan-badge ${esc(u.plan || 'none')}">${esc(getPlanLabel(u))}</span>`;
       return `
       <tr>
@@ -2091,15 +2231,13 @@ async function init(){
     return;
   }
 
-  // Handle direct shared links (?inv=ID or ?stats=ID)
+  // Public links: /i/<slug> and /i/<slug>/stats open with no account at all.
+  if (await handlePrettyLink()) return;
+  // Old shared links keep working: ?id=<uuid> and ?stats=<uuid> redirect to the slug.
+  if (await handleLegacyLink()) return;
+
   const params = new URLSearchParams(window.location.search);
   const invParam = params.get('inv');
-  const statsParam = params.get('stats');
-  if (statsParam && invitations.some(i => i.id === statsParam)){
-    activeStatsId = statsParam;
-    navigate('stats', true);
-    return;
-  }
 
   const savedPage = localStorage.getItem('op_v2_page');
   if (currentUser){
@@ -2224,23 +2362,78 @@ function buildInvitationPatch(inv){
   return patch;
 }
 
-// Guest link loader: opens ?id=<uuid> from Supabase Postgres so ANYONE can view it!
-(async function checkGuestDeepLink(){
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const guestInvId = params.get('id');
-    if (!guestInvId) return;
-    if (window.OmniSupabase && typeof window.OmniSupabase.fetchInvitationById === 'function'){
-      const remoteInv = await window.OmniSupabase.fetchInvitationById(guestInvId);
-      if (remoteInv){
-        openInvModal(remoteInv, false);
-        return;
-      }
+// Guest link loader: /i/<slug> opens the published invitation from Postgres so
+// ANYONE can view it, and /i/<slug>/stats opens the client report for the same
+// invitation without signing in.
+function prettyLink(){
+  const m = String(location.pathname || '').match(/^\/i\/([A-Za-z0-9_-]+)(\/stats)?\/?$/);
+  return m ? { slug: m[1], stats: !!m[2] } : null;
+}
+
+async function handlePrettyLink(){
+  const route = prettyLink();
+  if (!route) return false;
+  const sb = window.OmniSupabase || {};
+
+  if (route.stats){
+    let data = null;
+    try{ data = await sb.fetchPublicStats(route.slug); }catch(e){ data = null; }
+    if (data){
+      const inv = {
+        id: data.id || ('slug_' + route.slug),
+        remoteId: data.id || null,
+        slug: data.slug || route.slug,
+        tplId: data.tpl_id || '',
+        name1: data.name1 || '',
+        name2: data.name2 || '',
+        venue: data.venue || '',
+        datetime: data.datetime || '',
+        rsvps: Array.isArray(data.rsvps) ? data.rsvps : []
+      };
+      invitations = invitations.filter(i => i.id !== inv.id);
+      invitations.unshift(inv);
+      activeStatsId = inv.id;
+    } else {
+      activeStatsId = null;
     }
-    // Fallback to localStorage for local testing before Supabase keys are set
-    const localInv = (typeof invitations !== 'undefined') ? invitations.find(x => x.id === guestInvId) : null;
-    if (localInv) openInvModal(localInv, false);
-  } catch (e) {
-    console.warn('Guest link load warning:', e);
+    navigate('stats', true);
+    return true;
   }
-})();
+
+  let inv = null;
+  try{ inv = await sb.fetchInvitationBySlug(route.slug); }catch(e){ inv = null; }
+  if (inv) openInvModal(inv, false);
+  return true;
+}
+
+// The links handed out before slugs existed still open: they redirect to the
+// slug link of the same invitation.
+async function handleLegacyLink(){
+  const params = new URLSearchParams(window.location.search);
+  const idParam = params.get('id');
+  const statsParam = params.get('stats');
+  const id = idParam || statsParam;
+  if (!id) return false;
+  const sb = window.OmniSupabase || {};
+
+  let slug = null;
+  try{ slug = await sb.fetchInvitationSlugById(id); }catch(e){ slug = null; }
+  if (slug){
+    location.replace('/i/' + slug + (statsParam ? '/stats' : ''));
+    return true;
+  }
+
+  if (statsParam && invitations.some(i => i.id === statsParam)){
+    activeStatsId = statsParam;
+    navigate('stats', true);
+    return true;
+  }
+  if (idParam){
+    let inv = null;
+    try{ inv = await sb.fetchInvitationById(idParam); }catch(e){ inv = null; }
+    if (!inv) inv = invitations.find(x => x.id === idParam) || null;
+    if (inv){ openInvModal(inv, false); return true; }
+  }
+  return false;
+}
+

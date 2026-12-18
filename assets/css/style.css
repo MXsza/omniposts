@@ -440,6 +440,13 @@ h1,h2,h3,h4{font-family:var(--font-head);letter-spacing:-.01em}
 .inv-row-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .inv-card-item{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;transition:border-color .18s,box-shadow .18s}
 .inv-card-item:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
+/* The two public links, printed under each issued invitation so it is clear
+   what the copy buttons put on the clipboard. */
+.inv-link-block{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.inv-link-line{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12.5px;line-height:1.5}
+.inv-link-line>span{color:var(--muted);font-weight:700;white-space:nowrap}
+.inv-link-line>a{color:var(--teal);word-break:break-all;text-decoration:none;font-weight:600}
+.inv-link-line>a:hover{text-decoration:underline}
 
 /* Admin Panel upgrades */
 .admin-section{margin-top:26px}

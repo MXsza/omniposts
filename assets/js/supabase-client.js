@@ -43,12 +43,12 @@
     if (!sb || !id) return null;
     const { data, error } = await sb
       .from('invitations')
-      .select('id, tpl_id, payload, is_published, created_at')
+      .select('id, slug, tpl_id, payload, is_published, created_at')
       .eq('id', id)
       .eq('is_published', true)
       .maybeSingle();
     if (error || !data) return null;
-    const inv = Object.assign({}, data.payload || {}, { id: data.id, tplId: data.tpl_id });
+    const inv = Object.assign({}, data.payload || {}, { id: data.id, slug: data.slug || '', tplId: data.tpl_id });
     // Fetch RSVPs/wishes counts if allowed
     const { data: rsvpRows } = await sb
       .from('rsvps')
@@ -61,6 +61,88 @@
       }));
     }
     return inv;
+  }
+
+  // The public guest link is /i/<slug>. Anyone may open it: the row is read
+  // with the publishable key and only published invitations are returned.
+  async function fetchInvitationBySlug(slug){
+    const sb = await getClient();
+    if (!sb || !slug) return null;
+    const { data, error } = await sb
+      .from('invitations')
+      .select('id, slug, tpl_id, payload, is_published, created_at')
+      .eq('slug', slug)
+      .eq('is_published', true)
+      .maybeSingle();
+    if (error || !data) return null;
+    const inv = Object.assign({}, data.payload || {}, {
+      id: data.id, remoteId: data.id, slug: data.slug || slug, tplId: data.tpl_id
+    });
+    const { data: rsvpRows } = await sb
+      .from('rsvps')
+      .select('guest_name, status, guest_count, wish, created_at')
+      .eq('invitation_id', data.id)
+      .order('created_at', { ascending: false });
+    if (Array.isArray(rsvpRows)){
+      inv.rsvps = rsvpRows.map(r => ({
+        name: r.guest_name, status: r.status, count: r.guest_count, wish: r.wish || ''
+      }));
+    }
+    return inv;
+  }
+
+  // The client stats link is opened by the designer's customer, who has no
+  // account, so the report comes from a database function that returns only
+  // the fields the report shows, for the published invitation holding the slug.
+  async function fetchPublicStats(slug){
+    const sb = await getClient();
+    if (!sb || !slug) return null;
+    const { data, error } = await sb.rpc('invitation_public_stats', { p_slug: slug });
+    if (error || !data) return null;
+    return data;
+  }
+
+  // Old ?id=<uuid> links still work: this returns the slug to redirect to.
+  async function fetchInvitationSlugById(id){
+    const sb = await getClient();
+    if (!sb || !id) return null;
+    const { data, error } = await sb
+      .from('invitations')
+      .select('id, slug')
+      .eq('id', id)
+      .eq('is_published', true)
+      .maybeSingle();
+    if (error || !data) return null;
+    return data.slug || null;
+  }
+
+  // Every invitation of the signed-in designer, straight from the database.
+  // The dashboard list is built from this, not from localStorage.
+  async function listMyInvitations(){
+    const sb = await getClient();
+    if (!sb) return [];
+    const { data: authData } = await sb.auth.getUser();
+    const ownerId = (authData && authData.user) ? authData.user.id : null;
+    if (!ownerId) return [];
+    const { data, error } = await sb
+      .from('invitations')
+      .select('id, slug, tpl_id, title, payload, created_at, updated_at, owner_id')
+      .eq('owner_id', ownerId)
+      .order('created_at', { ascending: false });
+    if (error || !Array.isArray(data)) return [];
+    return data;
+  }
+
+  // Real per-designer counts for the admin panel.
+  async function listAllInvitations(){
+    const sb = await getClient();
+    if (!sb) return [];
+    const { data, error } = await sb
+      .from('invitations')
+      .select('id, owner_id, created_at')
+      .order('created_at', { ascending: false });
+    if (error || !Array.isArray(data)) return [];
+    return data;
   }
 
   function isUuid(v){
@@ -96,10 +178,10 @@
       .from('invitations')
       .update(row)
       .eq('id', existing)
-      .select('id')
+      .select('id, slug')
       .single();
     if (error || !data || !data.id) return { ok: false, error: (error && error.message) || 'update_failed' };
-    return { ok: true, id: data.id, updated: true };
+    return { ok: true, id: data.id, slug: data.slug || '', updated: true };
   }
 
   // Issue a brand-new invitation. One database call writes the invitation row
@@ -125,7 +207,7 @@
     });
     if (error) return { ok: false, error: error.message, code: error.code };
     if (!data || !data.id) return { ok: false, error: 'no_row_returned' };
-    return { ok: true, id: data.id, credits: Number(data.credits) };
+    return { ok: true, id: data.id, slug: data.slug || '', credits: Number(data.credits) };
   }
 
   // RSVPs a guest left through a published guest link.
@@ -190,9 +272,24 @@
 
   function storageUrlFor(value, base){
     if (!value || typeof value !== 'string') return null;
-    if (/^https?:\/\//i.test(value) || value.indexOf('data:') === 0) return null;
-    const m = value.match(/assets\/img\/(.+)$/);
+    // An absolute URL is already final: a Supabase Storage link, a designer
+    // upload, data:, blob:, or a protocol-relative URL. Prefixing one of those
+    // again produced nested links like
+    // https://omniposts.online/https://<project>.supabase.co/... which 404'd.
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(value)) return null;
+    const m = value.match(/(?:^|\/)assets\/img\/(.+)$/);
     return m ? base + m[1] : null;
+  }
+
+  // Rewrite the url(...) tokens of a CSS text, and only the relative ones.
+  function rewriteCssUrls(text, base){
+    if (!text || text.indexOf('assets/img/') === -1) return text;
+    return String(text).replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, function(all, quote, raw){
+      const next = storageUrlFor(String(raw).trim(), base);
+      if (!next) return all;
+      const q = quote || '"';
+      return 'url(' + q + next + q + ')';
+    });
   }
 
   function fixElement(el, base){
@@ -216,7 +313,8 @@
     }
     const style = el.getAttribute && el.getAttribute('style');
     if (style && style.indexOf('assets/img/') !== -1){
-      el.setAttribute('style', style.replace(/(?:\.\.\/)?assets\/img\/([^"')\s]+)/g, function(_, p){ return base + p; }));
+      const next = rewriteCssUrls(style, base);
+      if (next !== style) el.setAttribute('style', next);
     }
   }
 
@@ -238,8 +336,10 @@
         Array.prototype.forEach.call(rules, function(rule){
           const text = rule.cssText || '';
           if (text.indexOf('assets/img/') === -1) return;
+          const next = rewriteCssUrls(text, base);
+          if (next === text) return;
           try {
-            rule.cssText = text.replace(/(?:\.\.\/)?assets\/img\/([^"')\s]+)/g, function(_, p){ return base + p; });
+            rule.cssText = next;
           } catch (e) {}
         });
       });
@@ -329,6 +429,8 @@
 
   window.OmniSupabase = {
     isConfigured, getClient, resolveAsset, applyStorageAssets, attachRsvpBridge,
-    fetchInvitationById, saveInvitation, issueInvitation, fetchRsvps, submitRsvpRemote, uploadMediaToStorage, isUuid
+    fetchInvitationById, fetchInvitationBySlug, fetchInvitationSlugById, fetchPublicStats,
+    listMyInvitations, listAllInvitations,
+    saveInvitation, issueInvitation, fetchRsvps, submitRsvpRemote, uploadMediaToStorage, isUuid
   };
 })();
