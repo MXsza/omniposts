@@ -564,3 +564,10 @@ h1,h2,h3,h4{font-family:var(--font-head);letter-spacing:-.01em}
   .atr-actions-start,.atr-actions-end{flex:1 1 auto}
   .atr-btn.primary{flex:1}
 }
+
+/* Client report link (/i/<slug>/stats): the report on its own, with no
+   platform header, footer or brand. Scoped to that address only. */
+html.omni-stats-clean header.topbar,
+html.omni-stats-clean footer.footer{display:none!important}
+html.omni-stats-clean #omniBoot .ob-mark,
+html.omni-stats-clean #omniBoot .ob-actions a{display:none}
