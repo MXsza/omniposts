@@ -1776,76 +1776,105 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 function buildInvitationPatch(inv){
-  const c = inv.custom || {};
-  const rem = inv.removedFields || {};
-  const dt = inv.datetime ? new Date(inv.datetime) : null;
+  // Every key below comes from the template's own map (TPL_CFG_KEYS in
+  // templates.js), so a field only writes a key that template really reads.
+  const tplId = (inv && inv.tplId) || 'qasr_crystal';
+  const map = (typeof tplCfgKeys === 'function') ? tplCfgKeys(tplId) : {};
+  const c = (inv && inv.custom) || {};
+  const rem = (inv && inv.removedFields) || {};
+  const dt = (inv && inv.datetime) ? new Date(inv.datetime) : null;
   const patch = {};
+
+  const writeKey = (key, value) => {
+    if (!key || value === undefined || value === null || value === '') return;
+    if (key === 'galleryImages'){
+      if (!Array.isArray(patch.galleryImages)) patch.galleryImages = [];
+      if (patch.galleryImages.indexOf(value) === -1) patch.galleryImages.push(value);
+      return;
+    }
+    if (key.indexOf('theme.') === 0){
+      patch.theme = patch.theme || {};
+      patch.theme[key.slice(6)] = value;
+      return;
+    }
+    patch[key] = value;
+  };
+  const put = (fid, value) => {
+    const key = map[fid];
+    if (!key) return;
+    (Array.isArray(key) ? key : [key]).forEach(k => writeKey(k, value));
+  };
+  const clearKey = (key) => {
+    if (!key) return;
+    if (key === 'galleryImages'){ patch.galleryImages = []; return; }
+    if (key === 'schedule' || key === 'rules'){ patch[key] = []; return; }
+    if (key.indexOf('theme.') === 0) return; // never blank a colour
+    patch[key] = '';
+  };
+  const clearField = (fid) => {
+    const key = map[fid];
+    if (!key) return;
+    (Array.isArray(key) ? key : [key]).forEach(clearKey);
+  };
+
   if (inv.sections && typeof inv.sections === 'object') patch.sections = inv.sections;
-  if (inv.name1) patch.groomName = inv.name1;
-  if (inv.name2) patch.brideName = inv.name2;
-  if (inv.datetime) patch.eventDateISO = inv.datetime;
-  if (dt && !isNaN(dt)){
-    try{
-      patch.displayDateAr = dt.toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-      patch.displayTimeAr = dt.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' });
-    }catch(e){}
+
+  put('name1', inv.name1);
+  put('name2', inv.name2);
+  if (inv.datetime){
+    put('datetime', inv.datetime);
+    if (dt && !isNaN(dt)){
+      try{
+        patch.displayDateAr = dt.toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+        patch.displayTimeAr = dt.toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' });
+      }catch(e){}
+    }
   }
-  if (inv.venue) patch.venueName = inv.venue;
-  if (c.venueAddr) patch.city = c.venueAddr;
-  if (inv.mapUrl) patch.mapUrl = inv.mapUrl;
-  if (inv.phone){ patch.contactPhone = inv.phone; patch.whatsappNumber = inv.phone; }
-  if (inv.message) patch.invitationText = inv.message;
-  if (inv.songUrl) patch.musicUrl = inv.songUrl;
-  if (c.eyebrow) patch.eyebrow = c.eyebrow;
-  if (c.families) patch.familiesText = c.families;
-  if (c.subtitle) patch.subtitle = c.subtitle;
-  if (c.gratitudeText) patch.gratitudeText = c.gratitudeText;
-  if (c.storyTitle) patch.storyTitle = c.storyTitle;
-  if (c.storyText) patch.storyText = c.storyText;
-  if (c.dressCodeText) patch.dressCodeText = c.dressCodeText;
-  if (c.closingMessage) patch.closingMessage = c.closingMessage;
-  const gList = [c.gallery1, c.gallery2].filter(Boolean);
-  if (gList.length) patch.galleryImages = gList;
-  if (c.sealInitials) patch.sealInitials = c.sealInitials.replace(/\s*&\s*/g, ' · ');
-  else if (inv.name1 && inv.name2) patch.sealInitials = inv.name1.trim()[0] + ' · ' + inv.name2.trim()[0];
-  if (c.studioBrand !== undefined) patch.designerCredit = c.studioBrand;
+  put('venue', inv.venue);
+  put('venueAddr', c.venueAddr);
+  put('mapUrl', inv.mapUrl);
+  put('phone', inv.phone);
+  put('message', inv.message);
+  put('eyebrow', c.eyebrow);
+  put('subtitle', c.subtitle);
+  put('families', c.families);
+  put('gratitudeText', c.gratitudeText);
+  put('storyTitle', c.storyTitle);
+  put('storyText', c.storyText);
+  put('dressCodeText', c.dressCodeText);
+  put('closingMessage', c.closingMessage);
+  if (c.studioBrand !== undefined) put('studioBrand', c.studioBrand);
+
+  // Music: the uploaded file wins over the typed link, exactly like the builder
+  const song = inv.songUrl || c.songFile || c.songUrl || '';
+  if (song) put('songUrl', song);
+
+  // Images: every image field the template declares, through its own key
+  ['bgFile','photoFile','storyImage','detailsStripImage','gallery1','gallery2'].forEach(fid => put(fid, c[fid]));
+
+  if (c.sealInitials) put('sealInitials', String(c.sealInitials).replace(/\s*&\s*/g, ' · '));
+  else if (inv.name1 && inv.name2) put('sealInitials', inv.name1.trim()[0] + ' · ' + inv.name2.trim()[0]);
 
   if (Array.isArray(inv.schedule) && inv.schedule.length){
-    patch.schedule = inv.schedule.map(line => {
+    put('schedule', inv.schedule.map(line => {
       if (typeof line === 'object' && line !== null) return line;
       const parts = String(line).split(/\s*[-–—]\s*/);
       return parts.length >= 2
         ? { time: parts[0].trim(), title: parts.slice(1).join(' - ').trim() }
         : { time: '', title: String(line).trim() };
-    });
+    }));
   }
   if (Array.isArray(inv.rules) && inv.rules.length){
-    patch.rules = inv.rules.map(r => String(r).trim()).filter(Boolean);
+    put('rules', inv.rules.map(r => String(r).trim()).filter(Boolean));
   }
 
-  const themePatch = {};
-  if (c.accent && /^#[0-9a-fA-F]{3,8}$/.test(c.accent)) themePatch.primary = c.accent;
-  if (c.goldAccent && /^#[0-9a-fA-F]{3,8}$/.test(c.goldAccent)) themePatch.accent = c.goldAccent;
-  if (c.textColor && /^#[0-9a-fA-F]{3,8}$/.test(c.textColor)) themePatch.textBody = c.textColor;
-  if (Object.keys(themePatch).length) patch.theme = themePatch;
+  if (c.accent && /^#[0-9a-fA-F]{3,8}$/.test(c.accent)) put('accent', c.accent);
+  if (c.goldAccent && /^#[0-9a-fA-F]{3,8}$/.test(c.goldAccent)) put('goldAccent', c.goldAccent);
+  if (c.textColor && /^#[0-9a-fA-F]{3,8}$/.test(c.textColor)) put('textColor', c.textColor);
 
-  if (c.bgFile) patch.bgImage = c.bgFile;
-  if (c.photoFile) patch.coupleHeroImage = c.photoFile;
-  if (c.storyImage) patch.storyImage = c.storyImage;
-  if (c.detailsStripImage) patch.detailsStripImage = c.detailsStripImage;
-
-  const remMap = {
-    sealInitials:'sealInitials', eyebrow:'eyebrow', subtitle:'subtitle',
-    name1:'groomName', name2:'brideName', families:'familiesText',
-    message:'invitationText', gratitudeText:'gratitudeText',
-    datetime:'eventDateISO', venue:'venueName', venueAddr:'city',
-    mapUrl:'mapUrl', storyTitle:'storyTitle', storyText:'storyText',
-    dressCodeText:'dressCodeText', closingMessage:'closingMessage',
-    phone:'contactPhone', studioBrand:'designerCredit', songUrl:'musicUrl'
-  };
-  Object.entries(remMap).forEach(([fid, cfgKey]) => { if (rem[fid]) patch[cfgKey] = ''; });
+  // Fields the designer removed: blank the template's own key so defaults don't reappear
+  Object.keys(rem).forEach(fid => { if (rem[fid]) clearField(fid); });
   if (rem.datetime){ patch.displayDateAr = ''; patch.displayTimeAr = ''; }
-  if (rem.phone) patch.whatsappNumber = '';
   if (rem.schedule) patch.schedule = [];
   if (rem.rules) patch.rules = [];
   return patch;
