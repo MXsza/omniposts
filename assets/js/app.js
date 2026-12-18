@@ -1475,12 +1475,27 @@ function buildQasrCrystalSrcdoc(inv, isPreview){
 
 let tpl1Timer = null;
 
+// Hide the template's own scrollbar inside the guest frame. Only the scrollbar
+// is hidden; wheel, touch and the template's auto-scroll keep working.
+function hideGuestScrollbar(iframe){
+  try{
+    const doc = iframe && iframe.contentDocument;
+    if (!doc || doc.getElementById('omni-hide-scrollbar')) return;
+    const st = doc.createElement('style');
+    st.id = 'omni-hide-scrollbar';
+    st.textContent = 'html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}' +
+      'html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}';
+    (doc.head || doc.documentElement).appendChild(st);
+  }catch(e){}
+}
+
 // Blurred copy of the invitation's own background image, painted behind the
 // framed desktop view. Reads the image the template itself renders, so a
 // designer-uploaded background is picked up too.
 function applyGuestBackdrop(iframe, tplMeta){
   const bd = $('invBackdrop');
   if (!bd || !iframe) return;
+  hideGuestScrollbar(iframe);
   const shell = $('invShell');
   let url = '';
   try{
