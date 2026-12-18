@@ -1411,15 +1411,15 @@ async function refreshDashboardInvitations(){
     }
     // Keep what only this browser has (RSVP cache) and take the server's copy
     // of everything else, so the list matches the database.
-    // The database is the truth for replies; the local cache is only a
-    // fallback for a browser that already had them.
+    // The database is the truth for replies. An empty list from the server
+    // means no replies, not a failed load; the local cache is used only when
+    // the server did not return the embedded rows at all.
     const serverRsvps = Array.isArray(row.rsvps)
       ? row.rsvps.map(r => ({
           name: r.guest_name, status: r.status, count: r.guest_count, wish: r.wish || '', at: r.created_at
         }))
-      : [];
-    if (serverRsvps.length) remote.rsvps = serverRsvps;
-    else if (Array.isArray(local.rsvps) && local.rsvps.length) remote.rsvps = local.rsvps;
+      : null;
+    remote.rsvps = serverRsvps || (Array.isArray(local.rsvps) ? local.rsvps : []);
     const idx = invitations.indexOf(local);
     invitations[idx] = remote;
     changed = true;
