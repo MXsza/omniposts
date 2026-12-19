@@ -99,14 +99,18 @@ function uuidOrEmpty(value: unknown): string {
 function amountMatches(amount: number, usd: number): boolean {
   if (!Number.isFinite(amount) || amount <= 0) return false;
   if (Math.abs(amount - usd) < 0.01) return true;
-  if (Math.abs(amount / 100 - usd) < 0.01) return true;
+  // Some senders report integer minor units (1900) instead of 19.00. Only a
+  // whole number is read that way, so a decimal amount is never rescaled.
+  if (Number.isInteger(amount) && Math.abs(amount / 100 - usd) < 0.01) return true;
   return false;
 }
 
 function normaliseAmount(amount: number, usd: number): number {
   if (!Number.isFinite(amount)) return 0;
   if (Math.abs(amount - usd) < 0.01) return amount;
-  if (Math.abs(amount / 100 - usd) < 0.01) return Math.round((amount / 100) * 100) / 100;
+  if (Number.isInteger(amount) && Math.abs(amount / 100 - usd) < 0.01) {
+    return Math.round((amount / 100) * 100) / 100;
+  }
   return amount;
 }
 
@@ -433,6 +437,7 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
   const userId = uuidOrEmpty(metadata.user_id);
   const userEmail = String(
     metadata.user_email ||
+    data.customer_email ||        // Whop's documented field on a payment
     (data.user && data.user.email) ||
     (data.member && data.member.email) ||
     data.email ||
@@ -443,8 +448,15 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
   // sell is never credited, whatever the payload claims.
   const pack = findPack(metadata.pack_id);
 
+  // Whop's documented payment object carries the money in `amount_charged`
+  // (an object: { amount: "19.00", currency: "usd", decimals: 2 }). Older
+  // shapes used `total` or a bare `amount`; all are read, the documented one
+  // first.
+  const money =
+    (data.amount_charged && typeof data.amount_charged === 'object' ? data.amount_charged : null) ||
+    (data.total && typeof data.total === 'object' ? data.total : null);
   const rawAmount = Number(
-    (data.total && data.total.amount) ||
+    (money && money.amount != null ? money.amount : NaN) ||
     (data.amount_usd != null ? data.amount_usd : NaN) ||
     (data.amount != null ? data.amount : NaN) ||
     0
@@ -453,7 +465,9 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
 
   // The packs are priced in USD. Anything else is money we cannot apply, so it
   // is parked for the owner to look at rather than credited at a guessed rate.
-  const currency = String((data.total && data.total.currency) || data.currency || '')
+  const currency = String(
+    (money && money.currency) || data.currency || ''
+  )
     .trim()
     .toLowerCase();
 

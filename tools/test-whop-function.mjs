@@ -218,6 +218,47 @@ const now = () => Math.floor(Date.now() / 1000);
     JSON.stringify(rpc.body));
 }
 {
+  // Shape taken from docs.whop.com/api-reference/payments/payment-succeeded:
+  // money in data.amount_charged, buyer in data.customer_email, metadata in data.metadata.
+  const docEvent = {
+    id: 'evt_doc',
+    type: 'payment.succeeded',
+    data: {
+      id: 'pay_doc_1',
+      currency: 'usd',
+      amount_charged: { amount: '19.00', currency: 'usd', decimals: 2, display_decimals: 2 },
+      amount_after_fees: { amount: '18.11', currency: 'usd', decimals: 2 },
+      customer_email: 'buyer@example.com',
+      metadata: { user_id: USER_ID, user_email: 'buyer@example.com', pack_id: 'starter', credits: '25' },
+      checkout_configuration_id: 'ch_123'
+    }
+  };
+  const raw = JSON.stringify(docEvent);
+  calls.length = 0;
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  const rpc = calls.find(c => c.url.includes('/rpc/whop_apply_payment'));
+  check('documented Whop payload (amount_charged) credits the buyer',
+    res.status === 200 && d.credited === true && Number(rpc.body.p_amount_usd) === 19 && rpc.body.p_currency === 'usd',
+    JSON.stringify(rpc.body));
+}
+{
+  // Integer minor units (1900) are read as 19.00 for a 19 USD pack.
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_cents', amount: 1900, metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  calls.length = 0;
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  check('integer minor units (1900) match a 19 USD pack', d.credited === true, JSON.stringify(d));
+}
+{
+  // 3500 for a 19 USD pack stays a mismatch: the cents rule only fires when the
+  // divided amount equals the pack price exactly.
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_3500', amount: 3500, metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  check('3500 for a 19 USD pack → amount_mismatch', d.credited === false && d.status === 'amount_mismatch', JSON.stringify(d));
+}
+{
   // Packs are USD. A payment in another currency is parked, not converted.
   const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_egp', amount: 19, currency: 'egp', metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
   calls.length = 0;
