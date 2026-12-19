@@ -286,7 +286,9 @@
 
   function boot() {
     wrapApplySession();
-    paintPrices();
+    // The EGP prices live in the page itself; the Whop price list is not
+    // painted over them while payments are paused.
+    if (!PAYMENTS_PAUSED) paintPrices();
     handleReturn();
 
     // Back from the checkout page's guard: the designer signed in, so send them
@@ -311,7 +313,7 @@
     // A language switch rewrites the copy from data-ar/data-en; put the USD
     // numbers back afterwards.
     var langBtn = document.getElementById('langBtn');
-    if (langBtn) langBtn.addEventListener('click', function () { setTimeout(paintPrices, 60); });
+    if (langBtn && !PAYMENTS_PAUSED) langBtn.addEventListener('click', function () { setTimeout(paintPrices, 60); });
   }
 
   if (document.readyState === 'loading') {
