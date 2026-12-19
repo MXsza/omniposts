@@ -16,11 +16,11 @@
   --line-2:#D6CDBE;
   --rose:#6E1B33;
   --rose-2:#57142A;
-  --rose-soft:#F3E8EB;
+  --rose-soft:rgba(110,27,51,.07);
   --amber:#B08A4F;
   --amber-soft:#F6EDDC;
   --teal:#2F6B4F;
-  --teal-soft:#E4EFE8;
+  --teal-soft:#E8F0EA;
   --radius:12px;
   --radius-lg:18px;
   --shadow:0 1px 2px rgba(20,18,16,.05),0 4px 14px -8px rgba(20,18,16,.10);
@@ -45,7 +45,7 @@ a{color:var(--rose)}
 .brand-text small{color:var(--muted)}
 .mainnav button{color:var(--ink-2);border-radius:8px;font-weight:600}
 .mainnav button:hover{background:#F1EBE1;color:var(--rose)}
-.mainnav button.active{background:var(--rose-soft);color:var(--rose)}
+.mainnav button.active{background:rgba(110,27,51,.07);color:var(--rose)}
 .mobile-menu{background:var(--surface);border-top-color:var(--line)}
 .mobile-menu button{color:var(--ink-2);border-radius:8px}
 .mobile-menu button:hover,.mobile-menu button.active{background:var(--rose-soft);color:var(--rose)}
@@ -123,7 +123,8 @@ a{color:var(--rose)}
 .credit-pill{background:var(--amber-soft);color:#7E5F2C;border-radius:999px}
 .status-pill{border-radius:999px;font-weight:600}
 .status-pill.ok{background:var(--teal-soft);color:var(--teal)}
-.status-pill.wait{background:var(--rose-soft);color:var(--rose)}
+.status-pill.wait{background:var(--amber-soft);color:#7E5F2C}
+.status-pill.bad{background:rgba(110,27,51,.09);color:var(--rose)}
 .inv-row,.inv-card-item{background:var(--surface);border-color:var(--line);border-radius:14px}
 .inv-card-item:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
 .kpi{background:var(--surface);border-color:var(--line);border-radius:14px}
@@ -133,7 +134,7 @@ a{color:var(--rose)}
 .inv-link-line>a{color:var(--rose)}
 .dash-notice{border-radius:12px}
 .dash-notice.warn{background:var(--amber-soft);border-color:#E3D2AE;color:#7E5F2C}
-.dash-notice.info{background:#EFF1F6;border-color:#D3D8E4;color:#3C465C}
+.dash-notice.info{background:#F1EDE6;border-color:var(--line-2);color:var(--ink-2)}
 .dash-notice.ok{background:var(--teal-soft);border-color:#C3DCCF;color:#265741}
 
 /* ---------- admin ---------- */
@@ -148,7 +149,7 @@ a{color:var(--rose)}
 .tpl-url-row input{border-color:var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink)}
 .tpl-url-row input:focus{border-color:var(--rose);outline:none}
 .plan-badge{border-radius:999px;font-weight:600}
-.plan-badge.starter{background:#EDF0F5;color:#41506B}
+.plan-badge.starter{background:#F1EDE6;color:#5A5046}
 .plan-badge.pro{background:var(--amber-soft);color:#7E5F2C}
 .plan-badge.vip{background:var(--rose-soft);color:var(--rose)}
 .plan-badge.custom{background:var(--teal-soft);color:#265741}
@@ -236,3 +237,33 @@ details.b-group>summary{color:var(--ink)}
 #omniBoot .ob-sub{color:#6E6459!important}
 #omniBoot .ob-btn{border-radius:9px!important;border-color:#D6CDBE!important;color:#141210!important;background:#fff!important}
 #omniBoot .ob-btn-primary{background:#6E1B33!important;border-color:#6E1B33!important;color:#fff!important}
+
+/* ---------- leftover legacy tints (round 3) ---------- */
+.b-act.restore{color:var(--teal);border-color:#BBD4C4;background:var(--teal-soft)}
+.b-media-stat{color:var(--teal)}
+.b-mini-btn.danger:hover,.b-act.del:hover{color:var(--rose);border-color:#D2A9AF;background:rgba(110,27,51,.06)}
+.icon-badge.amber{background:var(--amber-soft);color:#7E5F2C}
+.badge,.chip,.tag{border-radius:999px}
+.badge.ok,.chip.ok{background:var(--teal-soft);color:var(--teal)}
+.badge.warn,.chip.warn{background:var(--amber-soft);color:#7E5F2C}
+.badge.err,.chip.err{background:rgba(110,27,51,.09);color:var(--rose)}
+
+/* ---------- top bar on small screens: never let the brand collide ---------- */
+@media (max-width:760px){
+  .topbar-in{gap:10px;min-height:62px}
+  .brand{gap:8px;min-width:0;overflow:hidden}
+  .brand-mark{width:34px;height:34px;border-radius:10px}
+  .brand-text{min-width:0;overflow:hidden}
+  .brand-text strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-text small{display:none}
+  .top-actions{gap:6px;flex:0 0 auto}
+  .top-actions .btn{height:34px;padding:0 11px;font-size:12.5px}
+  .top-actions .icon-btn{width:34px;height:34px}
+}
+@media (max-width:400px){
+  .topbar-in{gap:8px}
+  .brand-text strong{font-size:15px}
+  .top-actions .btn{height:32px;padding:0 9px;font-size:12px}
+  .top-actions .icon-btn{width:32px;height:32px}
+  .wrap{padding-inline:14px}
+}
