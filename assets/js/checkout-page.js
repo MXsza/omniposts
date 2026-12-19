@@ -114,6 +114,7 @@
   function applyLang(next) {
     document.documentElement.lang = next;
     document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    document.title = next === 'ar' ? 'Omniposts.online | إتمام الدفع' : 'Omniposts.online | Checkout';
     try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
     document.querySelectorAll('[data-ar]').forEach(function (node) {
       node.textContent = next === 'ar' ? node.getAttribute('data-ar') : node.getAttribute('data-en');
