@@ -1,9 +1,10 @@
 /* Page titles, descriptions and Open Graph tags.
    Keeps the browser tab and the share card in step with the page and with the
    interface language, including when the app changes page without a reload.
-   The guest invitation and the client statistics link are deliberately
-   white-label: they carry the invitation's own name and never the platform
-   name, so a designer can hand them to their client as they are. */
+   The two public links (the guest invitation and the client statistics link)
+   carry no social card at all: no image, no title, no description, no platform
+   name. They keep only their tab title, so the shared link reads as a bare URL
+   instead of someone else's preview. */
 (function(){
   'use strict';
 
@@ -74,22 +75,6 @@
     if (el) el.setAttribute(attr, value);
   }
 
-  var SITE = 'https://omniposts.online';
-  var HOME_CARD = SITE + '/assets/og/home.jpg';
-  var OG_CARDS = {
-    qasr_crystal: SITE + '/assets/og/qasr_crystal.jpg',
-    layla_zomorod: SITE + '/assets/og/layla_zomorod.jpg',
-    harir_burgundy: SITE + '/assets/og/harir_burgundy.jpg',
-    lulu_porcelain: SITE + '/assets/og/lulu_porcelain.jpg',
-    harir_kuhli: SITE + '/assets/og/harir_kuhli.jpg',
-    thurya_blush: SITE + '/assets/og/thurya_blush.jpg',
-    qasr_al_tawous: SITE + '/assets/og/qasr_al_tawous.jpg'
-  };
-
-  function cardFor(tplId){
-    return OG_CARDS[String(tplId || '')] || OG_CARDS.qasr_crystal;
-  }
-
   function paint(title, desc, image){
     if (document.title !== title) document.title = title;
     setAttr('meta[name="description"]', 'content', desc || '');
@@ -104,26 +89,24 @@
     setAttr('meta[name="twitter:card"]', 'content', 'summary_large_image');
   }
 
-  /* The guest link is the designer's hand-off: its share card carries the
-     invitation's own cover and no text at all — no title, no description, no
-     platform name. The tab keeps the couple's name so the guest can tell the
-     tab apart. */
+  /* The two public links show no social card at all. Any og:/twitter: tag and
+     the description are removed from the document, and only the tab title is
+     left, so a crawler that runs JavaScript finds nothing to build a card
+     from. */
+  function stripCard(){
+    var kill = 'meta[name="description"], meta[property^="og:"], meta[name^="twitter:"]';
+    var nodes = document.querySelectorAll(kill);
+    for (var i = 0; i < nodes.length; i++) nodes[i].parentNode.removeChild(nodes[i]);
+  }
+
+  function titleOnly(t){
+    stripCard();
+    if (document.title !== t) document.title = t;
+  }
+
   function paintInvitation(inv, l){
     var who = coupleName(inv, l);
-    var image = cardFor(inv && inv.tplId);
-    document.title = who ? (l === 'ar' ? 'دعوة ' + who : who + ' — Invitation') : (l === 'ar' ? 'دعوة' : 'Invitation');
-    setAttr('meta[name="description"]', 'content', ' ');
-    setAttr('meta[property="og:title"]', 'content', ' ');
-    setAttr('meta[property="og:description"]', 'content', ' ');
-    setAttr('meta[property="og:site_name"]', 'content', ' ');
-    setAttr('meta[property="og:image"]', 'content', image);
-    setAttr('meta[property="og:image:width"]', 'content', '1200');
-    setAttr('meta[property="og:image:height"]', 'content', '630');
-    setAttr('meta[property="og:image:type"]', 'content', 'image/jpeg');
-    setAttr('meta[name="twitter:card"]', 'content', 'summary_large_image');
-    setAttr('meta[name="twitter:image"]', 'content', image);
-    setAttr('meta[name="twitter:title"]', 'content', ' ');
-    setAttr('meta[name="twitter:description"]', 'content', ' ');
+    titleOnly(who ? (l === 'ar' ? 'دعوة ' + who : who + ' — Invitation') : (l === 'ar' ? 'دعوة' : 'Invitation'));
   }
 
   function coupleName(inv, l){
@@ -167,12 +150,7 @@
       var statsName = statsTitle ? String(statsTitle.textContent || '').trim() : '';
       var empty = !statsName || statsName === 'لا توجد دعوة محددة' || statsName === 'No invitation selected';
       if (!empty){
-        paint(
-          l === 'ar' ? 'إحصائيات دعوة ' + statsName : statsName + ' — Invitation statistics',
-          l === 'ar'
-            ? 'إحصائيات الحضور وردود الضيوف على دعوة ' + statsName + '.'
-            : 'Guest responses and attendance for the ' + statsName + ' invitation.'
-        );
+        titleOnly(l === 'ar' ? 'إحصائيات دعوة ' + statsName : statsName + ' — Invitation statistics');
         return;
       }
     }

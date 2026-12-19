@@ -5,10 +5,9 @@
 // This function answers those two paths with the same app shell but with the
 // head rewritten for that one invitation:
 //
-//   guest link  → the invitation's cover image and nothing else: no title, no
-//                 description, no platform name, so the card reads as the
-//                 designer's own work.
-//   stats link  → the invitation's name only, still without the platform name.
+//   guest link  → no social card at all: no image, no title, no description,
+//                 no platform name. The link is meant to read as the bare URL.
+//   stats link  → the same: no social card, only the tab title.
 //
 // Everything else keeps the normal site tags from index.html.
 
@@ -19,14 +18,6 @@ const path = require('path');
 // every browser by design; no service key is used anywhere in this file).
 const SUPABASE_URL = 'https://kljpelpjdzoagpxwdsnr.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_sc1zDEfwjVQ7t6g9QtD2VQ_i1JmQd0Y';
-const SITE = 'https://omniposts.online';
-
-// Templates that have a 1200×630 share card in assets/og/.
-const OG_TEMPLATES = new Set([
-  'qasr_crystal', 'layla_zomorod', 'harir_burgundy', 'lulu_porcelain',
-  'harir_kuhli', 'thurya_blush', 'qasr_al_tawous'
-]);
-const OG_FALLBACK = 'qasr_crystal';
 
 let shellCache = { html: '', at: 0 };
 const SHELL_TTL = 60 * 1000;
@@ -80,11 +71,6 @@ function coupleName(row, lang) {
   return a || b || '';
 }
 
-function ogImage(tplId) {
-  const tpl = OG_TEMPLATES.has(tplId) ? tplId : OG_FALLBACK;
-  return `${SITE}/assets/og/${tpl}.jpg`;
-}
-
 // Replace the whole social/description block of the shell with ours.
 function rewriteHead(html, tags, title) {
   let out = html
@@ -98,37 +84,10 @@ function rewriteHead(html, tags, title) {
   return out;
 }
 
-function guestTags(image) {
-  return [
-    '<meta name="description" content=" ">',
-    '<meta property="og:title" content=" ">',
-    '<meta property="og:description" content=" ">',
-    '<meta property="og:site_name" content=" ">',
-    '<meta property="og:type" content="website">',
-    `<meta property="og:image" content="${image}">`,
-    '<meta property="og:image:width" content="1200">',
-    '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:type" content="image/jpeg">',
-    '<meta name="twitter:card" content="summary_large_image">',
-    `<meta name="twitter:image" content="${image}">`,
-    '<meta name="twitter:title" content=" ">',
-    '<meta name="twitter:description" content=" ">'
-  ].join('\n');
-}
-
-function statsTags(image, title, description) {
-  return [
-    `<meta name="description" content="${esc(description)}">`,
-    `<meta property="og:title" content="${esc(title)}">`,
-    `<meta property="og:description" content="${esc(description)}">`,
-    '<meta property="og:type" content="website">',
-    `<meta property="og:image" content="${image}">`,
-    '<meta property="og:image:width" content="1200">',
-    '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:type" content="image/jpeg">',
-    '<meta name="twitter:card" content="summary_large_image">',
-    `<meta name="twitter:image" content="${image}">`
-  ].join('\n');
+// No social card on the two public links: every og:/twitter: tag and the
+// description are dropped, and only the tab title stays.
+function bareTags() {
+  return '';
 }
 
 module.exports = async function handler(req, res) {
@@ -156,16 +115,12 @@ module.exports = async function handler(req, res) {
   }
 
   if (row) {
-    const image = ogImage(row.tpl_id);
     if (wantsStats) {
       const name = coupleName(row, 'ar');
       const title = name ? `إحصائيات دعوة ${name}` : 'إحصائيات الدعوة';
-      const description = name
-        ? `إحصائيات الحضور وردود الضيوف على دعوة ${name}.`
-        : 'إحصائيات الحضور وردود الضيوف على الدعوة.';
-      html = rewriteHead(html, statsTags(image, title, description), title);
+      html = rewriteHead(html, bareTags(), title);
     } else {
-      html = rewriteHead(html, guestTags(image), ' ');
+      html = rewriteHead(html, bareTags(), ' ');
     }
   }
 
