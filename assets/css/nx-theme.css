@@ -64,8 +64,8 @@ a{color:var(--rose)}
 .btn-ghost:hover{background:var(--surface-2);color:var(--rose)}
 .btn-amber{background:var(--amber);color:#fff}
 .btn-amber:hover{background:#9C7841}
-.btn-danger-soft{background:#FBF0F1;border-color:#E4C6CA;color:#8C2F3A}
-.btn-danger-soft:hover{background:#F6E4E6;border-color:#D2A9AF}
+.btn-danger-soft{background:rgba(110,27,51,.07);border-color:#DCC3C8;color:var(--rose)}
+.btn-danger-soft:hover{background:rgba(110,27,51,.12);border-color:#CFA9B2}
 
 /* ---------- surfaces ---------- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow)}
