@@ -1035,8 +1035,14 @@ function renderSongField(){
         </div>
         ${draftSongFile ? `<button type="button" class="b-song-retrim" onclick="reopenSongTrimmer()">${ar ? 'قصّها تاني' : 'Re-trim'}</button>` : ''}
       </div>` : '';
+  // Android's chooser drops the Files app when accept lists MIME types, leaving
+  // only the recorder and the photo picker. On a phone the input is left
+  // unfiltered so the system file picker always offers the device files, and
+  // the chosen file is checked here instead.
+  const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  const acceptAttr = isPhone ? '' : ' accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/m4a,audio/ogg,.mp3,.wav,.m4a,.ogg"';
   return `<div class="b-song">
-      <input id="bf_songFile" type="file" class="b-song-file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/m4a,audio/ogg,.mp3,.wav,.m4a,.ogg" onchange="onSongFilePicked(this)">
+      <input id="bf_songFile" type="file" class="b-song-file" style="position:absolute;width:1px;height:1px;opacity:0"${acceptAttr} onchange="onSongFilePicked(this)">
       <button type="button" class="b-song-upload" onclick="pickSongFile()">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <span>${ar ? 'ارفع الأغنية' : 'Upload the song'}</span>
@@ -1051,10 +1057,25 @@ function pickSongFile(){
   if (el) el.click();
 }
 
+const SONG_EXT_RE = /\.(mp3|wav|m4a|ogg|oga|aac|flac|opus|weba|mp4|3gp)$/i;
+const SONG_MAX_BYTES = 25 * 1024 * 1024;
+
 function onSongFilePicked(input){
   const f = input.files && input.files[0];
   try { input.value = ''; } catch (e) {}
   if (!f) return;
+  const type = String(f.type || '');
+  const looksAudio = type.indexOf('audio/') === 0 || SONG_EXT_RE.test(f.name || '');
+  if (!looksAudio){
+    toast(lang === 'ar'
+      ? 'الملف ده مش ملف صوت — اختار ملف MP3 أو WAV أو M4A أو OGG'
+      : 'That is not an audio file — pick an MP3, WAV, M4A or OGG');
+    return;
+  }
+  if (f.size > SONG_MAX_BYTES){
+    toast(lang === 'ar' ? 'حجم الأغنية أكبر من 25 ميجا' : 'The song is larger than 25 MB');
+    return;
+  }
   openSongTrimmer(f);
 }
 
