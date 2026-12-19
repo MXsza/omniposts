@@ -194,6 +194,7 @@ function applyLang(){
   renderFaq();
   if (currentUser) renderDashboard();
   if (isOwner()) renderAdmin();
+  if (window.NXMeta) NXMeta.apply();
 }
 
 function toggleLang(){
@@ -229,6 +230,7 @@ function navigate(page, skipSave){
   if (currentPage === 'dashboard' && currentUser) refreshDashboardInvitations();
   if (currentPage === 'home') initScrollReveal();
   window.scrollTo({top:0, behavior:'instant'});
+  if (window.NXMeta) NXMeta.apply();
 }
 
 function renderAuth(){
@@ -1692,6 +1694,7 @@ function applyGuestBackdrop(iframe, tplMeta){
 
 function openInvModal(inv, isPreview){
   clearInterval(tpl1Timer);
+  if (window.NXMeta) NXMeta.invitation(inv);
   const shell = $('invShell');
   const tplId = inv.tplId || 'qasr_crystal';
 
@@ -1888,6 +1891,7 @@ function toggleInvAudio(){
 }
 function closeInvOverlay(){
   clearInterval(tpl1Timer);
+  if (window.NXMeta) NXMeta.closeInvitation();
   if (activeAudio){ activeAudio.pause(); activeAudio = null; }
   $('invOverlay').classList.add('hidden');
   $('invShell').innerHTML = '';
