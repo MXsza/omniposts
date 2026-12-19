@@ -523,6 +523,7 @@ as $$
 declare
   prof public.profiles;
   clean text;
+  is_preview boolean;
 begin
   if auth.uid() is null then
     raise exception 'not_authenticated' using errcode = '28000';
@@ -531,10 +532,15 @@ begin
   if not found or not prof.is_owner then
     raise exception 'not_owner' using errcode = 'P0001';
   end if;
-  if p_key is null or p_key not in ('vodafone_cash_number', 'whatsapp_number') then
+  -- Per-template preview links are stored as tpl_preview:<template id>.
+  is_preview := (p_key ~ '^tpl_preview:[a-z0-9_]{2,40}$');
+  if p_key is null or not (p_key in ('vodafone_cash_number', 'whatsapp_number') or is_preview) then
     raise exception 'bad_key' using errcode = 'P0001';
   end if;
   clean := btrim(coalesce(p_value, ''));
+  if is_preview and clean <> '' and clean !~* '^https?://[^[:space:]]+$' then
+    raise exception 'bad_url' using errcode = 'P0001';
+  end if;
   insert into public.platform_settings (key, value, updated_at)
   values (p_key, clean, now())
   on conflict (key) do update set value = excluded.value, updated_at = now();

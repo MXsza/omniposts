@@ -47,6 +47,7 @@ let activeStatsId = null;
 let statsFilter = 'all';
 let activeAudio = null;
 let templatePreviewUrls = {};
+let tplUrlsLoaded = false;
 let editingInvId = null;
 let pendingTplId = null;
 let currentPage = 'home';
@@ -79,6 +80,61 @@ function loadState(){
 function saveState(){
   localStorage.setItem('op_v2_invitations', JSON.stringify(invitations));
   localStorage.setItem('op_v2_tpl_urls', JSON.stringify(templatePreviewUrls || {}));
+}
+
+// ---------------------------------------------------------------------------
+// Per-template preview links. The owner pastes a live preview URL for each
+// template in the admin panel; it is stored in public.platform_settings under
+// tpl_preview:<template id>, so the link opens for every visitor on every
+// device — not only in the browser that saved it. An empty value means the
+// built-in template preview is used.
+// ---------------------------------------------------------------------------
+function tplPreviewKey(tid){ return 'tpl_preview:' + tid; }
+
+async function loadTemplatePreviewUrls(){
+  if (tplUrlsLoaded) return;
+  tplUrlsLoaded = true;
+  const client = await sbClient();
+  if (!client){ tplUrlsLoaded = false; return; }
+  try{
+    const { data } = await client.from('platform_settings').select('key,value');
+    let changed = false;
+    (data || []).forEach(r => {
+      if (!r || !r.key || r.key.indexOf('tpl_preview:') !== 0) return;
+      const id = r.key.slice('tpl_preview:'.length);
+      if (!id) return;
+      const v = String(r.value || '').trim();
+      if (v){
+        if (templatePreviewUrls[id] !== v){ templatePreviewUrls[id] = v; changed = true; }
+      } else if (templatePreviewUrls[id]){
+        delete templatePreviewUrls[id];
+        changed = true;
+      }
+    });
+    if (changed){
+      saveState();
+      if (currentPage === 'admin' && $('adminTplUrlsGrid')) renderAdmin();
+      else if (currentPage === 'designs') renderCatalog();
+    }
+  }catch(e){ tplUrlsLoaded = false; }
+}
+
+// Owner-only write, through the same owner-checked database function the
+// payment numbers use. Returns true only when the server really stored it.
+async function saveTemplateUrlToDb(tid, value){
+  const client = await sbClient();
+  if (!client) return false;
+  const { error } = await client.rpc('admin_set_setting', { p_key: tplPreviewKey(tid), p_value: value });
+  if (error){
+    const raw = String(error.message || '');
+    toast(raw.indexOf('not_owner') > -1
+      ? (lang==='ar'?'التعديل ده للمالك فقط':'Owner only')
+      : raw.indexOf('bad_url') > -1
+        ? (lang==='ar'?'الرابط لازم يبدأ بـ https://':'The link must start with https://')
+        : (lang==='ar'?'تعذر حفظ رابط المعاينة':'Could not save the preview link'));
+    return false;
+  }
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -2117,7 +2173,8 @@ async function renderAdmin(){
   // Egyptian payment numbers (Vodafone Cash + WhatsApp) from platform_settings
   loadPaymentSettings();
 
-  // Render per-template preview URL inputs
+  // Render per-template preview URL inputs (server values load on first render)
+  loadTemplatePreviewUrls();
   const grid = $('adminTplUrlsGrid');
   if (grid){
     grid.innerHTML = TEMPLATES.map((t, idx) => {
@@ -2231,35 +2288,45 @@ async function savePaymentSettings(){
   toast(lang==='ar'?'تم حفظ أرقام الدفع المصري — ظاهرة دلوقتي على صفحة الدفع':'Egyptian payment numbers saved — live on the payment page now');
 }
 
-function saveSingleTemplateUrl(tid){
+async function saveSingleTemplateUrl(tid){
   const inp = $('tplUrl_' + tid);
   if (!inp) return;
   const v = inp.value.trim();
+  if (!await saveTemplateUrlToDb(tid, v)) return;
   if (v) templatePreviewUrls[tid] = v;
   else delete templatePreviewUrls[tid];
   saveState();
   renderAdmin();
-  toast(lang==='ar'?'تم حفظ رابط المعاينة للقالب':'Template preview URL saved');
+  toast(v
+    ? (lang==='ar'?'تم حفظ رابط المعاينة — الرابط ده هو اللي هيفتح لأي زائر':'Preview link saved — every visitor gets this link now')
+    : (lang==='ar'?'تم مسح الرابط والعودة للمعاينة المدمجة':'Preview URL cleared'));
 }
 
-function clearSingleTemplateUrl(tid){
+async function clearSingleTemplateUrl(tid){
+  if (!await saveTemplateUrlToDb(tid, '')) return;
   delete templatePreviewUrls[tid];
   saveState();
   renderAdmin();
   toast(lang==='ar'?'تم مسح الرابط والعودة للمعاينة المدمجة':'Preview URL cleared');
 }
 
-function saveAllTemplateUrls(){
+async function saveAllTemplateUrls(){
+  const pending = [];
   TEMPLATES.forEach(t => {
     const inp = $('tplUrl_' + t.id);
     if (!inp) return;
-    const v = inp.value.trim();
-    if (v) templatePreviewUrls[t.id] = v;
-    else delete templatePreviewUrls[t.id];
+    pending.push([t.id, inp.value.trim()]);
   });
+  let failed = 0;
+  for (const [tid, v] of pending){
+    const ok = await saveTemplateUrlToDb(tid, v);
+    if (!ok){ failed++; continue; }
+    if (v) templatePreviewUrls[tid] = v;
+    else delete templatePreviewUrls[tid];
+  }
   saveState();
   renderAdmin();
-  toast(lang==='ar'?'تم حفظ جميع روابط المعاينة بنجاح':'All template preview URLs saved');
+  if (!failed) toast(lang==='ar'?'تم حفظ جميع روابط المعاينة بنجاح':'All template preview URLs saved');
 }
 
 function initScrollReveal(){
@@ -2282,6 +2349,7 @@ async function init(){
   prefetchPublicLink();
   $('year').textContent = new Date().getFullYear();
   loadState();
+  loadTemplatePreviewUrls();
   await restoreSession();
   renderIcons();
   applyLang();
