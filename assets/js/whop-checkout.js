@@ -111,10 +111,10 @@
   }
 
   // The dollar figure is what Whop charges; the Egyptian pound beside it is the
-  // local price Mohamed set for the same pack (990 / 1,990 / 2,990).
-  function egpText(pack) {
-    var n = Number(pack.egp || 0).toLocaleString('en-US');
-    return lang() === 'ar' ? '≈ ' + n + ' ج.م' : '≈ EGP ' + n;
+  // local price Mohamed set for the same pack (990 / 1,990 / 2,990). Both are
+  // drawn at the same size and weight, side by side on one line.
+  function egpNumber(pack) {
+    return Number(pack.egp || 0).toLocaleString('en-US');
   }
 
   // Every price on screen (the dollar figure, the pound figure beside it and the
@@ -126,16 +126,20 @@
     document.querySelectorAll('#nx-pricing .nx-plan-price').forEach(function (el, i) {
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
-      var strong = el.querySelector('b');
-      var unit = el.querySelector('span');
-      var egp = el.querySelector('.nx-egp');
-      if (strong) strong.textContent = pack.usd;
-      if (unit) {
-        unit.setAttribute('data-ar', 'دولار');
-        unit.setAttribute('data-en', 'USD');
-        unit.textContent = ar ? 'دولار' : 'USD';
+      var nums = el.querySelectorAll('b');
+      var units = el.querySelectorAll('.nx-money > span');
+      if (nums[0]) nums[0].textContent = pack.usd;
+      if (nums[1]) nums[1].textContent = egpNumber(pack);
+      if (units[0]) {
+        units[0].setAttribute('data-ar', 'دولار');
+        units[0].setAttribute('data-en', 'USD');
+        units[0].textContent = ar ? 'دولار' : 'USD';
       }
-      if (egp) egp.textContent = egpText(pack);
+      if (units[1]) {
+        units[1].setAttribute('data-ar', 'جنيه');
+        units[1].setAttribute('data-en', 'EGP');
+        units[1].textContent = ar ? 'جنيه' : 'EGP';
+      }
     });
 
     var arabicDigits = { 25: '٢٥', 60: '٦٠', 100: '١٠٠' };
@@ -157,15 +161,20 @@
     document.querySelectorAll('#page-pricing .price-num').forEach(function (el, i) {
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
-      var small = el.querySelector('small');
-      var egp = el.querySelector('.nx-egp');
-      if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.nodeValue = pack.usd + ' ';
-      if (small) {
-        small.setAttribute('data-ar', 'دولار');
-        small.setAttribute('data-en', 'USD');
-        small.textContent = ar ? 'دولار' : 'USD';
+      var nums = el.querySelectorAll('b');
+      var units = el.querySelectorAll('small');
+      if (nums[0]) nums[0].textContent = pack.usd;
+      if (nums[1]) nums[1].textContent = egpNumber(pack);
+      if (units[0]) {
+        units[0].setAttribute('data-ar', 'دولار');
+        units[0].setAttribute('data-en', 'USD');
+        units[0].textContent = ar ? 'دولار' : 'USD';
       }
-      if (egp) egp.textContent = egpText(pack);
+      if (units[1]) {
+        units[1].setAttribute('data-ar', 'جنيه');
+        units[1].setAttribute('data-en', 'EGP');
+        units[1].textContent = ar ? 'جنيه' : 'EGP';
+      }
     });
 
     document.querySelectorAll('#page-pricing .per-unit').forEach(function (el, i) {

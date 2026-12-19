@@ -183,7 +183,8 @@ body.is-logged-in .menu-toggle.logged-only{display:inline-flex}
 .pop-tag{position:absolute;top:-13px;inset-inline-start:24px;background:linear-gradient(135deg,var(--rose),var(--amber));color:#fff;font-size:12px;font-weight:700;padding:4px 14px;border-radius:999px}
 .price-num{font-size:38px;font-weight:800;color:var(--ink);line-height:1.1}
 .price-num small{font-size:15px;font-weight:600;color:var(--muted)}
-.price-num .nx-egp{font-style:normal;font-size:14px;font-weight:600;color:var(--muted);margin-inline-start:6px;white-space:nowrap}
+.price-num b{font-weight:inherit;color:inherit}
+.price-num .nx-sep{color:var(--muted);opacity:.6;margin:0 2px}
 .per-unit{font-size:13.5px;color:var(--teal);font-weight:700}
 .check-list{list-style:none;padding:0;margin:8px 0 12px;display:flex;flex-direction:column;gap:9px}
 .check-list li{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink-2)}
