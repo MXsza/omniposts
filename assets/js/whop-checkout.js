@@ -17,9 +17,9 @@
   // USD prices confirmed with Mohamed: 19 / 35 / 55. The server is the
   // authority on what is charged; these copies only draw the price on screen.
   var PACKS = {
-    starter: { credits: 25, usd: 19, ar: 'Starter', en: 'Starter', label: 'Starter - 25' },
-    pro: { credits: 60, usd: 35, ar: 'Pro', en: 'Pro', label: 'Pro - 60' },
-    vip: { credits: 100, usd: 55, ar: 'Agency VIP', en: 'Agency VIP', label: 'Agency VIP - 100' }
+    starter: { credits: 25, usd: 19, egp: 990, ar: 'Starter', en: 'Starter', label: 'Starter - 25' },
+    pro: { credits: 60, usd: 35, egp: 1990, ar: 'Pro', en: 'Pro', label: 'Pro - 60' },
+    vip: { credits: 100, usd: 55, egp: 2990, ar: 'Agency VIP', en: 'Agency VIP', label: 'Agency VIP - 100' }
   };
   var ORDER = ['starter', 'pro', 'vip'];
 
@@ -110,9 +110,16 @@
     return '$' + each.toFixed(2);
   }
 
-  // The pricing copy on the page was written in EGP. Money is charged in USD
-  // now, so the numbers on screen are rewritten from the same table the server
-  // charges from — a mismatch here would be a wrong price shown to a buyer.
+  // The dollar figure is what Whop charges; the Egyptian pound beside it is the
+  // local price Mohamed set for the same pack (990 / 1,990 / 2,990).
+  function egpText(pack) {
+    var n = Number(pack.egp || 0).toLocaleString('en-US');
+    return lang() === 'ar' ? '≈ ' + n + ' ج.م' : '≈ EGP ' + n;
+  }
+
+  // Every price on screen (the dollar figure, the pound figure beside it and the
+  // per-invitation rate) is rewritten from the same table the server charges
+  // from — a mismatch here would be a wrong price shown to a buyer.
   function paintPrices() {
     var ar = lang() === 'ar';
 
@@ -121,12 +128,14 @@
       if (!pack) return;
       var strong = el.querySelector('b');
       var unit = el.querySelector('span');
+      var egp = el.querySelector('.nx-egp');
       if (strong) strong.textContent = pack.usd;
       if (unit) {
         unit.setAttribute('data-ar', 'دولار');
         unit.setAttribute('data-en', 'USD');
         unit.textContent = ar ? 'دولار' : 'USD';
       }
+      if (egp) egp.textContent = egpText(pack);
     });
 
     var arabicDigits = { 25: '٢٥', 60: '٦٠', 100: '١٠٠' };
@@ -149,12 +158,14 @@
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
       var small = el.querySelector('small');
+      var egp = el.querySelector('.nx-egp');
       if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.nodeValue = pack.usd + ' ';
       if (small) {
         small.setAttribute('data-ar', 'دولار');
         small.setAttribute('data-en', 'USD');
         small.textContent = ar ? 'دولار' : 'USD';
       }
+      if (egp) egp.textContent = egpText(pack);
     });
 
     document.querySelectorAll('#page-pricing .per-unit').forEach(function (el, i) {
@@ -177,19 +188,7 @@
     window.location.href = '/checkout?pack=' + encodeURIComponent(pack);
   }
 
-  /* Whop is switched off while the Egyptian gateway is being set up. Every way
-     into the payment (the pack buttons, the dashboard, the return from sign-up)
-     goes through open(), so this one guard closes all of them. */
-  var PAYMENTS_PAUSED = true;
-
   async function open(pack, label) {
-    if (PAYMENTS_PAUSED){
-      if (typeof window.toast === 'function'){
-        window.toast(t('الدفع هيتاح قريبًا — بنجهّز بوابة دفع مصرية.',
-                       'Payment is coming soon — we are setting up an Egyptian gateway.'));
-      }
-      return;
-    }
     pack = normalizePack(pack || label || '');
     if (!pack || busy) return;
 
@@ -286,9 +285,9 @@
 
   function boot() {
     wrapApplySession();
-    // The EGP prices live in the page itself; the Whop price list is not
-    // painted over them while payments are paused.
-    if (!PAYMENTS_PAUSED) paintPrices();
+    // Draw the dollar price (what Whop charges) and the pound price beside it
+    // from the same table the server charges from.
+    paintPrices();
     handleReturn();
 
     // Back from the checkout page's guard: the designer signed in, so send them
@@ -313,7 +312,7 @@
     // A language switch rewrites the copy from data-ar/data-en; put the USD
     // numbers back afterwards.
     var langBtn = document.getElementById('langBtn');
-    if (langBtn && !PAYMENTS_PAUSED) langBtn.addEventListener('click', function () { setTimeout(paintPrices, 60); });
+    if (langBtn) langBtn.addEventListener('click', function () { setTimeout(paintPrices, 60); });
   }
 
   if (document.readyState === 'loading') {
