@@ -177,7 +177,19 @@
     window.location.href = '/checkout?pack=' + encodeURIComponent(pack);
   }
 
+  /* Whop is switched off while the Egyptian gateway is being set up. Every way
+     into the payment (the pack buttons, the dashboard, the return from sign-up)
+     goes through open(), so this one guard closes all of them. */
+  var PAYMENTS_PAUSED = true;
+
   async function open(pack, label) {
+    if (PAYMENTS_PAUSED){
+      if (typeof window.toast === 'function'){
+        window.toast(t('الدفع هيتاح قريبًا — بنجهّز بوابة دفع مصرية.',
+                       'Payment is coming soon — we are setting up an Egyptian gateway.'));
+      }
+      return;
+    }
     pack = normalizePack(pack || label || '');
     if (!pack || busy) return;
 

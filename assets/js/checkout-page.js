@@ -324,8 +324,19 @@
     paintCopy();
   }
 
+  /* Whop is switched off while the Egyptian gateway is being set up. Opening
+     the checkout page shows the message instead of preparing a payment. */
+  var PAYMENTS_PAUSED = true;
+
+  function paused() {
+    showError(t('الدفع هيتاح قريبًا — بنجهّز بوابة دفع مصرية (فوري، محافظ، وكروت).',
+                'Payment is coming soon — we are setting up an Egyptian gateway (Fawry, wallets and cards).'), '');
+    if (el.errTitle) el.errTitle.textContent = t('الدفع قريبًا', 'Payment coming soon');
+  }
+
   async function start() {
     if (state.busy) return;
+    if (PAYMENTS_PAUSED){ paused(); return; }
     state.busy = true;
     showLoader();
     paintCopy();
