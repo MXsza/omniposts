@@ -90,12 +90,29 @@
   /* The canonical link and the share address follow the page, so a page with an
      address of its own is not read as a copy of the home page. Nothing here
      touches anything the visitor can see. */
+  /* Pages that belong to one account are not for the index. Everything else is
+     indexable, and the tag is removed the moment a public page is shown. */
+  var PRIVATE = { dashboard: 1, admin: 1, login: 1, signup: 1, stats: 1, reset: 1 };
+
   function head(){
-    var url = location.origin + (pathFor(visiblePage()) || '/');
+    var page = visiblePage();
+    var url = location.origin + (pathFor(page) || '/');
     var canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute('href', url);
     var ogUrl = document.querySelector('meta[property="og:url"]');
     if (ogUrl) ogUrl.setAttribute('content', url);
+
+    var robots = document.querySelector('meta[name="robots"]');
+    if (PRIVATE[page]){
+      if (!robots){
+        robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute('content', 'noindex, follow');
+    } else if (robots){
+      robots.parentNode.removeChild(robots);
+    }
   }
 
   function sync(mode){
@@ -117,22 +134,25 @@
 
   if (typeof original === 'function'){
     window.navigate = function(page, skipSave){
-      /* The app picks its first page itself — the remembered page, or the
-         dashboard for a signed-in visitor. When the address names a page, the
-         address wins over that memory, and the app's own guards still run (a
-         guest asking for the dashboard still lands on the sign-in page). */
-      if (firstCall && !suppress){
+      /* The app asks for its own first page once, on boot, with skipSave set —
+         a click never passes it. That call is the one the address overrides,
+         and the app's own guards still run (a guest asking for the dashboard
+         still lands on the sign-in page). */
+      if (firstCall){
         firstCall = false;
-        var fromPath = pageFromPath();
-        var legacy = legacyPage();
-        // A link handed out before these pages had addresses of their own wins
-        // over the bare root, which otherwise just resumes the last page.
-        var wanted = (legacy && (!fromPath || fromPath === 'home')) ? legacy : fromPath;
-        if (wanted && wanted !== 'home'){
-          var first = original.call(this, wanted, true);
-          routed = true;
-          sync('replace');
-          return first;
+        if (skipSave === true && !suppress){
+          var fromPath = pageFromPath();
+          var legacy = legacyPage();
+          // A link handed out before these pages had addresses of their own
+          // wins over the bare root. The root is always the home page: the
+          // address decides, not the page the visitor happened to leave last.
+          var wanted = (legacy && (!fromPath || fromPath === 'home')) ? legacy : fromPath;
+          if (wanted){
+            var first = original.call(this, wanted, true);
+            routed = true;
+            sync('replace');
+            return first;
+          }
         }
       }
       var result = original.call(this, page, skipSave);
