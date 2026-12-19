@@ -9,6 +9,7 @@
 | المسار | إيه ده |
 |---|---|
 | `supabase/migrations/2026-12-19-whop-payments.sql` | جدول `payment_transactions` + الدالة `whop_apply_payment` (إضافة الرصيد مرة واحدة) + `admin_list_payments` |
+| `supabase/migrations/2026-12-19-private-settings.sql` | جدول `private_settings` (service role بس) — بيخزّن سر توقيع الـwebhook بدل ما يعدي على أي حد |
 | `supabase/functions/whop-payments/index.ts` | الـEdge Function: `create_checkout` + استقبال الـwebhook |
 | `assets/js/whop-checkout.js` | الواجهة العامة: زر الشراء، حالة التحميل، التوجيه لصفحة الدفع، ومعالجة العودة بـ`?whop_paid=1` |
 | `checkout.html` | **صفحة الدفع الكاملة** على `/checkout` — هيدر الموقع وهويته، بدون فوتر ولا أقسام الهبوط |
@@ -55,23 +56,26 @@ id · email · full_name · plan · is_owner · active · credits · created_at
 
 الـCLI مش شرط. من لوحة Supabase:
 
-1. **SQL**: SQL Editor → الصق `2026-12-19-whop-payments.sql` → Run.
+1. **SQL**: SQL Editor → الصق `2026-12-19-whop-payments.sql` → Run، وبعده `2026-12-19-private-settings.sql` → Run.
 2. **الدالة**: Edge Functions → **Deploy a new function** → اسم `whop-payments` → اختار **Via Editor** → الصق محتوى `index.ts` → Deploy.
 3. **إطفاء التحقق من JWT**: في إعدادات الدالة (Settings → Verify JWT) اقفله، لأن Whop مش بيبعت Supabase JWT. بالـCLI ده `--no-verify-jwt`.
 4. **الأسرار**: Edge Functions → Secrets:
    - `WHOP_API_KEY` (محمد بيضيفه بنفسه)
    - `WHOP_COMPANY_ID` = `biz_vVqsxek3YSc1bu`
-   - `WHOP_WEBHOOK_SECRET` (موصى به بشدة — من إنشاء الـwebhook)
    - `WHOP_PRODUCT_ID` (اختياري)
    - `SUPABASE_URL` و`SUPABASE_SERVICE_ROLE_KEY` موجودين تلقائيًا.
-5. **Webhook**: Whop → Developer → Create webhook:
-   - URL: `https://kljpelpjdzoagpxwdsnr.supabase.co/functions/v1/whop-payments`
-   - Event: `payment.succeeded` (ويستقبل كمان `membership.went_valid` و`payment_succeeded`).
-   - انسخ السر (يظهر مرة واحدة) → `WHOP_WEBHOOK_SECRET`.
+   - سر الـwebhook **مش** بيتحط هنا: بيتخزن في `private_settings` أوتوماتيك (شوف الخطوة ٥).
+5. **الـWebhook — بيتعمل من الدالة نفسها**:
+   `POST /functions/v1/whop-payments` بالـbody `{"action":"admin_create_webhook"}`، وبيتصرح له بـ:
+   - `Authorization: Bearer <SERVICE_ROLE_KEY>` (service role)، أو
+   - توكن مستخدم مالك (الدالة بتسأل `is_owner()` بجلسته)، أو
+   - هيدر `x-setup-token` مطابق لصف `admin_setup_token` في `private_settings` (استخدام واحد، بيتشال بعد النجاح).
+
+   الدالة بتنشئ webhook على `https://kljpelpjdzoagpxwdsnr.supabase.co/functions/v1/whop-payments` لحدث `payment.succeeded`، وبتاخد الـ`webhook_secret` من رد Whop وتكتبه في `private_settings` بمفتاح `whop_webhook_secret` — **من غير ما يرجع في أي response ولا يتطبع في أي log**. الرد بيرجع `webhook_id` بس. والنداء تاني بيرجع `already_exists: true` من غير ما يعمل webhook جديد.
 
 ---
 
-## 4. الأسعار — **مؤقتة لحد ما محمد يحددها**
+## 4. الأسعار — **نهائية (محمد أكّدها 19 ديسمبر 2026)**
 
 في `index.ts` (وفي نسخة العرض في `whop-checkout.js`):
 
@@ -81,7 +85,7 @@ id · email · full_name · plan · is_owner · active · credits · created_at
 { id: 'vip',       name: 'Agency VIP', credits: 100, usd: 55 }
 ```
 
-الأرقام دي **مقترحة** (مبنية على 999/1900/2990 جنيه) ولسه محتاجة تأكيد محمد. التغيير سطر واحد في كل ملف، والأسعار اللي بتتحسب على السيرفر هي المرجع — الواجهة بتعرض نفس الأرقام.
+الأرقام دي **ثابتة** — محمد أكّدها وقال «ثبّتها ومتغيّرهاش». التغيير سطر واحد في كل ملف، والأسعار اللي بتتحسب على السيرفر هي المرجع — الواجهة بتعرض نفس الأرقام.
 
 ---
 

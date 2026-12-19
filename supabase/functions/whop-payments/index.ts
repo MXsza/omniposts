@@ -18,9 +18,15 @@
 // Secrets (Supabase → Edge Functions → Secrets):
 //   WHOP_API_KEY             required — server only, never in the browser
 //   WHOP_COMPANY_ID          required — biz_vVqsxek3YSc1bu
-//   WHOP_WEBHOOK_SECRET      recommended — ws_… from the Whop webhook; without
-//                            it anyone who knows this URL can fake a payment
+//   WHOP_WEBHOOK_SECRET      optional env override — normally the signing
+//                            secret lives in public.private_settings (written by
+//                            the admin_create_webhook action, never printed)
 //   WHOP_PRODUCT_ID          optional — prod_…, sent as variant.product_id
+//
+// Setup: POST { "action": "admin_create_webhook" } once, authorised by the
+// service role, an owner session, or the single-use x-setup-token row in
+// private_settings. It creates the Whop webhook and stores its secret; the
+// response only ever carries the webhook id.
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY — provided by Supabase
 //
 // Deploy:  supabase functions deploy whop-payments --no-verify-jwt
@@ -100,6 +106,101 @@ async function sbRpc(name: string, body: Record<string, unknown>) {
   const text = await res.text();
   if (!res.ok) throw new Error('rpc_' + name + '_failed: ' + text.slice(0, 300));
   return text ? JSON.parse(text) : null;
+}
+
+// ---------------------------------------------------------------------------
+// private_settings — service-role only (RLS on, no policies). Holds the Whop
+// webhook secret so it never lives in the frontend, in git, or in an env var
+// anyone has to copy by hand.
+// ---------------------------------------------------------------------------
+
+const settingsCache: Record<string, string> = {};
+
+function serviceHeaders(): Record<string, string> {
+  const key = env('SUPABASE_SERVICE_ROLE_KEY');
+  return { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+}
+
+async function getSetting(name: string, useCache = true): Promise<string> {
+  if (useCache && settingsCache[name] !== undefined) return settingsCache[name];
+  const url = env('SUPABASE_URL') + '/rest/v1/private_settings?select=value&key=eq.' + encodeURIComponent(name) + '&limit=1';
+  try {
+    const res = await fetch(url, { headers: serviceHeaders() });
+    if (!res.ok) return '';
+    const rows = await res.json();
+    const value = rows && rows[0] && rows[0].value ? String(rows[0].value) : '';
+    if (value) settingsCache[name] = value;
+    return value;
+  } catch {
+    return '';
+  }
+}
+
+async function setSetting(name: string, value: string): Promise<boolean> {
+  const url = env('SUPABASE_URL') + '/rest/v1/private_settings';
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { ...serviceHeaders(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ key: name, value })
+    });
+    if (!res.ok) return false;
+    settingsCache[name] = value;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function deleteSetting(name: string): Promise<boolean> {
+  const url = env('SUPABASE_URL') + '/rest/v1/private_settings?key=eq.' + encodeURIComponent(name);
+  try {
+    const res = await fetch(url, { method: 'DELETE', headers: serviceHeaders() });
+    delete settingsCache[name];
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+// Constant-time-ish compare so the admin paths do not leak by timing.
+function sameSecret(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+// Who may run the one-time admin action: the service role itself, a signed-in
+// owner (is_owner() answered by the database as that user), or the single-use
+// setup token the operator writes into private_settings for this one call.
+async function callerIsOwner(req: Request): Promise<boolean> {
+  const auth = req.headers.get('authorization') || '';
+  const token = auth.replace(/^Bearer\s+/i, '').trim();
+  if (!token) return false;
+
+  const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY');
+  if (serviceKey && sameSecret(token, serviceKey)) return true;
+
+  const anon = env('SUPABASE_ANON_KEY') || serviceKey;
+  try {
+    const res = await fetch(env('SUPABASE_URL') + '/rest/v1/rpc/is_owner', {
+      method: 'POST',
+      headers: { apikey: anon, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+    if (!res.ok) return false;
+    return (await res.json()) === true;
+  } catch {
+    return false;
+  }
+}
+
+async function callerHasSetupToken(req: Request): Promise<boolean> {
+  const given = (req.headers.get('x-setup-token') || '').trim();
+  if (!given) return false;
+  const stored = await getSetting('admin_setup_token', false);
+  return !!stored && sameSecret(given, stored);
 }
 
 // The signed-in designer's email, taken from their Supabase access token rather
@@ -249,15 +350,17 @@ async function verifySignature(raw: string, headers: Headers, secret: string): P
 }
 
 async function handleWebhook(req: Request, raw: string, event: any): Promise<Response> {
-  const secret = env('WHOP_WEBHOOK_SECRET');
-  if (secret) {
-    const problem = await verifySignature(raw, req.headers, secret);
-    if (problem) {
-      console.error('[whop-payments] webhook rejected: ' + problem);
-      return json({ ok: false, error: 'invalid_signature', reason: problem }, 401);
-    }
-  } else {
-    console.warn('[whop-payments] WHOP_WEBHOOK_SECRET is not set: webhook signature not verified');
+  // The secret lives in private_settings (service role only) and is cached in
+  // memory per isolate. An env var still wins if someone sets one later.
+  const secret = (await getSetting('whop_webhook_secret')) || env('WHOP_WEBHOOK_SECRET');
+  if (!secret) {
+    console.error('[whop-payments] no webhook secret configured');
+    return json({ ok: false, error: 'webhook_secret_missing' }, 500);
+  }
+  const problem = await verifySignature(raw, req.headers, secret);
+  if (problem) {
+    console.error('[whop-payments] webhook rejected: ' + problem);
+    return json({ ok: false, error: 'invalid_signature', reason: problem }, 401);
   }
 
   const type = String((event && event.type) || '');
@@ -336,6 +439,56 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
 }
 
 // ---------------------------------------------------------------------------
+// C) admin_create_webhook — one-time setup
+//
+// Creates the Whop webhook for this function and stores the signing secret it
+// returns in private_settings. The secret is never returned, never logged and
+// never printed: this response carries only the webhook id.
+// ---------------------------------------------------------------------------
+
+async function handleAdminCreateWebhook(req: Request): Promise<Response> {
+  const allowed = (await callerIsOwner(req)) || (await callerHasSetupToken(req));
+  if (!allowed) return json({ ok: false, error: 'forbidden' }, 403);
+
+  const target = env('SUPABASE_URL') + '/functions/v1/whop-payments';
+  const existingId = await getSetting('whop_webhook_id');
+  const existingSecret = await getSetting('whop_webhook_secret');
+  if (existingId && existingSecret) {
+    return json({ ok: true, webhook_id: existingId, already_exists: true, url: target });
+  }
+
+  const apiKey = env('WHOP_API_KEY');
+  if (!apiKey) return json({ ok: false, error: 'whop_not_configured' }, 503);
+
+  let res: Response;
+  try {
+    res = await fetch(WHOP_API + '/webhooks', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: target, events: ['payment.succeeded'] })
+    });
+  } catch (e) {
+    return json({ ok: false, error: 'whop_unreachable', detail: String(e).slice(0, 200) }, 502);
+  }
+
+  const text = await res.text();
+  let data: any = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+
+  if (!res.ok || !data || !data.id || !data.webhook_secret) {
+    const detail = (data && (data.message || data.error || data.detail)) || text.slice(0, 300);
+    return json({ ok: false, error: 'whop_error', status: res.status, detail: String(detail).slice(0, 300) }, 502);
+  }
+
+  const stored = await setSetting('whop_webhook_secret', String(data.webhook_secret));
+  if (!stored) return json({ ok: false, error: 'secret_store_failed', webhook_id: String(data.id) }, 500);
+  await setSetting('whop_webhook_id', String(data.id));
+  await deleteSetting('admin_setup_token');
+
+  return json({ ok: true, webhook_id: String(data.id), events: ['payment.succeeded'], url: target });
+}
+
+// ---------------------------------------------------------------------------
 // Router
 // ---------------------------------------------------------------------------
 
@@ -354,6 +507,7 @@ export async function handler(req: Request): Promise<Response> {
 
   if (looksLikeWebhook) return await handleWebhook(req, raw, body);
   if (body && body.action === 'create_checkout') return await handleCreateCheckout(req, body);
+  if (body && body.action === 'admin_create_webhook') return await handleAdminCreateWebhook(req);
 
   return json({ ok: false, error: 'unknown_action' }, 400);
 }

@@ -31,6 +31,7 @@ function sign(raw, ts = Math.floor(Date.now() / 1000), secret = SECRET) {
   return 'v1,' + crypto.createHmac('sha256', secret).update(WEBHOOK_ID + '.' + ts + '.' + raw).digest('base64');
 }
 
+const settings = {};
 const calls = [];
 globalThis.fetch = async (url, opts = {}) => {
   const u = String(url);
@@ -41,6 +42,30 @@ globalThis.fetch = async (url, opts = {}) => {
   }
   if (u.endsWith('/checkout_configurations')) {
     return new Response(JSON.stringify({ id: 'ch_test_1', purchase_url: 'https://whop.com/checkout/ch_test_1' }), { status: 200 });
+  }
+  if (u.includes('/rest/v1/private_settings')) {
+    const method = String(opts.method || 'GET').toUpperCase();
+    const m = u.match(/key=eq\.([^&]+)/);
+    const k = m ? decodeURIComponent(m[1]) : '';
+    if (method === 'GET') {
+      return new Response(JSON.stringify(settings[k] !== undefined ? [{ value: settings[k] }] : []), { status: 200 });
+    }
+    if (method === 'POST') {
+      const b = parsed || {};
+      settings[b.key] = b.value;
+      return new Response('', { status: 201 });
+    }
+    if (method === 'DELETE') {
+      delete settings[k];
+      return new Response('', { status: 204 });
+    }
+  }
+  if (u.endsWith('/api/v1/webhooks')) {
+    return new Response(JSON.stringify({ id: 'wh_test_1', webhook_secret: 'ws_generated_test_secret' }), { status: 200 });
+  }
+  if (u.includes('/rpc/is_owner')) {
+    const auth = String((opts.headers || {}).Authorization || '');
+    return new Response(JSON.stringify(auth.includes('owner-token')), { status: 200 });
   }
   if (u.includes('/rpc/whop_apply_payment')) {
     const body = parsed || {};
@@ -166,11 +191,47 @@ const now = () => Math.floor(Date.now() / 1000);
   check('amount 55 USD resolves to Agency VIP (100 credits)', rpc.body.p_plan_id === 'vip' && rpc.body.p_credits === 100, JSON.stringify(rpc.body));
 }
 {
+  // No env secret and nothing in private_settings: refuse rather than trust anyone.
   delete process.env.WHOP_WEBHOOK_SECRET;
   const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_nosecret', metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': 'v1,AAAA' } }));
   const d = await res.json();
-  check('without a secret it still credits (documented fallback)', res.status === 200 && d.credited === true, JSON.stringify(d));
+  check('no secret anywhere → 500 webhook_secret_missing', res.status === 500 && d.error === 'webhook_secret_missing', JSON.stringify(d));
+}
+
+// ---- admin_create_webhook
+{
+  const res = await handler(req({ body: { action: 'admin_create_webhook' } }));
+  const d = await res.json();
+  check('admin_create_webhook without auth → 403', res.status === 403 && d.error === 'forbidden', JSON.stringify(d));
+}
+{
+  settings.admin_setup_token = 'tok_single_use';
+  const res = await handler(req({ body: { action: 'admin_create_webhook' }, headers: { 'x-setup-token': 'tok_single_use' } }));
+  const d = await res.json();
+  const raw = JSON.stringify(d);
+  check('admin_create_webhook with setup token → 200 + webhook id', res.status === 200 && d.ok === true && d.webhook_id === 'wh_test_1', raw);
+  check('response never contains the secret', !raw.includes('ws_generated_test_secret') && !('webhook_secret' in d), raw);
+  check('secret stored in private_settings', settings.whop_webhook_secret === 'ws_generated_test_secret');
+  check('webhook id stored in private_settings', settings.whop_webhook_id === 'wh_test_1');
+  check('single-use setup token deleted', settings.admin_setup_token === undefined);
+  check('webhook registered for payment.succeeded', calls.some((c) => c.url.endsWith('/api/v1/webhooks') && c.body && c.body.events && c.body.events[0] === 'payment.succeeded'));
+}
+{
+  // A webhook signed with the secret from private_settings must pass even with no env secret.
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_stored', metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  const ts = now();
+  const sig = sign(raw, ts, 'ws_generated_test_secret');
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(ts), 'webhook-signature': sig } }));
+  const d = await res.json();
+  check('webhook signed with the stored secret → credited', res.status === 200 && d.credited === true, JSON.stringify(d));
+}
+{
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_stored_bad', metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  const ts = now();
+  const sig = sign(raw, ts, 'ws_wrong_secret');
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(ts), 'webhook-signature': sig } }));
+  check('webhook signed with a wrong secret → 401', res.status === 401);
   process.env.WHOP_WEBHOOK_SECRET = SECRET;
 }
 
