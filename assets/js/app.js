@@ -2120,6 +2120,9 @@ async function renderAdmin(){
     }).join('');
   }
 
+  // Egyptian payment numbers (Vodafone Cash + WhatsApp) from platform_settings
+  loadPaymentSettings();
+
   // Render per-template preview URL inputs
   const grid = $('adminTplUrlsGrid');
   if (grid){
@@ -2191,6 +2194,47 @@ async function adminToggleActive(uid){
   if (!res) return;
   await renderAdmin();
   toast(lang==='ar'?(res.active?'تم تفعيل الحساب':'تم إلغاء تفعيل الحساب'):'Status updated');
+}
+
+// Egyptian payment settings: the Vodafone Cash number and the WhatsApp number
+// live in public.platform_settings and are written through an owner-checked
+// database function, so the number the buyer sees is the one the owner saved.
+async function loadPaymentSettings(){
+  const vf = $('setVodafoneCash');
+  const wa = $('setWhatsappNumber');
+  if (!vf && !wa) return;
+  const client = await sbClient();
+  if (!client) return;
+  try{
+    const { data } = await client.from('platform_settings').select('key,value');
+    const map = {};
+    (data || []).forEach(r => { if (r && r.key) map[r.key] = r.value || ''; });
+    if (vf) vf.value = map.vodafone_cash_number || '';
+    if (wa) wa.value = map.whatsapp_number || '';
+  }catch(e){}
+}
+
+async function savePaymentSettings(){
+  const vf = $('setVodafoneCash');
+  const wa = $('setWhatsappNumber');
+  if (!vf && !wa) return;
+  const client = await sbClient();
+  if (!client){ toast(lang==='ar'?'تعذر الاتصال بالسيرفر':'Could not reach the server'); return; }
+  const pairs = [
+    ['vodafone_cash_number', vf ? vf.value.trim() : ''],
+    ['whatsapp_number', wa ? wa.value.trim() : '']
+  ];
+  for (const [key, value] of pairs){
+    const { error } = await client.rpc('admin_set_setting', { p_key: key, p_value: value });
+    if (error){
+      const raw = String(error.message || '');
+      toast(raw.indexOf('not_owner') > -1
+        ? (lang==='ar'?'التعديل ده للمالك فقط':'Owner only')
+        : (lang==='ar'?'تعذر حفظ أرقام الدفع المصري':'Could not save the Egyptian payment numbers'));
+      return;
+    }
+  }
+  toast(lang==='ar'?'تم حفظ أرقام الدفع المصري — ظاهرة دلوقتي على صفحة الدفع':'Egyptian payment numbers saved — live on the payment page now');
 }
 
 function saveSingleTemplateUrl(tid){

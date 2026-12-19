@@ -209,9 +209,231 @@
       return;
     }
 
-    busy = true;
-    setButtonBusy(true);
-    goToCheckoutPage(pack);
+    // Signed in: the buyer picks how to pay (card from anywhere, or an
+    // Egyptian wallet). Both routes lead to the same pack.
+    showPaymentSheet(pack);
+  }
+
+  /* --------------------------------------------------- payment method sheet */
+
+  // "Pay from anywhere" keeps the Whop page exactly as it was. "Pay from Egypt"
+  // shows the Vodafone Cash number the owner saved in the admin panel and hands
+  // the buyer to WhatsApp with the pack and the amount already written out.
+  var sheet = null, sheetPack = '', settingsCache = null, settingsAt = 0;
+
+  var ICON_CARD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>';
+  var ICON_WALLET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 16.5z"/><path d="M3 9h18"/><circle cx="17" cy="13.5" r="1.2"/></svg>';
+  var ICON_GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>';
+  var ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.2-.5-2.3-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.5-.4-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.2-.3-.3-.6-.4z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
+
+  function fmtEgp(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+
+  async function loadSettings(force) {
+    var now = Date.now();
+    if (!force && settingsCache && now - settingsAt < 30000) return settingsCache;
+    var out = {};
+    try {
+      var client = await supabaseClient();
+      if (client) {
+        var res = await client.from('platform_settings').select('key,value');
+        if (res && Array.isArray(res.data)) {
+          res.data.forEach(function (row) { if (row && row.key) out[row.key] = row.value || ''; });
+        }
+      }
+    } catch (e) {}
+    settingsCache = out;
+    settingsAt = now;
+    return out;
+  }
+
+  function onlyDigits(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+
+  function packLabel(pack) {
+    return t(pack.ar, pack.en) + ' — ' + pack.credits + t(' دعوة', ' invites');
+  }
+
+  function waMessage(pack, amount, label) {
+    return t(
+      'مرحبًا Omniposts، عايز أفعّل باقة ' + label + ' بمبلغ ' + amount + ' جنيه عن طريق فودافون كاش. هبعت سكرين شوت التحويل ورقم المحفظة اللي حوّلت منها والبريد المسجل بيه حسابي.',
+      'Hi Omniposts, I would like to activate the ' + label + ' pack for ' + amount + ' EGP paid by Vodafone Cash. I will send the transfer screenshot, the wallet number I paid from and the account email.');
+  }
+
+  function buildSheet() {
+    if (sheet) return sheet;
+    var el = document.createElement('div');
+    el.className = 'pm-overlay hidden';
+    el.id = 'pmOverlay';
+    el.innerHTML =
+      '<div class="pm-sheet" role="dialog" aria-modal="true" aria-labelledby="pmTitle">' +
+        '<button class="pm-close" type="button" id="pmClose" aria-label="' + t('إغلاق', 'Close') + '"></button>' +
+        '<div class="pm-step" id="pmStepChoose">' +
+          '<div class="pm-head">' +
+            '<span class="pm-eyebrow">' + t('الدفع', 'Payment') + '</span>' +
+            '<h3 id="pmTitle">' + t('اختر طريقة الدفع', 'Choose how to pay') + '</h3>' +
+            '<p class="pm-sub" id="pmSub"></p>' +
+          '</div>' +
+          '<div class="pm-opts">' +
+            '<button class="pm-opt" type="button" id="pmIntl">' +
+              '<span class="pm-opt-ic">' + ICON_CARD + '</span>' +
+              '<span class="pm-opt-body"><b>' + t('الدفع لكل الدول', 'Pay from anywhere') + '</b>' +
+              '<small>' + t('كارت، Apple Pay، Google Pay', 'Card, Apple Pay, Google Pay') + '</small></span>' +
+              '<span class="pm-opt-go">' + ICON_GO + '</span>' +
+            '</button>' +
+            '<button class="pm-opt" type="button" id="pmLocal">' +
+              '<span class="pm-opt-ic">' + ICON_WALLET + '</span>' +
+              '<span class="pm-opt-body"><b>' + t('الدفع للمصريين', 'Pay from Egypt') + '</b>' +
+              '<small>' + t('فودافون كاش والمحافظ الإلكترونية', 'Vodafone Cash and Egyptian wallets') + '</small></span>' +
+              '<span class="pm-opt-go">' + ICON_GO + '</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pm-step hidden" id="pmStepLocal">' +
+          '<button class="pm-back" type="button" id="pmBack">' + ICON_GO + t('رجوع', 'Back') + '</button>' +
+          '<div class="pm-head">' +
+            '<h3>' + t('الدفع بالمحافظ الإلكترونية', 'Pay with an Egyptian wallet') + '</h3>' +
+            '<p class="pm-sub">' + t('حوّل المبلغ على رقم فودافون كاش، وبعدها ابعتلنا بيانات التحويل على واتساب ونفعّل رصيدك في دقائق.',
+                                     'Send the amount to the Vodafone Cash number, then send the transfer details on WhatsApp and we activate your credits within minutes.') + '</p>' +
+          '</div>' +
+          '<div class="pm-due">' +
+            '<div class="pm-due-row"><span>' + t('الباقة', 'Pack') + '</span><b id="pmPackName"></b></div>' +
+            '<div class="pm-due-row pm-due-amount"><span>' + t('المبلغ المطلوب', 'Amount due') + '</span><b id="pmAmount"></b></div>' +
+          '</div>' +
+          '<div class="pm-vf" id="pmVf">' +
+            '<span class="pm-vf-label">' + t('رقم فودافون كاش', 'Vodafone Cash number') + '</span>' +
+            '<div class="pm-vf-row">' +
+              '<span class="pm-vf-num" id="pmNumber" dir="ltr"></span>' +
+              '<button class="pm-copy" type="button" id="pmCopy">' + t('نسخ', 'Copy') + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pm-off hidden" id="pmOff">' + t('الدفع المصري غير متاح حاليًا', 'Egyptian wallet payment is not available right now') + '</div>' +
+          '<ol class="pm-list">' +
+            '<li>' + t('حوّل المبلغ المطلوب على الرقم اللي فوق من محفظتك.', 'Send the amount above from your wallet to that number.') + '</li>' +
+            '<li>' + t('صوّر التحويل صورة كاملة تبيّن المبلغ والتاريخ ورقم المحفظة اللي حوّلت منها.', 'Take a full screenshot of the transfer showing the amount, the date and the wallet you sent from.') + '</li>' +
+            '<li>' + t('ابعت الصورة ورقم المحفظة والبريد المسجل بيه حسابك على المنصة على واتساب.', 'Send the screenshot, the wallet number and the email on your account on WhatsApp.') + '</li>' +
+            '<li>' + t('يتم التفعيل خلال دقائق في مواعيد العمل.', 'Activation within minutes during working hours.') + '</li>' +
+          '</ol>' +
+          '<a class="pm-wa hidden" id="pmWa" href="#" target="_blank" rel="noopener">' + ICON_WA + '<span>' + t('إرسال البيانات على واتساب', 'Send the details on WhatsApp') + '</span></a>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(el);
+
+    el.addEventListener('click', function (e) { if (e.target === el) closeSheet(); });
+    el.querySelector('#pmClose').addEventListener('click', closeSheet);
+    el.querySelector('#pmIntl').addEventListener('click', function () {
+      var pack = sheetPack;
+      closeSheet();
+      if (pack) goToCheckoutPage(pack);
+    });
+    el.querySelector('#pmLocal').addEventListener('click', function () {
+      setStep('local');
+      fillLocal();
+    });
+    el.querySelector('#pmBack').addEventListener('click', function () { setStep('choose'); });
+    el.querySelector('#pmCopy').addEventListener('click', copyNumber);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sheet && !sheet.classList.contains('hidden')) closeSheet();
+    });
+    sheet = el;
+    return el;
+  }
+
+  function setStep(step) {
+    var choose = document.getElementById('pmStepChoose');
+    var local = document.getElementById('pmStepLocal');
+    if (!choose || !local) return;
+    choose.classList.toggle('hidden', step !== 'choose');
+    local.classList.toggle('hidden', step !== 'local');
+    if (sheet) sheet.scrollTop = 0;
+  }
+
+  async function fillLocal() {
+    var pack = PACKS[sheetPack];
+    if (!pack) return;
+    var amount = fmtEgp(pack.egp);
+    var label = packLabel(pack);
+    var nameEl = document.getElementById('pmPackName');
+    var amountEl = document.getElementById('pmAmount');
+    if (nameEl) nameEl.textContent = label;
+    if (amountEl) amountEl.textContent = t(amount + ' جنيه', amount + ' EGP');
+
+    var st = await loadSettings(true);
+    var vf = onlyDigits(st.vodafone_cash_number || '');
+    var wa = onlyDigits(st.whatsapp_number || '') || vf;
+    var has = !!vf;
+
+    var vfBox = document.getElementById('pmVf');
+    var offBox = document.getElementById('pmOff');
+    var waBtn = document.getElementById('pmWa');
+    var numEl = document.getElementById('pmNumber');
+    if (vfBox) vfBox.classList.toggle('hidden', !has);
+    if (offBox) offBox.classList.toggle('hidden', has);
+    if (numEl) numEl.textContent = has ? vf : '';
+    if (waBtn) {
+      if (has && wa) {
+        waBtn.classList.remove('hidden');
+        waBtn.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(waMessage(pack, amount, label));
+      } else {
+        waBtn.classList.add('hidden');
+      }
+    }
+  }
+
+  function copyNumber() {
+    var el = document.getElementById('pmNumber');
+    var txt = el ? el.textContent.trim() : '';
+    if (!txt) return;
+    var done = function () { flashCopied(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { legacyCopy(txt, done); });
+    } else {
+      legacyCopy(txt, done);
+    }
+  }
+
+  function legacyCopy(txt, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    } catch (e) {}
+  }
+
+  function flashCopied() {
+    var b = document.getElementById('pmCopy');
+    if (!b) return;
+    b.textContent = t('تم النسخ', 'Copied');
+    b.classList.add('is-copied');
+    setTimeout(function () {
+      b.textContent = t('نسخ', 'Copy');
+      b.classList.remove('is-copied');
+    }, 1600);
+  }
+
+  function showPaymentSheet(pack) {
+    buildSheet();
+    sheetPack = pack;
+    var sub = document.getElementById('pmSub');
+    if (sub) sub.textContent = t(
+      'الأسعار بالدولار للدفع بالكارت من أي دولة، وبالجنيه للدفع من مصر بالمحافظ الإلكترونية.',
+      'Prices are in US dollars for card payments from anywhere, and in Egyptian pounds for wallet payments inside Egypt.');
+    setStep('choose');
+    sheet.classList.remove('hidden');
+    document.documentElement.classList.add('pm-open');
+  }
+
+  function closeSheet() {
+    if (!sheet) return;
+    sheet.classList.add('hidden');
+    document.documentElement.classList.remove('pm-open');
   }
 
   /* ------------------------------------------------------------- after payment */

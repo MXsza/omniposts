@@ -898,6 +898,28 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
         </div>
         <div class="tpl-url-grid" id="adminTplUrlsGrid"></div>
       </div>
+
+      <div class="admin-section">
+        <div class="admin-section-head">
+          <div>
+            <h3 data-ar="إعدادات الدفع المصري" data-en="Egyptian Payment Settings">إعدادات الدفع المصري</h3>
+            <p class="small muted" data-ar="رقم فودافون كاش اللي يظهر للعميل في صفحة الدفع المصري، ورقم واتساب استقبال التحويلات لو مختلف عنه. التغيير يظهر على الموقع فورًا." data-en="The Vodafone Cash number clients see on the Egyptian payment page, and the WhatsApp number that receives the transfers if it differs. Changes appear on the site immediately.">رقم فودافون كاش اللي يظهر للعميل في صفحة الدفع المصري، ورقم واتساب استقبال التحويلات لو مختلف عنه. التغيير يظهر على الموقع فورًا.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button" onclick="savePaymentSettings()" data-ar="حفظ" data-en="Save">حفظ</button>
+        </div>
+        <div class="pay-settings-grid">
+          <label class="pay-field">
+            <span data-ar="رقم فودافون كاش" data-en="Vodafone Cash number">رقم فودافون كاش</span>
+            <input id="setVodafoneCash" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off">
+            <small data-ar="اتركه فاضي لإظهار رسالة «الدفع المصري غير متاح حاليًا» للعملاء." data-en="Leave it empty to show clients “Egyptian wallet payment is not available right now”.">اتركه فاضي لإظهار رسالة «الدفع المصري غير متاح حاليًا» للعملاء.</small>
+          </label>
+          <label class="pay-field">
+            <span data-ar="رقم واتساب لاستقبال التحويلات (لو مختلف)" data-en="WhatsApp number for transfers (if different)">رقم واتساب لاستقبال التحويلات (لو مختلف)</span>
+            <input id="setWhatsappNumber" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off">
+            <small data-ar="لو سيبته فاضي، زر واتساب هيستخدم رقم فودافون كاش." data-en="If left empty, the WhatsApp button uses the Vodafone Cash number.">لو سيبته فاضي، زر واتساب هيستخدم رقم فودافون كاش.</small>
+          </label>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -960,7 +982,7 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
 <script src="assets/js/nx-meta.js?v=5"></script>
 <script src="assets/js/nx-hero.js"></script>
 <script src="assets/js/nx-landing.js"></script>
-<script src="assets/js/whop-checkout.js?v=5"></script>
+<script src="assets/js/whop-checkout.js?v=6"></script>
 <script src="assets/js/nx-routes.js"></script>
 </body>
 </html>
