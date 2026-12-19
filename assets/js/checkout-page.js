@@ -341,7 +341,8 @@
   var PAYMENTS_PAUSED = true;
 
   function paused() {
-    showError('', '');
+    showError(t('الدفع هيتاح قريبًا — بنجهّز بوابة دفع مصرية (فوري، محافظ، وكروت).',
+                'Payment is coming soon — we are setting up an Egyptian gateway (Fawry, wallets and cards).'), '');
   }
 
   async function start() {
