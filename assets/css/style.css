@@ -618,14 +618,23 @@ h1,h2,h3,h4{font-family:var(--font-head);letter-spacing:-.01em}
 .atr-btn.is-playing{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-2)}
 .atr-modal.is-loading .atr-wave-wrap,.atr-modal.is-loading .atr-actions,.atr-modal.is-loading .atr-times{opacity:.5;pointer-events:none}
 @media (max-width:560px){
+  /* The trimmer is a full-width bottom sheet on a phone: the sheet, the
+     waveform handles and the buttons all stay inside the screen edges, and
+     "use this part" gets its own full-width row instead of being pushed off
+     the side by the row of playback buttons. */
   .atr-overlay{padding:0;align-items:flex-end}
-  .atr-modal{max-width:none;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));gap:10px;max-height:96vh}
-  .atr-wave-wrap{height:92px}
+  .atr-modal{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));gap:10px;max-height:96vh;overflow-x:hidden}
+  .atr-wave-wrap{height:92px;margin:0 12px}
   .atr-times{gap:6px}
-  .atr-time b{font-size:13px}
-  .atr-actions{justify-content:stretch}
-  .atr-actions-start,.atr-actions-end{flex:1 1 auto}
-  .atr-btn.primary{flex:1}
+  .atr-time{padding:5px 7px;min-width:0}
+  .atr-time span{font-size:10px}
+  .atr-time b{font-size:12.5px}
+  .atr-actions{flex-direction:column;align-items:stretch;gap:8px}
+  .atr-actions-start{order:1;justify-content:center}
+  .atr-actions-end{display:contents}
+  .atr-actions .atr-btn.primary{order:2;width:100%;flex:none}
+  .atr-actions .atr-btn[data-act="cancel"]{order:3;width:100%}
+  .atr-file-name{max-width:56%}
 }
 
 /* Client report link (/i/<slug>/stats): the report on its own, with no
