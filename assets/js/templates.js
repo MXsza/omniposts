@@ -2056,6 +2056,300 @@ const TEMPLATES = [
       }
     ],
     "file": "templates/qasr_al_tawous.html"
+  },
+{
+    "id": "barq_al_dhahab",
+    "category": "wedding",
+    "nameAr": "بريق الذهب والليل",
+    "nameEn": "Golden Night Glow",
+    "descAr": "فيديو ليلي فاخر بالذهب والحرير، ستارة كريستال تنفتح ببطء وتمرير تلقائي هادئ",
+    "descEn": "A luxurious night of gold and silk: a crystal curtain opens slowly and the page drifts on its own",
+    "cover": "assets/img/barq_al_dhahab/cover_thumb.webp",
+    "envImg": "",
+    "defaults": {
+      "bg1": "#0A0805",
+      "bg2": "#F5C542",
+      "accent": "#D49B1A",
+      "textColor": "#FFFFFF"
+    },
+    "sampleName1": "آدم",
+    "sampleName2": "سلمى",
+    "previewUrl": "barq_al_dhahab/index.html",
+    "file": "templates/barq_al_dhahab.html",
+    "fields": [
+      {
+        "id": "sealInitials",
+        "groupAr": "البيانات الأساسية",
+        "groupEn": "Basic Info",
+        "type": "text",
+        "labelAr": "حروف ميدالية الفتح",
+        "labelEn": "Medallion Initials",
+        "def": "آ · س"
+      },
+      {
+        "id": "eyebrow",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "البسملة / العنوان العلوي",
+        "labelEn": "Top Blessing",
+        "def": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+      },
+      {
+        "id": "name1",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "اسم العريس",
+        "labelEn": "Groom Name",
+        "def": "آدم",
+        "req": true
+      },
+      {
+        "id": "name2",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "اسم العروس",
+        "labelEn": "Bride Name",
+        "def": "سلمى",
+        "req": true
+      },
+      {
+        "id": "subtitle",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "العبارة أسفل الأسماء",
+        "labelEn": "Subtitle",
+        "def": "يتشرفان بدعوتكم لمشاركتهما أجمل ليالي العمر"
+      },
+      {
+        "id": "families",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "textarea",
+        "labelAr": "عائلتا العروسين",
+        "labelEn": "Both Families",
+        "def": "عائلتا الأستاذ طارق عبد العزيز والأستاذ محمود راضي"
+      },
+      {
+        "id": "message",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "textarea",
+        "labelAr": "نص الدعوة",
+        "labelEn": "Invitation Text",
+        "def": "في أمسية يتلألأ فيها بريق الذهب ويعمها النور والسرور، يسعدنا تشريفكم لمشاركتنا فرحتنا الكبرى وبداية حياتنا الجديدة."
+      },
+      {
+        "id": "gratitudeText",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "سطر الشكر",
+        "labelEn": "Gratitude Line",
+        "def": "بكل الحب والتقدير، حضوركم الكريم يُكمّل فرحتنا."
+      },
+      {
+        "id": "datetime",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "datetime",
+        "labelAr": "تاريخ ووقت الحفل",
+        "labelEn": "Event Date & Time",
+        "def": "2027-07-02T20:30"
+      },
+      {
+        "id": "venue",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "اسم القاعة / المكان",
+        "labelEn": "Venue",
+        "def": "قاعة البلازا الكبرى — فندق سانت ريجيس"
+      },
+      {
+        "id": "venueAddr",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "العنوان / المدينة",
+        "labelEn": "City",
+        "def": "القاهرة — كورنيش النيل"
+      },
+      {
+        "id": "mapUrl",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "url",
+        "labelAr": "رابط الخريطة",
+        "labelEn": "Map Link",
+        "def": ""
+      },
+      {
+        "id": "storyTitle",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "عنوان الحكاية",
+        "labelEn": "Story Title",
+        "def": "حكايتنا"
+      },
+      {
+        "id": "storyText",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "textarea",
+        "labelAr": "نص الحكاية",
+        "labelEn": "Story Text",
+        "def": "تلاقت قلوبنا على المودة والصدق، واليوم نكتب معاً أجمل فصل في قصة العمر وسط من نحب."
+      },
+      {
+        "id": "schedule",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "textarea",
+        "labelAr": "برنامج السهرة (كل سطر: الوقت - العنوان)",
+        "labelEn": "Schedule (time - title per line)",
+        "def": "٨:٣٠ م - استقبال الضيوف والضيافة الترحيبية\n٩:١٥ م - زفة العروسين ودخول القاعة\n١٠:٠٠ م - التهاني والصور التذكارية\n١٠:٤٥ م - العشاء الفاخر وتقطيع التورتة"
+      },
+      {
+        "id": "rules",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "textarea",
+        "labelAr": "تفاصيل الحضور (كل سطر بند)",
+        "labelEn": "Attendance Notes (one per line)",
+        "def": "الدعوة خاصة وتشرفنا بمشاركتكم الكريمة\nنرجو التكرم بالحضور في موعد بدء الزفة\nلراحة الجميع، نرجو عدم اصطحاب الأطفال"
+      },
+      {
+        "id": "dressCodeText",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "textarea",
+        "labelAr": "كود الإطلالة",
+        "labelEn": "Dress Code",
+        "def": "إطلالة رسمية فاخرة بدرجات الأسود والذهبي والشمبانيا والعاجي (Black Tie)."
+      },
+      {
+        "id": "closingMessage",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "الرسالة الختامية",
+        "labelEn": "Closing Message",
+        "def": "اللهم بارك لهما وبارك عليهما واجمع بينهما في خير"
+      },
+      {
+        "id": "accent",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "color",
+        "labelAr": "اللون الأساسي (الذهبي)",
+        "labelEn": "Primary Colour",
+        "def": "#F5C542"
+      },
+      {
+        "id": "goldAccent",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "color",
+        "labelAr": "اللون الثانوي",
+        "labelEn": "Accent Colour",
+        "def": "#D49B1A"
+      },
+      {
+        "id": "textColor",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "color",
+        "labelAr": "لون النص",
+        "labelEn": "Text Colour",
+        "def": "#FFFFFF"
+      },
+      {
+        "id": "bgFile",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "image",
+        "labelAr": "صورة الخلفية",
+        "labelEn": "Background Image",
+        "def": "../assets/img/barq_al_dhahab/poster.webp"
+      },
+      {
+        "id": "photoFile",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "image",
+        "labelAr": "صورة العروسين",
+        "labelEn": "Couple Photo",
+        "def": "../assets/img/barq_al_dhahab/couple-hero.webp"
+      },
+      {
+        "id": "storyImage",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "image",
+        "labelAr": "صورة الحكاية",
+        "labelEn": "Story Image",
+        "def": "../assets/img/barq_al_dhahab/gallery-rings.webp"
+      },
+      {
+        "id": "detailsStripImage",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "image",
+        "labelAr": "صورة شريط التفاصيل",
+        "labelEn": "Details Strip",
+        "def": "../assets/img/barq_al_dhahab/details-table.webp"
+      },
+      {
+        "id": "gallery1",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "image",
+        "labelAr": "صورة الجاليري ١",
+        "labelEn": "Gallery 1",
+        "def": "../assets/img/barq_al_dhahab/gallery-cake.webp"
+      },
+      {
+        "id": "gallery2",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "image",
+        "labelAr": "صورة الجاليري ٢",
+        "labelEn": "Gallery 2",
+        "def": "../assets/img/barq_al_dhahab/gallery-rings.webp"
+      },
+      {
+        "id": "songUrl",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "audio",
+        "labelAr": "الأغنية (رابط مباشر أو رفع)",
+        "labelEn": "Song",
+        "def": ""
+      },
+      {
+        "id": "phone",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "رقم الهاتف / واتساب",
+        "labelEn": "Phone / WhatsApp",
+        "def": ""
+      },
+      {
+        "id": "studioBrand",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
+        "type": "text",
+        "labelAr": "توقيع المصمم",
+        "labelEn": "Designer Credit",
+        "def": ""
+      }
+    ]
   }
 ];
 
@@ -2280,6 +2574,42 @@ const TPL_CFG_KEYS = {
     "studioBrand": "designerCredit"
   },
   "qasr_al_tawous": {
+    "sealInitials": "sealInitials",
+    "eyebrow": "eyebrow",
+    "name1": "groomName",
+    "name2": "brideName",
+    "subtitle": "subtitle",
+    "families": "familiesText",
+    "message": "invitationText",
+    "gratitudeText": "gratitudeText",
+    "datetime": "eventDateISO",
+    "venue": "venueName",
+    "venueAddr": "city",
+    "mapUrl": "mapUrl",
+    "storyTitle": "storyTitle",
+    "storyText": "storyText",
+    "schedule": "schedule",
+    "rules": "rules",
+    "dressCodeText": "dressCodeText",
+    "closingMessage": "closingMessage",
+    "accent": "theme.primary",
+    "goldAccent": "theme.accent",
+    "textColor": "theme.textBody",
+    "bgFile": "bgImage",
+    "photoFile": "coupleHeroImage",
+    "storyImage": "storyImage",
+    "detailsStripImage": "detailsStripImage",
+    "gallery1": "galleryImages",
+    "gallery2": "galleryImages",
+    "songUrl": "musicUrl",
+    "songFile": "musicUrl",
+    "phone": [
+      "contactPhone",
+      "whatsappNumber"
+    ],
+    "studioBrand": "designerCredit"
+  },
+  "barq_al_dhahab": {
     "sealInitials": "sealInitials",
     "eyebrow": "eyebrow",
     "name1": "groomName",

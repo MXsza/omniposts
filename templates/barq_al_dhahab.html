@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>بريق الذهب والليل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&family=Gulzar&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #F5C542;
+  --accent: #D49B1A;
+  --body: #FFFFFF;
+  --ivory: #0A0805;
+  --font-names: 'Gulzar', 'Amiri', serif;
+  --font-heading: 'Amiri', serif;
+  --font-poetic: 'Amiri', serif;
+  --font-ui: 'Cairo', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; min-height: 100%;
+  background: var(--ivory);
+  color: var(--body);
+  font-family: var(--font-ui);
+  overflow-x: hidden;
+}
+
+/* Parallax photorealistic burgundy silk fabric & roses background */
+.bg-stage {
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url('../assets/img/barq_al_dhahab/poster.webp');
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+.bg-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  pointer-events: none;
+}
+/* Light delicate vignette so real silk folds & roses shine clearly */
+.bg-scrim {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg,
+    rgba(8, 6, 4, 0.30) 0%,
+    rgba(8, 6, 4, 0.62) 22%,
+    rgba(8, 6, 4, 0.66) 78%,
+    rgba(8, 6, 4, 0.34) 100%);
+}
+
+/* Reading progress hairline */
+.progress-bar {
+  position: fixed; top: 0; right: 0; height: 2.5px; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  z-index: 60; transition: width .12s linear;
+}
+
+/* Floating photorealistic rose petals */
+.petals-layer {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden;
+}
+.petal {
+  position: absolute; top: -10vh;
+  width: 26px; opacity: 0;
+  animation: petalFall linear infinite;
+  filter: drop-shadow(0 6px 10px rgba(122,66,84,.20));
+}
+@keyframes petalFall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: .82; }
+  82% { opacity: .68; }
+  100% { transform: translate3d(var(--drift, 32px), 112vh, 0) rotate(320deg); opacity: 0; }
+}
+
+/* Locked Frosted Crystal Glass Split Curtain — 4.9s glide */
+.curtain-stage {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.curtain-stage.done { pointer-events: none; visibility: hidden; }
+.curtain-panel {
+  position: absolute; top: 0; bottom: 0; width: 50.6%;
+  background: linear-gradient(155deg, rgba(22, 18, 11, .76), rgba(14, 11, 7, .66) 50%, rgba(20, 16, 10, .80));
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  transition: transform 4.9s cubic-bezier(.16, .84, .32, 1) .28s;
+  will-change: transform;
+  box-shadow: inset 0 0 80px rgba(232, 197, 107, .09);
+}
+.curtain-left {
+  left: 0; border-right: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.curtain-right {
+  right: 0; border-left: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.curtain-stage.open .curtain-left { transform: translate3d(-104%, 0, 0); }
+.curtain-stage.open .curtain-right { transform: translate3d(104%, 0, 0); }
+
+/* Editorial Royal Naskh Monogram Medallion */
+.seal-btn {
+  position: relative; z-index: 5;
+  width: 146px; height: 146px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 88%, transparent);
+  background: radial-gradient(circle at 30% 25%, #2D2414, #141008 68%, #0A0804);
+  box-shadow:
+    0 24px 58px rgba(0,0,0,.62),
+    inset 0 0 0 7px color-mix(in srgb, var(--accent) 18%, transparent),
+    inset 0 0 0 8px color-mix(in srgb, var(--accent) 62%, transparent);
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  transition: transform .7s cubic-bezier(.22,1,.36,1), opacity .55s ease;
+  animation: sealBreath 3.6s ease-in-out infinite;
+}
+@keyframes sealBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.032); }
+}
+.seal-btn:hover { transform: scale(1.045); }
+.curtain-stage.open .seal-btn {
+  opacity: 0; transform: scale(.86); pointer-events: none; animation: none;
+}
+.seal-monogram {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: 'Amiri', serif; font-size: 36px; font-weight: 700; line-height: 1;
+  color: var(--primary); direction: rtl; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.seal-monogram b { font-weight: 700; display: inline-block; }
+.seal-monogram i {
+  display: inline-block; width: 1.2px; height: 26px;
+  background: linear-gradient(180deg, transparent, var(--accent), transparent);
+}
+.seal-sub {
+  font-family: var(--font-ui); font-size: 11px; font-weight: 500;
+  color: var(--body); opacity: .82; letter-spacing: .04em; margin-top: 2px;
+}
+
+/* Main Editorial Open Magazine Flow — Exact Locked Dimensions */
+.invite-wrap {
+  position: relative; z-index: 3;
+  max-width: 520px; margin: 0 auto;
+  padding: 64px 26px 96px;
+  text-align: center;
+}
+
+/* Calm Fade-Up Scroll Reveal (no blur) */
+.rv {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+  will-change: auto;
+}
+.rv.in {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+/* Typography & Hairlines */
+section.band { padding: 40px 4px; position: relative; }
+/* Ultra-transparent delicate glass frame for text sections ONLY (keeps hero opening & images frameless) */
+.glass-box {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(245, 197, 66, 0.28);
+  border-radius: 22px;
+  padding: 28px 22px;
+  margin: 0 auto;
+  box-shadow: none;
+}
+.band { padding: 24px 4px; position: relative; }
+.hairline-sep {
+  width: 68%; height: 1px; margin: 0 auto;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 68%, transparent), transparent);
+}
+.flourish {
+  display: block; width: 156px; height: 24px; margin: 14px auto;
+  color: var(--accent); opacity: .9;
+}
+.eyebrow {
+  font-family: var(--font-heading);
+  font-size: 22px; color: var(--primary);
+  margin-bottom: 16px; line-height: 1.5;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.hero-names {
+  font-family: var(--font-names);
+  font-size: clamp(38px, 10vw, 54px);
+  font-weight: 700; line-height: 2.05;
+  color: var(--primary);
+  margin: 4px 0 6px;
+  text-shadow: 0 0 10px rgba(255, 200, 56, 0.78), 0 0 26px rgba(212, 155, 26, 0.56), 0 3px 10px rgba(0, 0, 0, 0.92);
+}
+.hero-amp {
+  font-family: 'Amiri', serif; font-style: italic;
+  font-size: 30px; color: var(--accent);
+  display: inline-block; margin: 0 12px;
+}
+.subtitle {
+  font-family: var(--font-poetic);
+  font-size: 21px; line-height: 1.65;
+  color: var(--body); margin-top: 6px; font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88), 0 0 2px rgba(0, 0, 0, 0.95);
+}
+.sec-heading {
+  font-family: var(--font-heading);
+  font-size: 30px; font-weight: 700;
+  color: var(--primary); margin-bottom: 10px;
+  text-shadow: 0 0 8px rgba(255, 198, 52, 0.72), 0 0 20px rgba(212, 155, 26, 0.52), 0 2px 6px rgba(0, 0, 0, 0.90);
+}
+.poetic-copy {
+  font-family: var(--font-poetic);
+  font-size: 20px; line-height: 1.85;
+  color: var(--body); max-width: 420px; margin: 0 auto; font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88), 0 0 2px rgba(0, 0, 0, 0.95);
+}
+.meta-small {
+  font-size: 14px; color: var(--body); opacity: 1; line-height: 1.75; font-weight: 500; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88), 0 0 2px rgba(0, 0, 0, 0.95);
+}
+
+/* =========================================================================
+   UNIQUE PHOTO FRAME FOR THIS TEMPLATE ONLY:
+   Royal Ornate Double-Ring Oval Cameo Frame with Gold Diamond Accents
+   ========================================================================= */
+.cameo-wrap {
+  position: relative;
+  display: inline-block;
+  margin: 22px auto 14px;
+  padding: 11px;
+  border-radius: 50% / 44%;
+  border: 1.4px solid color-mix(in srgb, var(--accent) 82%, transparent);
+  box-shadow:
+    0 24px 52px rgba(0,0,0,.46),
+    inset 0 0 0 1px rgba(255,235,200,.22);
+}
+.cameo-wrap::before,
+.cameo-wrap::after {
+  content: "◆";
+  position: absolute; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: var(--accent);
+  background: var(--ivory); padding: 0 7px; line-height: 1;
+  border-radius: 99px;
+}
+.cameo-wrap::before { top: -6px; }
+.cameo-wrap::after { bottom: -6px; }
+.cameo-photo {
+  display: block;
+  width: 268px; height: 342px;
+  max-width: 72vw;
+  object-fit: cover;
+  border-radius: 50% / 44%;
+  border: 1.5px solid color-mix(in srgb, var(--primary) 65%, transparent);
+}
+.cameo-strip-wrap {
+  position: relative;
+  display: inline-block;
+  margin: 18px auto 6px;
+  padding: 9px;
+  border-radius: 120px;
+  border: 1.2px solid color-mix(in srgb, var(--accent) 78%, transparent);
+  box-shadow: 0 16px 36px rgba(122,66,84,.15);
+}
+.cameo-strip {
+  display: block;
+  width: 340px; max-width: 82vw; height: 196px;
+  object-fit: cover;
+  border-radius: 110px;
+}
+
+/* Save The Date */
+.std-date {
+  font-family: var(--font-heading);
+  font-size: 28px; font-weight: 700; color: var(--primary); margin: 6px 0; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.std-time { font-size: 15px; font-weight: 500; color: var(--body); margin-bottom: 14px; }
+.action-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1.2px solid color-mix(in srgb, var(--primary) 68%, transparent);
+  background: transparent;
+  color: var(--primary);
+  text-shadow: none;
+  box-shadow: none;
+  padding: 10px 24px; border-radius: 999px;
+  font-family: var(--font-ui); font-size: 13.5px; font-weight: 500;
+  text-decoration: none; cursor: pointer;
+  transition: transform .25s ease, background .25s ease;
+  margin-top: 8px;
+}
+.action-pill:hover { transform: translateY(-2px); }
+.action-pill.solid {
+  background: linear-gradient(135deg, #FFE066 0%, #F5C542 48%, #C98E10 100%); color: #0A0805; border-color: #F5C542; font-weight: 800; box-shadow: 0 0 18px rgba(245, 197, 66, 0.45); text-shadow: none;
+}
+
+/* Countdown */
+.cd-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+.cd-unit {
+  padding: 14px 4px;
+  border-bottom: 1.2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.cd-num { font-family: var(--font-ui); font-size: 28px; font-weight: 700; color: var(--primary); display: block; line-height: 1.1; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); }
+.cd-lbl { font-size: 12.5px; color: var(--body); opacity: 1; margin-top: 5px; display: block; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88), 0 0 2px rgba(0, 0, 0, 0.95); }
+
+/* Open Timeline */
+.tl-list {
+  margin: 18px auto 0; max-width: 390px;
+  border-right: 1px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  padding-right: 20px; text-align: right;
+}
+.tl-item { position: relative; padding: 11px 0 15px; }
+.tl-item::before {
+  content: ""; position: absolute; right: -25px; top: 18px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.tl-time { font-size: 13.5px; font-weight: 700; color: var(--primary); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); }
+.tl-title { font-family: var(--font-poetic); font-size: 20px; color: var(--body); line-height: 1.5; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88), 0 0 2px rgba(0, 0, 0, 0.95); }
+
+/* Dress Code Swatches */
+.swatch-row { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.swatch {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  box-shadow: 0 6px 16px rgba(0,0,0,.3);
+}
+
+/* Rules & Wishes */
+.rules-list { list-style: none; max-width: 380px; margin: 12px auto 0; }
+.rules-list li {
+  font-family: var(--font-poetic); font-size: 19px; color: var(--body); font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88), 0 0 2px rgba(0, 0, 0, 0.95);
+  padding: 8px 0; border-bottom: 1px dashed rgba(226,195,145,.28);
+}
+.rules-list li:last-child { border-bottom: 0; }
+.wish-item {
+  max-width: 390px; margin: 14px auto 0; padding: 12px 10px;
+  border-bottom: 1px solid rgba(226,195,145,.25);
+}
+.wish-text { font-family: var(--font-poetic); font-size: 20px; color: var(--body); line-height: 1.6; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88), 0 0 2px rgba(0, 0, 0, 0.95); }
+.wish-name { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+
+/* Calendar Grid — exact Qasr Crystal layout adapted for Burgundy Silk */
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+  margin: 14px auto 14px; max-width: 320px; font-size: 13px;
+}
+.cal-dow {
+  font-weight: 600; color: var(--primary); padding-bottom: 4px; font-size: 12px;
+}
+.cal-day {
+  padding: 6px 0; border-radius: 50%; color: var(--body); line-height: 1.4;
+}
+.cal-day.mark {
+  background: var(--primary); color: #0A0805; font-weight: 800;
+  box-shadow: 0 8px 18px -6px rgba(226, 195, 145, .6);
+}
+.cal-day.mark::after {
+  content: "♥"; font-size: 8px; margin-inline-start: 2px; color: #0A0805;
+}
+
+/* Editorial RSVP Fields — exact Qasr Crystal structure with crisp light-on-burgundy contrast */
+.field {
+  display: flex; flex-direction: column; gap: 4px;
+  margin-bottom: 11px; text-align: start;
+}
+.field span {
+  font-size: 13px; font-weight: 700; color: var(--primary); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.field input, .field select, .field textarea {
+  border: 1px solid rgba(245, 197, 66, 0.48);
+  border-radius: 11px; padding: 11px 13px;
+  background: transparent; font-size: 14.5px;
+  color: #FFFFFF; font-family: var(--font-ui); font-weight: 500;
+  width: 100%; outline: none;
+  box-shadow: none;
+}
+.field input::placeholder, .field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+}
+.field option { background: #120E08; color: #FFFFFF; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-bottom-color: var(--primary);
+}
+.rsvp-note {
+  margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+  font-size: 13.5px; color: var(--primary); font-weight: 500;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: rgba(10, 8, 5, 0.24);
+  text-align: center;
+}
+.toast-msg {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #120E08; color: #FFFFFF;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  padding: 10px 20px; border-radius: 999px; font-size: 13px;
+  z-index: 260; box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  transition: opacity .25s ease;
+}
+.toast-msg.hidden { opacity: 0; pointer-events: none; }
+
+/* RSVP Form */
+.rsvp-form {
+  max-width: 390px; margin: 16px auto 0;
+  display: flex; flex-direction: column; gap: 12px; text-align: right;
+}
+.rsvp-form input, .rsvp-form select, .rsvp-form textarea {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(245, 197, 66, 0.48); background: transparent; box-shadow: none;
+  color: var(--body); font-family: var(--font-ui); font-size: 14px; outline: none;
+}
+.rsvp-form input::placeholder, .rsvp-form textarea::placeholder { color: rgba(255, 255, 255, 0.72); }
+.rsvp-form option { background: #120E08; color: #FFFFFF; }
+.rsvp-form input:focus, .rsvp-form textarea:focus { border-color: var(--primary); }
+.rsvp-ok {
+  margin-top: 10px; padding: 12px; border-radius: 12px;
+  font-size: 13.5px; color: var(--primary); font-weight: 500;
+  border: 1px solid rgba(245, 197, 66, 0.62);
+  background: rgba(10, 8, 5, 0.24);
+}
+
+/* Final Closing Blessing */
+.closing-msg {
+  font-family: var(--font-names); font-size: 24px;
+  color: var(--primary); line-height: 1.85; margin-top: 6px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.designer-credit { margin-top: 22px; font-size: 12px; color: var(--body); opacity: .7; }
+
+/* Subtle Floating Music Toggle */
+.bottom-bar {
+  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+  width: min(396px, calc(100vw - 20px)); z-index: 50;
+  background: rgba(10, 8, 5, 0.92);
+  border: 1px solid color-mix(in srgb, var(--accent) 52%, rgba(255,255,255,.18));
+  border-radius: 999px; display: flex; justify-content: space-around; padding: 8px 6px;
+  box-shadow: 0 16px 34px rgba(0,0,0,.38);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.bottom-bar button {
+  background: none; border: 0; color: #FFF6E8;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-family: var(--font-ui); font-size: 10.5px; font-weight: 500;
+  cursor: pointer; padding: 4px 10px; opacity: .92; transition: opacity .2s, transform .2s;
+}
+.bottom-bar button:hover { opacity: 1; transform: translateY(-1px); }
+.bottom-bar button svg { color: var(--accent); }
+.invite-wrap { padding-bottom: 112px; }
+.music-fab { display: none; }
+
+/* Designer & Stats Mode Drawer (ONLY shown via ?mode=designer or ?mode=stats) */
+.mode-panel {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(15,8,12,.72); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.mode-panel.show { display: flex; }
+.mode-card {
+  width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  background: #FFFDFB; color: #262022; border-radius: 20px; padding: 22px;
+  font-family: var(--font-ui); text-align: right;
+}
+.mode-card h2 { font-size: 18px; color: #E8C56B; margin-bottom: 14px; }
+.m-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 11px; font-size: 12.5px; }
+.m-field input, .m-field textarea {
+  padding: 9px 11px; border: 1px solid #DDD; border-radius: 9px; font-family: inherit;
+}
+.m-btn {
+  border: 0; background: #C9A243; color: #fff; padding: 10px 18px;
+  border-radius: 999px; font-family: inherit; font-weight: 700; cursor: pointer;
+}
+
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.gallery-grid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;border:1.2px solid color-mix(in srgb,var(--accent) 58%,transparent);box-shadow:0 14px 32px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<div class="bg-stage" id="bgStage"><video class="bg-video" id="bgVideo" autoplay loop muted playsinline preload="auto" poster="../assets/img/barq_al_dhahab/poster.webp"><source src="../assets/img/barq_al_dhahab/bg.mp4" type="video/mp4"></video></div>
+<div class="bg-scrim"></div>
+<div class="progress-bar" id="progressBar"></div>
+<div class="petals-layer" id="petalsLayer"></div>
+
+<!-- Frosted Crystal Glass Split Curtain -->
+<div class="curtain-stage" id="curtainStage">
+  <div class="curtain-panel curtain-left"></div>
+  <div class="curtain-panel curtain-right"></div>
+  <button type="button" class="seal-btn" id="openBtn" aria-label="فتح الدعوة">
+    <span class="seal-monogram" id="sealMonogram"></span>
+    <span class="seal-sub">اضغط للفتح</span>
+  </button>
+</div>
+
+
+<main class="invite-wrap" id="inviteRoot"></main>
+<nav class="bottom-bar" id="bottomBar" aria-label="أزرار سريعة">
+  <button type="button" id="bbContact"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>تواصل</span></button>
+  <button type="button" id="bbMusic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span id="musicLbl">موسيقى</span></button>
+  <button type="button" id="bbLoc"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>الموقع</span></button>
+  <button type="button" id="bbRsvp"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>تأكيد الحضور</span></button>
+</nav>
+
+<div class="toast-msg hidden" id="toastMsg"></div>
+<div class="mode-panel" id="modePanel"><div class="mode-card" id="modeCard"></div></div>
+
+<script>
+window.INVITE_CONFIG = {
+  "templateId": "barq_al_dhahab",
+  "templateName": "بريق الذهب والليل",
+  "designerCredit": "",
+  "theme": {
+    "primary": "#F5C542",
+    "accent": "#D49B1A",
+    "textBody": "#FFFFFF",
+    "ivory": "#0A0805",
+    "namesFont": "Gulzar",
+    "headingFont": "Amiri",
+    "poeticFont": "Amiri",
+    "uiFont": "Cairo"
+  },
+  "sealInitials": "آ · س",
+  "eyebrow": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+  "groomName": "آدم",
+  "brideName": "سلمى",
+  "subtitle": "يتشرفان بدعوتكم لمشاركتهما أجمل ليالي العمر",
+  "familiesText": "عائلتا الأستاذ طارق عبد العزيز والأستاذ محمود راضي",
+  "invitationText": "في أمسية يتلألأ فيها بريق الذهب ويعمها النور والسرور، يسعدنا تشريفكم لمشاركتنا فرحتنا الكبرى وبداية حياتنا الجديدة.",
+  "gratitudeText": "بكل الحب والتقدير، حضوركم الكريم يُكمّل فرحتنا.",
+  "eventDateISO": "2027-07-02T20:30",
+  "displayDateAr": "الجمعة ٢ يوليو ٢٠٢٧",
+  "displayTimeAr": "٨:٣٠ مساءً",
+  "venueName": "قاعة البلازا الكبرى — فندق سانت ريجيس",
+  "city": "القاهرة — كورنيش النيل",
+  "mapUrl": "",
+  "storyTitle": "حكايتنا",
+  "storyText": "تلاقت قلوبنا على المودة والصدق، واليوم نكتب معاً أجمل فصل في قصة العمر وسط من نحب.",
+  "contactPhone": "",
+  "whatsappNumber": "",
+  "bgImage": "../assets/img/barq_al_dhahab/poster.webp",
+  "bgVideo": "../assets/img/barq_al_dhahab/bg.mp4",
+  "coupleHeroImage": "../assets/img/barq_al_dhahab/couple-hero.webp",
+  "storyImage": "../assets/img/barq_al_dhahab/gallery-rings.webp",
+  "detailsStripImage": "../assets/img/barq_al_dhahab/details-table.webp",
+  "galleryImages": [
+    "../assets/img/barq_al_dhahab/gallery-cake.webp",
+    "../assets/img/barq_al_dhahab/gallery-rings.webp"
+  ],
+  "musicUrl": "",
+  "closingMessage": "اللهم بارك لهما وبارك عليهما واجمع بينهما في خير",
+  "sections": {
+    "families": true,
+    "story": true,
+    "saveTheDate": true,
+    "countdown": true,
+    "schedule": true,
+    "rules": true,
+    "dressCode": true,
+    "detailsStrip": true,
+    "wishes": true,
+    "rsvp": true
+  },
+  "schedule": [
+    {
+      "time": "٨:٣٠ م",
+      "title": "استقبال الضيوف والضيافة الترحيبية"
+    },
+    {
+      "time": "٩:١٥ م",
+      "title": "زفة العروسين ودخول القاعة"
+    },
+    {
+      "time": "١٠:٠٠ م",
+      "title": "التهاني والصور التذكارية"
+    },
+    {
+      "time": "١٠:٤٥ م",
+      "title": "العشاء الفاخر وتقطيع التورتة"
+    }
+  ],
+  "rules": [
+    "الدعوة خاصة وتشرفنا بمشاركتكم الكريمة",
+    "نرجو التكرم بالحضور في موعد بدء الزفة",
+    "لراحة الجميع، نرجو عدم اصطحاب الأطفال"
+  ],
+  "dressCodeText": "إطلالة رسمية فاخرة بدرجات الأسود والذهبي والشمبانيا والعاجي (Black Tie).",
+  "dressCodeColors": [
+    "#0A0805",
+    "#F5C542",
+    "#D49B1A",
+    "#FFFFFF"
+  ],
+  "wishes": [
+    {
+      "name": "عائلة العروسين",
+      "text": "بارك الله لكما وبارك عليكما وجمع بينكما في خير وسعادة دائمة."
+    }
+  ]
+};
+</script>
+<script>
+const STORAGE_CFG = "omni_barq_al_dhahab_cfg_v1";
+const STORAGE_RSVP = "omni_barq_al_dhahab_rsvp_v1";
+const PETAL_SRC = "../assets/img/barq_al_dhahab/rose-petal.webp";
+const FLOURISH = `<svg class="flourish" viewBox="0 0 160 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 12 H58 M102 12 H152"/><path d="M68 12 L80 4 L92 12 L80 20 Z" fill="currentColor" fill-opacity=".22"/><circle cx="80" cy="12" r="2.2" fill="currentColor"/></svg>`;
+const _baseCfg = window.INVITE_CONFIG || {};
+const _savedCfg = JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}");
+let cfg = Object.assign({}, _baseCfg, _savedCfg, {
+  theme: Object.assign({}, _baseCfg.theme || {}, _savedCfg.theme || {}),
+  sections: Object.assign({}, _baseCfg.sections || {}, _savedCfg.sections || {})
+});
+let rsvps = JSON.parse(localStorage.getItem(STORAGE_RSVP) || "[]");
+let opened = false, audio = null, cdTimer = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function applyTheme() {
+  const th = cfg.theme || {};
+  const r = document.documentElement.style;
+  if (th.primary) r.setProperty('--primary', th.primary);
+  if (th.accent) r.setProperty('--accent', th.accent);
+  if (th.textBody) r.setProperty('--body', th.textBody);
+  if (th.ivory) r.setProperty('--ivory', th.ivory);
+  if (th.namesFont) r.setProperty('--font-names', `'${th.namesFont}', 'Amiri', serif`);
+  if (th.headingFont) r.setProperty('--font-heading', `'${th.headingFont}', serif`);
+  if (th.poeticFont) r.setProperty('--font-poetic', `'${th.poeticFont}', serif`);
+  if (th.uiFont) r.setProperty('--font-ui', `'${th.uiFont}', sans-serif`);
+  if (cfg.bgImage) {
+    $('bgStage').style.backgroundImage = `url('${cfg.bgImage}')`;
+    const _bv = $('bgVideo');
+    if (_bv) {
+      const isDefaultBg = String(cfg.bgImage).includes('poster.webp') || (window.INVITE_CONFIG && cfg.bgImage === window.INVITE_CONFIG.bgImage);
+      _bv.style.display = isDefaultBg ? '' : 'none';
+    }
+  }
+}
+
+function renderMonogram() {
+  const raw = String(cfg.sealInitials || "").trim();
+  let parts = raw.split(/[·&|\/\-]+/).map(s => s.trim()).filter(Boolean);
+  if (!parts.length) {
+    const a = (cfg.groomName || "").trim()[0] || "";
+    const b = (cfg.brideName || "").trim()[0] || "";
+    parts = [a, b].filter(Boolean);
+  }
+  if (parts.length >= 2) {
+    $('sealMonogram').innerHTML = `<b>${esc(parts[0])}</b><i></i><b>${esc(parts[1])}</b>`;
+  } else {
+    $('sealMonogram').innerHTML = `<b>${esc(parts[0] || "✦")}</b>`;
+  }
+}
+
+function spawnPetals() {
+  const layer = $('petalsLayer');
+  layer.innerHTML = '';
+  for (let i = 0; i < 14; i++) {
+    const img = document.createElement('img');
+    img.src = PETAL_SRC;
+    img.alt = '';
+    img.className = 'petal';
+    img.style.left = ((i * 7.4) % 98) + '%';
+    img.style.width = (18 + (i % 4) * 6) + 'px';
+    img.style.animationDuration = (11 + (i % 5) * 2.6) + 's';
+    img.style.animationDelay = (i * 0.9) + 's';
+    img.style.setProperty('--drift', ((i % 2 ? 1 : -1) * (20 + (i % 3) * 18)) + 'px');
+    layer.appendChild(img);
+  }
+}
+
+function buildSections() {
+  const s = cfg.sections || {};
+  const hasName2 = !!(cfg.brideName && String(cfg.brideName).trim());
+  const namesHtml = hasName2
+    ? `${esc(cfg.groomName)}<span class="hero-amp">&amp;</span>${esc(cfg.brideName)}`
+    : `${esc(cfg.groomName)}`;
+
+  const blocks = [];
+
+  // 1. Hero Opening — COMPLETELY FRAMELESS (البسملة + الصورة + الاسم + سطر البداية)
+  blocks.push(`
+    <section class="band" id="secHero" style="padding-top:18px">
+      ${cfg.eyebrow ? `<div class="eyebrow rv" style="--d:60ms">${esc(cfg.eyebrow)}</div>` : ''}
+      <div class="rv" style="--d:130ms">${FLOURISH}</div>
+      <h1 class="hero-names rv" style="--d:210ms">${namesHtml}</h1>
+      ${cfg.subtitle ? `<p class="subtitle rv" style="--d:300ms">${esc(cfg.subtitle)}</p>` : ''}
+      ${(cfg.displayDateAr || cfg.displayTimeAr) ? `<div class="meta-small rv" style="--d:380ms;margin-top:8px;margin-bottom:6px;font-weight:500">${esc(cfg.displayDateAr)}${(cfg.displayDateAr && cfg.displayTimeAr) ? ' · ' : ''}${esc(cfg.displayTimeAr)}</div>` : ''}
+      ${cfg.coupleHeroImage ? `<div class="cameo-wrap rv" style="--d:460ms"><img class="cameo-photo" src="${esc(cfg.coupleHeroImage)}" alt=""></div>` : ''}
+    </section>`);
+
+  // 2. عائلتا العروسين (ultra-transparent glass frame)
+  if (s.families !== false && cfg.familiesText) {
+    blocks.push(`
+    <section class="band" id="secFamilies">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">عائلتا العروسين</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <p class="meta-small rv" style="--d:250ms;font-weight:600;color:var(--primary);font-size:15px">${esc(cfg.familiesText)}</p>
+      </div>
+    </section>`);
+  }
+
+  // 3. دعوة من القلب (ultra-transparent glass frame)
+  if (cfg.invitationText || cfg.gratitudeText) {
+    blocks.push(`
+    <section class="band" id="secInvite">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">دعوة من القلب</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.invitationText ? `<p class="poetic-copy rv" style="--d:250ms">${esc(cfg.invitationText)}</p>` : ''}
+        ${cfg.gratitudeText ? `<p class="meta-small rv" style="--d:340ms;margin-top:12px">${esc(cfg.gratitudeText)}</p>` : ''}
+      </div>
+    </section>`);
+  }
+
+  // 4. الحكاية (text inside ultra-transparent glass frame; story photo FRAMELESS outside)
+  if (s.story !== false && (cfg.storyTitle || cfg.storyText || cfg.storyImage)) {
+    blocks.push(`
+    <section class="band" id="secStory">
+      ${(cfg.storyTitle || cfg.storyText) ? `
+      <div class="glass-box rv" style="--d:50ms">
+        ${cfg.storyTitle ? `<h2 class="sec-heading rv" style="--d:120ms">${esc(cfg.storyTitle)}</h2>` : ''}
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.storyText ? `<p class="poetic-copy rv" style="--d:250ms">${esc(cfg.storyText)}</p>` : ''}
+      </div>` : ''}
+      ${cfg.storyImage ? `<div class="cameo-wrap rv" style="--d:340ms;margin-top:22px"><img class="cameo-photo" src="${esc(cfg.storyImage)}" alt=""></div>` : ''}
+    </section>`);
+  }
+
+  // 5. مكان الحفل (ultra-transparent glass frame)
+  if (s.saveTheDate !== false && (cfg.venueName || cfg.city || cfg.mapUrl)) {
+    const mapHref = cfg.mapUrl ? esc(cfg.mapUrl) : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([cfg.venueName, cfg.city].filter(Boolean).join(' '))}`;
+    const mapBtn = `<a class="action-pill rv" style="--d:340ms" href="${mapHref}" target="_blank" rel="noopener">📍 فتح الموقع على الخريطة</a>`;
+    blocks.push(`
+    <section class="band" id="secVenue">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">مكان الحفل</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.venueName ? `<div class="meta-small rv" style="--d:240ms;font-weight:600;font-size:15.5px;color:var(--primary)">${esc(cfg.venueName)}</div>` : ''}
+        ${cfg.city ? `<div class="meta-small rv" style="--d:290ms;margin-top:4px">${esc(cfg.city)}</div>` : ''}
+        ${mapBtn}
+      </div>
+    </section>`);
+  }
+
+  // 6. احفظ الموعد (مطابق لقصر الكريستال والورود: التاريخ + الوقت + التقويم الشهري + زر حفظ الموعد)
+  if (s.saveTheDate !== false && (cfg.displayDateAr || cfg.displayTimeAr || cfg.eventDateISO)) {
+    const _rawDt = cfg.eventDateISO ? new Date(cfg.eventDateISO) : null;
+    const _dt = (_rawDt && !isNaN(_rawDt.getTime())) ? _rawDt : new Date('2027-02-14T20:00:00');
+    const _yr = _dt.getFullYear(), _mo = _dt.getMonth(), _day = _dt.getDate();
+    const _firstDow = new Date(_yr, _mo, 1).getDay();
+    const _daysInMonth = new Date(_yr, _mo + 1, 0).getDate();
+    const _dows = ['ح','ن','ث','ر','خ','ج','س'];
+    let _calCells = _dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+    for (let i = 0; i < _firstDow; i++) _calCells += '<div></div>';
+    for (let d = 1; d <= _daysInMonth; d++) _calCells += `<div class="cal-day ${d===_day?'mark':''}">${d}</div>`;
+
+    blocks.push(`
+    <section class="band" id="secDate">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">احفظ الموعد</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.displayDateAr ? `<div class="std-date rv" style="--d:240ms">${esc(cfg.displayDateAr)}</div>` : ''}
+        ${cfg.displayTimeAr ? `<div class="std-time rv" style="--d:290ms">${esc(cfg.displayTimeAr)}</div>` : ''}
+        <div class="cal-grid rv" style="--d:340ms">${_calCells}</div>
+        <div class="rv" style="--d:400ms"><button type="button" class="action-pill solid" onclick="saveEventDate()">احفظ الموعد</button></div>
+      </div>
+    </section>`);
+  }
+
+  // 7. العد التنازلي للفرح (ultra-transparent glass frame)
+  if (s.countdown !== false && cfg.eventDateISO) {
+    blocks.push(`
+    <section class="band" id="secCountdown">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">العد التنازلي للفرح</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <div class="cd-row">
+          <div class="cd-unit rv" style="--d:220ms"><strong class="cd-num" id="cdD">00</strong><span class="cd-lbl">يوم</span></div>
+          <div class="cd-unit rv" style="--d:300ms"><strong class="cd-num" id="cdH">00</strong><span class="cd-lbl">ساعة</span></div>
+          <div class="cd-unit rv" style="--d:380ms"><strong class="cd-num" id="cdM">00</strong><span class="cd-lbl">دقيقة</span></div>
+          <div class="cd-unit rv" style="--d:460ms"><strong class="cd-num" id="cdS">00</strong><span class="cd-lbl">ثانية</span></div>
+        </div>
+      </div>
+    </section>`);
+  }
+
+  // 8. برنامج السهرة (ultra-transparent glass frame)
+  if (s.schedule !== false && Array.isArray(cfg.schedule) && cfg.schedule.length) {
+    const items = cfg.schedule.map((it, idx) => `
+      <div class="tl-item rv" style="--d:${200 + idx * 120}ms">
+        ${it.time ? `<div class="tl-time">${esc(it.time)}</div>` : ''}
+        <div class="tl-title">${esc(it.title)}</div>
+      </div>`).join('');
+    blocks.push(`
+    <section class="band" id="secSchedule">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">برنامج السهرة</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <div class="tl-list">${items}</div>
+      </div>
+    </section>`);
+  }
+
+  // 9. تفاصيل الحضور (ultra-transparent glass frame)
+  if (s.rules !== false && Array.isArray(cfg.rules) && cfg.rules.length) {
+    blocks.push(`
+    <section class="band" id="secRules">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">تفاصيل الحضور</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <ul class="rules-list">
+          ${cfg.rules.map((r, i) => `<li class="rv" style="--d:${220 + i * 110}ms">${esc(r)}</li>`).join('')}
+        </ul>
+      </div>
+    </section>`);
+  }
+
+  // 10. ألوان الإطلالة (ultra-transparent glass frame)
+  if (s.dressCode !== false && (cfg.dressCodeText || (cfg.dressCodeColors || []).length)) {
+    const sw = (cfg.dressCodeColors || []).map((c, i) =>
+      `<span class="swatch rv" style="--d:${280 + i * 90}ms;background:${esc(c)}"></span>`).join('');
+    blocks.push(`
+    <section class="band" id="secDress">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">ألوان الإطلالة</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.dressCodeText ? `<p class="poetic-copy rv" style="--d:240ms">${esc(cfg.dressCodeText)}</p>` : ''}
+        ${sw ? `<div class="swatch-row">${sw}</div>` : ''}
+      </div>
+    </section>`);
+  }
+
+  // 11. الجاليري / صور التفاصيل — FRAMELESS IMAGES (NO glass box!)
+  const gal = Array.isArray(cfg.galleryImages) ? cfg.galleryImages.filter(Boolean) : [];
+  if (cfg.detailsStripImage && !gal.includes(cfg.detailsStripImage)) gal.unshift(cfg.detailsStripImage);
+  if (s.detailsStrip !== false && gal.length) {
+    blocks.push(`
+    <section class="band" id="secGallery">
+      ${gal.map((src, i) => `<div class="cameo-strip-wrap rv" style="--d:${100 + i * 140}ms"><img class="cameo-strip" src="${esc(src)}" alt=""></div>`).join('')}
+    </section>`);
+  }
+
+  // 12. أمنيات الأحباب (ultra-transparent glass frame)
+  if (s.wishes !== false && Array.isArray(cfg.wishes) && cfg.wishes.length) {
+    blocks.push(`
+    <section class="band" id="secWishes">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">أمنيات الأحباب</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        ${cfg.wishes.map((w, i) => `
+          <div class="wish-item rv" style="--d:${220 + i * 130}ms">
+            <p class="wish-text">«${esc(w.text)}»</p>
+            <div class="wish-name">${esc(w.name)}</div>
+          </div>`).join('')}
+      </div>
+    </section>`);
+  }
+
+  // 13. تأكيد الحضور (ultra-transparent glass frame)
+  if (s.rsvp !== false) {
+    blocks.push(`
+    <section class="band" id="secRsvp">
+      <div class="glass-box rv" style="--d:50ms">
+        <h2 class="sec-heading rv" style="--d:120ms">تأكيد الحضور</h2>
+        <div class="rv" style="--d:180ms">${FLOURISH}</div>
+        <form class="rsvp-form rv" style="--d:240ms;max-width:350px;margin:14px auto 0" id="rsvpForm">
+          <label class="field"><span>الاسم الكامل</span><input id="rName" required placeholder="اكتب اسمك الكريم"></label>
+          <label class="field"><span>رقم الهاتف (اختياري)</span><input id="rPhone" type="tel" placeholder="01xxxxxxxxx"></label>
+          <label class="field"><span>الحالة</span><select id="rStatus" onchange="onRsvpStatusChange()">
+            <option value="yes">حاضر بإذن الله</option>
+            <option value="no">أعتذر عن الحضور</option>
+          </select></label>
+          <label class="field" id="rCountWrap"><span>عدد الأفراد</span><input id="rCount" type="number" min="1" max="15" value="1" inputmode="numeric"></label>
+          <label class="field" style="margin-top:4px"><span>أمنية للعروسين (اختياري)</span><input id="rWish" placeholder="اكتب تهنئتك هنا"></label>
+          <button type="submit" class="action-pill solid" style="margin-top:10px">إرسال التأكيد</button>
+        </form>
+        <div id="rsvpFeedback"></div>
+      </div>
+    </section>`);
+  }
+
+  // 14. الخاتمة (الرسالة الأخيرة + الأسماء + توقيع المصمم الاختياري)
+  blocks.push(`
+  <section class="band" id="secClosing">
+    <div class="glass-box rv" style="--d:50ms">
+      <div class="rv" style="--d:120ms">${FLOURISH}</div>
+      <div class="hero-names rv" style="--d:200ms;font-size:38px">${namesHtml}</div>
+      ${cfg.closingMessage ? `<p class="closing-msg rv" style="--d:280ms;font-size:21px">${esc(cfg.closingMessage)}</p>` : ''}
+      ${cfg.designerCredit ? `<div class="designer-credit rv" style="--d:360ms">${esc(cfg.designerCredit)}</div>` : ''}
+    </div>
+  </section>`);
+
+  $('inviteRoot').innerHTML = blocks.join('');
+
+  const form = $('rsvpForm');
+  if (form) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const status = $('rStatus').value;
+      const count = status === 'yes' ? Math.max(1, Math.min(15, parseInt($('rCount').value || '1', 10) || 1)) : 0;
+      const entry = {
+        name: $('rName').value.trim(),
+        phone: ($('rPhone') ? $('rPhone').value.trim() : ''),
+        status,
+        count,
+        wish: $('rWish').value.trim(),
+        at: new Date().toISOString()
+      };
+      rsvps.unshift(entry);
+      localStorage.setItem(STORAGE_RSVP, JSON.stringify(rsvps));
+      if (entry.wish) {
+        cfg.wishes = Array.isArray(cfg.wishes) ? cfg.wishes : [];
+        cfg.wishes.unshift({ name: entry.name, text: entry.wish });
+      }
+      const msg = status === 'yes'
+        ? `تم تأكيد حضورك يا ${entry.name} (${count}) — ننتظركم بكل حب!`
+        : `تم تسجيل اعتذارك يا ${entry.name} — شكراً لاهتمامك`;
+      $('rsvpFeedback').innerHTML = `<div class="rsvp-note rv in">${esc(msg)}</div>`;
+      form.reset();
+      if ($('rCount')) $('rCount').value = '1';
+      onRsvpStatusChange();
+      showToast('تم تسجيل ردك بنجاح');
+    });
+  }
+}
+
+let _toastTimer = null;
+function showToast(msg) {
+  const t = $('toastMsg');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+function onRsvpStatusChange() {
+  const st = $('rStatus');
+  const wrap = $('rCountWrap');
+  const inp = $('rCount');
+  if (!st || !wrap) return;
+  const attending = st.value === 'yes';
+  wrap.style.display = attending ? 'flex' : 'none';
+  if (inp) inp.disabled = !attending;
+}
+function saveEventDate() {
+  showToast('تم حفظ الموعد في ذاكرة الصفحة');
+}
+
+let revealObserver = null;
+function initBreathingReveal() {
+  if (revealObserver) revealObserver.disconnect();
+  const els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(el => el.classList.add('in'));
+    return;
+  }
+  revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        revealObserver.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
+  els.forEach(el => revealObserver.observe(el));
+}
+
+function startCountdown() {
+  clearInterval(cdTimer);
+  const dt = cfg.eventDateISO ? new Date(cfg.eventDateISO) : null;
+  if (!dt || isNaN(dt)) return;
+  const tick = () => {
+    const diff = Math.max(0, dt.getTime() - Date.now());
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    if ($('cdD')) $('cdD').textContent = String(d).padStart(2, '0');
+    if ($('cdH')) $('cdH').textContent = String(h).padStart(2, '0');
+    if ($('cdM')) $('cdM').textContent = String(m).padStart(2, '0');
+    if ($('cdS')) $('cdS').textContent = String(s).padStart(2, '0');
+  };
+  tick();
+  cdTimer = setInterval(tick, 1000);
+}
+
+// Ultra-slow romantic auto-scroll (28px/s) stopping immediately on user interaction
+let autoScrollActive = false, autoScrollRaf = null, lastTs = 0, scrollAccum = 0;
+function stopAutoScroll() {
+  autoScrollActive = false;
+  if (autoScrollRaf) { cancelAnimationFrame(autoScrollRaf); autoScrollRaf = null; }
+}
+function _instantScrollTo(y) {
+  try {
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  } catch (e) {
+    window.scrollTo(0, y);
+  }
+}
+function startAutoScroll() {
+  stopAutoScroll();
+  autoScrollActive = true;
+  lastTs = 0;
+  scrollAccum = window.scrollY || window.pageYOffset || 0;
+  const step = ts => {
+    if (!autoScrollActive) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(64, ts - lastTs);
+    lastTs = ts;
+    const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    const maxY = Math.max(0, docH - window.innerHeight);
+    const curY = window.scrollY || window.pageYOffset || 0;
+    if (maxY <= 2 || curY >= maxY - 2) { stopAutoScroll(); return; }
+    scrollAccum += (28 * dt) / 1000;
+    _instantScrollTo(Math.min(scrollAccum, maxY));
+    autoScrollRaf = requestAnimationFrame(step);
+  };
+  autoScrollRaf = requestAnimationFrame(step);
+}
+['touchstart','touchmove','wheel','pointerdown','mousedown','keydown'].forEach(ev =>
+  window.addEventListener(ev, stopAutoScroll, { passive: true, capture: true })
+);
+
+window.addEventListener('scroll', () => {
+  const maxY = Math.max(1, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight);
+  const pct = Math.min(100, (window.scrollY / maxY) * 100);
+  $('progressBar').style.width = pct + '%';
+  // Video background stays locked and silky full-bleed
+}, { passive: true });
+
+function setupAudio() {
+  const lbl = $('musicLbl');
+  if (cfg.musicUrl) {
+    audio = new Audio(cfg.musicUrl);
+    audio.loop = true;
+  }
+  const bbMusic = $('bbMusic');
+  if (bbMusic) {
+    bbMusic.onclick = () => {
+      if (!audio) { if (lbl) lbl.textContent = 'بلا صوت'; setTimeout(()=>{ if(lbl) lbl.textContent='موسيقى'; }, 1400); return; }
+      if (audio.paused) { audio.play().catch(()=>{}); if (lbl) lbl.textContent = 'إيقاف'; }
+      else { audio.pause(); if (lbl) lbl.textContent = 'موسيقى'; }
+    };
+  }
+  const bbContact = $('bbContact');
+  if (bbContact) {
+    bbContact.onclick = () => {
+      stopAutoScroll();
+      const num = String(cfg.whatsappNumber || cfg.contactPhone || '').replace(/\D/g, '');
+      if (num) window.open('https://wa.me/' + num, '_blank');
+      else { const el = $('secFamilies') || $('secInvite'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+    };
+  }
+  const bbLoc = $('bbLoc');
+  if (bbLoc) {
+    bbLoc.onclick = () => {
+      stopAutoScroll();
+      if (cfg.mapUrl) window.open(cfg.mapUrl, '_blank');
+      else { const el = $('secVenue') || $('secDate'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+    };
+  }
+  const bbRsvp = $('bbRsvp');
+  if (bbRsvp) {
+    bbRsvp.onclick = () => {
+      stopAutoScroll();
+      const el = $('secRsvp'); if (el) el.scrollIntoView({ behavior: 'smooth' });
+    };
+  }
+}
+
+function openInvitation() {
+  if (opened) return;
+  opened = true;
+  stopAutoScroll();
+  $('curtainStage').classList.add('open');
+  if (audio) audio.play().catch(()=>{});
+  setTimeout(() => initBreathingReveal(), 450);
+  setTimeout(() => {
+    $('curtainStage').classList.add('done');
+    startAutoScroll();
+  }, 4900);
+}
+
+function _readFileAsDataUrl(file, maxMb, cb) {
+  if (!file) return;
+  if (file.size > maxMb * 1024 * 1024) { showToast('الحجم أكبر من ' + maxMb + 'MB'); return; }
+  const r = new FileReader();
+  r.onload = () => cb(r.result);
+  r.readAsDataURL(file);
+}
+
+function checkUrlMode() {
+  const mode = new URLSearchParams(window.location.search).get('mode');
+  if (mode === 'designer') {
+    const p = $('modePanel'), c = $('modeCard');
+    const sec = cfg.sections || {};
+    const th = cfg.theme || {};
+    const schedStr = (cfg.schedule || []).map(it => (it.time ? it.time + ' - ' : '') + (it.title || '')).join('\n');
+    const rulesStr = (cfg.rules || []).join('\n');
+    const secLabels = {
+      families: 'عائلتا العروسين',
+      story: 'الحكاية',
+      saveTheDate: 'المكان واحفظ الموعد',
+      countdown: 'العد التنازلي',
+      schedule: 'برنامج السهرة',
+      rules: 'تفاصيل الحضور',
+      dressCode: 'ألوان الإطلالة',
+      detailsStrip: 'الجاليري والصور',
+      wishes: 'أمنيات الأحباب',
+      rsvp: 'تأكيد الحضور (RSVP)'
+    };
+    const secChecks = Object.entries(secLabels).map(([k, lbl]) =>
+      `<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#F7F2EB;padding:6px 10px;border-radius:999px;cursor:pointer">
+        <input type="checkbox" class="ed-sec-chk" data-sec="${k}" ${sec[k] !== false ? 'checked' : ''}> ${lbl}
+      </label>`
+    ).join('');
+
+    c.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+        <h2 style="margin:0">محرّر المصمم — بريق الذهب والليل</h2>
+        <button type="button" id="edClose" style="border:1px solid #DDD;background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font-family:inherit">إغلاق</button>
+      </div>
+
+      <details open style="margin-bottom:12px;border:1px solid #EAE2D7;border-radius:12px;padding:10px 12px">
+        <summary style="cursor:pointer;font-weight:700;margin-bottom:8px">البيانات الأساسية</summary>
+        <div class="m-field"><label>حروف ميدالية الفتح</label><input id="edSeal" value="${esc(cfg.sealInitials)}" placeholder="مثال: آ · س"></div>
+        <div class="m-field"><label>البسملة / العنوان العلوي</label><input id="edEyebrow" value="${esc(cfg.eyebrow)}"></div>
+        <div class="m-field"><label>اسم العريس</label><input id="edN1" value="${esc(cfg.groomName)}"></div>
+        <div class="m-field"><label>اسم العروسة</label><input id="edN2" value="${esc(cfg.brideName)}"></div>
+        <div class="m-field"><label>العبارة أسفل الأسماء</label><input id="edSub" value="${esc(cfg.subtitle)}"></div>
+        <div class="m-field"><label>عائلتا العروسين</label><input id="edFam" value="${esc(cfg.familiesText)}"></div>
+        <div class="m-field"><label>نص الدعوة الرئيسي</label><textarea id="edMsg" rows="3">${esc(cfg.invitationText)}</textarea></div>
+        <div class="m-field"><label>عبارة الترحيب والامتنان</label><input id="edGrat" value="${esc(cfg.gratitudeText)}"></div>
+      </details>
+
+      <details style="margin-bottom:12px;border:1px solid #EAE2D7;border-radius:12px;padding:10px 12px">
+        <summary style="cursor:pointer;font-weight:700;margin-bottom:8px">الموعد والمكان والتواصل</summary>
+        <div class="m-field"><label>تاريخ ووقت الحفل (للعداد والتقويم)</label><input id="edIso" type="datetime-local" value="${esc(cfg.eventDateISO)}"></div>
+        <div class="m-field"><label>التاريخ بالعربي (للعرض)</label><input id="edDateAr" value="${esc(cfg.displayDateAr)}"></div>
+        <div class="m-field"><label>الوقت بالعربي (للعرض)</label><input id="edTimeAr" value="${esc(cfg.displayTimeAr)}"></div>
+        <div class="m-field"><label>القاعة / المكان</label><input id="edVenue" value="${esc(cfg.venueName)}"></div>
+        <div class="m-field"><label>المدينة والعنوان</label><input id="edCity" value="${esc(cfg.city)}"></div>
+        <div class="m-field"><label>رابط اللوكيشن (Google Maps)</label><input id="edMap" type="url" placeholder="https://maps.google.com/..." value="${esc(cfg.mapUrl)}"></div>
+        <div class="m-field"><label>رقم الهاتف / الواتساب</label><input id="edPhone" type="tel" value="${esc(cfg.whatsappNumber || cfg.contactPhone)}"></div>
+      </details>
+
+      <details style="margin-bottom:12px;border:1px solid #EAE2D7;border-radius:12px;padding:10px 12px">
+        <summary style="cursor:pointer;font-weight:700;margin-bottom:8px">الحكاية والبرنامج والتفاصيل</summary>
+        <div class="m-field"><label>عنوان الحكاية</label><input id="edStoryTitle" value="${esc(cfg.storyTitle)}"></div>
+        <div class="m-field"><label>نص الحكاية</label><textarea id="edStoryText" rows="2">${esc(cfg.storyText)}</textarea></div>
+        <div class="m-field"><label>برنامج السهرة (سطر لكل فقرة: الوقت - العنوان)</label><textarea id="edSchedule" rows="4">${esc(schedStr)}</textarea></div>
+        <div class="m-field"><label>تفاصيل الحضور (سطر لكل ملاحظة)</label><textarea id="edRules" rows="3">${esc(rulesStr)}</textarea></div>
+        <div class="m-field"><label>إرشادات الإطلالة (Dress Code)</label><input id="edDress" value="${esc(cfg.dressCodeText)}"></div>
+        <div class="m-field"><label>الرسالة الختامية</label><input id="edClosing" value="${esc(cfg.closingMessage)}"></div>
+        <div class="m-field"><label>توقيع المصمم (أسفل الدعوة — اتركه فارغاً لإخفائه)</label><input id="edCredit" value="${esc(cfg.designerCredit)}"></div>
+      </details>
+
+      <details style="margin-bottom:12px;border:1px solid #EAE2D7;border-radius:12px;padding:10px 12px">
+        <summary style="cursor:pointer;font-weight:700;margin-bottom:8px">الألوان والصور والأغنية</summary>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
+          <div class="m-field"><label>اللون الأساسي</label><input id="edPrimary" type="color" value="${esc(th.primary || '#F5C542')}" style="height:38px;padding:2px"></div>
+          <div class="m-field"><label>لون الزخارف</label><input id="edAccent" type="color" value="${esc(th.accent || '#D49B1A')}" style="height:38px;padding:2px"></div>
+          <div class="m-field"><label>لون النصوص</label><input id="edBodyCol" type="color" value="${esc(th.textBody || '#FFFFFF')}" style="height:38px;padding:2px"></div>
+        </div>
+        <div class="m-field"><label>صورة العروسين الرئيسية</label><input id="edHeroImg" type="file" accept="image/*"></div>
+        <div class="m-field"><label>صورة الحكاية</label><input id="edStoryImg" type="file" accept="image/*"></div>
+        <div class="m-field"><label>صورة شريط التفاصيل / الجاليري</label><input id="edDetailsImg" type="file" accept="image/*"></div>
+        <div class="m-field"><label>تغيير الخلفية (يلغي فيديو الخلفية)</label><input id="edBgImg" type="file" accept="image/*"></div>
+        <div class="m-field"><label>رابط الأغنية المباشر (MP3/M4A)</label><input id="edSong" type="url" value="${esc(cfg.musicUrl)}" placeholder="https://.../song.mp3"></div>
+        <div class="m-field"><label>أو رفع ملف صوتي (حتى 3.5MB)</label><input id="edSongFile" type="file" accept="audio/*"></div>
+      </details>
+
+      <details style="margin-bottom:14px;border:1px solid #EAE2D7;border-radius:12px;padding:10px 12px">
+        <summary style="cursor:pointer;font-weight:700;margin-bottom:8px">إظهار / إخفاء الأقسام</summary>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${secChecks}</div>
+      </details>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">
+        <button type="button" class="m-btn" id="edSave">حفظ وتحديث المعاينة</button>
+        <button type="button" id="edReset" style="border:1px solid #D9C9B8;background:#fff;color:#555;padding:10px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:600">إعادة ضبط الافتراضي</button>
+      </div>`;
+    p.classList.add('show');
+
+    const pendingMedia = {};
+    const bindFile = (id, key, maxMb) => {
+      const el = $(id);
+      if (el) el.onchange = () => _readFileAsDataUrl(el.files && el.files[0], maxMb, data => { pendingMedia[key] = data; showToast('تم تجهيز الملف للحفظ'); });
+    };
+    bindFile('edHeroImg', 'coupleHeroImage', 3.5);
+    bindFile('edStoryImg', 'storyImage', 3.5);
+    bindFile('edDetailsImg', 'detailsStripImage', 3.5);
+    bindFile('edBgImg', 'bgImage', 3.5);
+    bindFile('edSongFile', 'musicUrl', 3.5);
+
+    $('edClose').onclick = () => p.classList.remove('show');
+    $('edReset').onclick = () => {
+      localStorage.removeItem(STORAGE_CFG);
+      location.reload();
+    };
+    $('edSave').onclick = () => {
+      cfg.sealInitials = $('edSeal').value.trim();
+      cfg.eyebrow = $('edEyebrow').value.trim();
+      cfg.groomName = $('edN1').value.trim();
+      cfg.brideName = $('edN2').value.trim();
+      cfg.subtitle = $('edSub').value.trim();
+      cfg.familiesText = $('edFam').value.trim();
+      cfg.invitationText = $('edMsg').value.trim();
+      cfg.gratitudeText = $('edGrat').value.trim();
+      cfg.eventDateISO = $('edIso').value.trim();
+      cfg.displayDateAr = $('edDateAr').value.trim();
+      cfg.displayTimeAr = $('edTimeAr').value.trim();
+      cfg.venueName = $('edVenue').value.trim();
+      cfg.city = $('edCity').value.trim();
+      cfg.mapUrl = $('edMap').value.trim();
+      const ph = $('edPhone').value.trim();
+      cfg.contactPhone = ph;
+      cfg.whatsappNumber = ph;
+      cfg.storyTitle = $('edStoryTitle').value.trim();
+      cfg.storyText = $('edStoryText').value.trim();
+      cfg.schedule = $('edSchedule').value.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+        const parts = line.split(/\s*[-–—]\s*/);
+        return parts.length >= 2 ? { time: parts[0].trim(), title: parts.slice(1).join(' - ').trim() } : { time: '', title: line };
+      });
+      cfg.rules = $('edRules').value.split('\n').map(l => l.trim()).filter(Boolean);
+      cfg.dressCodeText = $('edDress').value.trim();
+      cfg.closingMessage = $('edClosing').value.trim();
+      cfg.designerCredit = $('edCredit').value.trim();
+      cfg.musicUrl = pendingMedia.musicUrl || $('edSong').value.trim();
+      if (pendingMedia.coupleHeroImage) cfg.coupleHeroImage = pendingMedia.coupleHeroImage;
+      if (pendingMedia.storyImage) cfg.storyImage = pendingMedia.storyImage;
+      if (pendingMedia.detailsStripImage) cfg.detailsStripImage = pendingMedia.detailsStripImage;
+      if (pendingMedia.bgImage) cfg.bgImage = pendingMedia.bgImage;
+
+      cfg.theme = Object.assign({}, cfg.theme || {}, {
+        primary: $('edPrimary').value,
+        accent: $('edAccent').value,
+        textBody: $('edBodyCol').value
+      });
+      cfg.sections = Object.assign({}, cfg.sections || {});
+      c.querySelectorAll('.ed-sec-chk').forEach(chk => {
+        cfg.sections[chk.dataset.sec] = chk.checked;
+      });
+
+      localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+      p.classList.remove('show');
+      applyTheme(); renderMonogram(); buildSections(); startCountdown(); setupAudio(); initBreathingReveal();
+      showToast('تم حفظ التعديلات بنجاح');
+    };
+  } else if (mode === 'stats') {
+    const yes = rsvps.filter(r => r.status === 'yes').reduce((a, b) => a + (b.count || 1), 0);
+    const no = rsvps.filter(r => r.status === 'no').length;
+    $('modeCard').innerHTML = `<h2>إحصائيات الحضور</h2><p>مؤكدين: <b>${yes}</b> · معتذرين: <b>${no}</b></p><div style="margin-top:12px">${rsvps.map(r=>`<div style="padding:7px 0;border-bottom:1px solid #eee">${esc(r.name)} — ${r.status==='yes'?'حاضر':'معتذر'} (${r.count})</div>`).join('') || 'لا توجد ردود بعد'}</div>`;
+    $('modePanel').classList.add('show');
+  }
+}
+
+applyTheme();
+renderMonogram();
+spawnPetals();
+buildSections();
+startCountdown();
+setupAudio();
+initBreathingReveal();
+$('openBtn').addEventListener('click', openInvitation);
+checkUrlMode();
+</script>
+
+<!-- Omniposts platform bridge: the same contract as the other templates.
+     The site pushes the designer's live configuration in, this page re-renders
+     with it, and the page tells the site it is ready. Nothing here changes how
+     the design looks. -->
+<script>
+(function(){
+  function applyPatch(patch, invId){
+    var base = window.INVITE_CONFIG || {};
+    var next = Object.assign({}, base, patch || {}, {
+      theme: Object.assign({}, base.theme || {}, (patch && patch.theme) || {}),
+      sections: Object.assign({}, base.sections || {}, (patch && patch.sections) || {})
+    });
+    // The date is stored as one ISO value; the design prints two Arabic lines.
+    if (next.eventDateISO){
+      var d = new Date(next.eventDateISO);
+      if (!isNaN(d.getTime())){
+        try {
+          next.displayDateAr = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+          next.displayTimeAr = d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+        } catch (e) {}
+      }
+    }
+    window.INVITE_CONFIG = next;
+    if (typeof cfg !== 'undefined') cfg = next;
+    if (typeof applyTheme === 'function') applyTheme();
+    if (typeof renderMonogram === 'function') renderMonogram();
+    if (typeof buildSections === 'function') buildSections();
+    if (typeof startCountdown === 'function') startCountdown();
+    if (typeof initBreathingReveal === 'function') initBreathingReveal();
+    if (typeof setupAudio === 'function') setupAudio();
+    window.__omniActiveInvId = invId || null;
+    window.__omniConfigApplied = true;
+  }
+
+  window.addEventListener('message', function(ev){
+    var msg = ev.data;
+    if (!msg || msg.type !== 'OMNI_APPLY_CONFIG') return;
+    try { applyPatch(msg.patch, msg.invId); }
+    catch (err) { console.warn('OMNI_APPLY_CONFIG error:', err); }
+  });
+
+  if (window.parent && window.parent !== window){
+    window.addEventListener('DOMContentLoaded', function(){
+      window.parent.postMessage({ type: 'OMNI_TEMPLATE_READY' }, '*');
+    });
+  }
+
+  // Standalone deep link: templates/barq_al_dhahab.html?id=<uuid>
+  (function(){
+    var id = null;
+    try { id = new URLSearchParams(window.location.search).get('id'); } catch (e) {}
+    if (!id) return;
+    setTimeout(async function(){
+      if (window.__omniConfigApplied) return;
+      try {
+        var api = (window.parent && window.parent !== window) ? window.parent.OmniSupabase : null;
+        if (!api || !api.fetchInvitationById) return;
+        var inv = await api.fetchInvitationById(id);
+        if (!inv) return;
+        var patch = (window.parent.buildInvitationPatch) ? window.parent.buildInvitationPatch(inv) : null;
+        if (!patch) return;
+        applyPatch(patch, inv.id || id);
+      } catch (e) { console.warn('guest id load warning:', e); }
+    }, 1500);
+  })();
+})();
+</script>
+</body>
+</html>
