@@ -123,7 +123,11 @@
          guest asking for the dashboard still lands on the sign-in page). */
       if (firstCall && !suppress){
         firstCall = false;
-        var wanted = pageFromPath() || legacyPage();
+        var fromPath = pageFromPath();
+        var legacy = legacyPage();
+        // A link handed out before these pages had addresses of their own wins
+        // over the bare root, which otherwise just resumes the last page.
+        var wanted = (legacy && (!fromPath || fromPath === 'home')) ? legacy : fromPath;
         if (wanted && wanted !== 'home'){
           var first = original.call(this, wanted, true);
           routed = true;
