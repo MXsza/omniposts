@@ -77,6 +77,8 @@ function rewriteHead(html, tags, title) {
     .replace(/<meta\s+name="description"[^>]*>\s*/gi, '')
     .replace(/<meta\s+property="og:[^"]*"[^>]*>\s*/gi, '')
     .replace(/<meta\s+name="twitter:[^"]*"[^>]*>\s*/gi, '')
+    .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
+    .replace(/<script\s+type="application\/ld\+json"[\s\S]*?<\/script>\s*/gi, '')
     .replace(/<title>[\s\S]*?<\/title>\s*/i, '');
 
   const block = `${title ? `<title>${esc(title)}</title>\n` : ''}${tags}\n`;
