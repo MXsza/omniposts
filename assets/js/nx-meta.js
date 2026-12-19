@@ -8,6 +8,26 @@
 (function(){
   'use strict';
 
+  /* Tab titles: the site name, a pipe, then the page name — "Omniposts.online |
+     التصميمات". Kept in their own map so the share-card titles below stay
+     exactly as they were approved. */
+  var TAB = {
+    home:      { ar: 'Omniposts.online | منصة الدعوات الرقمية', en: 'Omniposts.online | Digital Invitations Platform' },
+    designs:   { ar: 'Omniposts.online | التصميمات',  en: 'Omniposts.online | Designs' },
+    pricing:   { ar: 'Omniposts.online | الأسعار',    en: 'Omniposts.online | Pricing' },
+    faq:       { ar: 'Omniposts.online | الأسئلة الشائعة', en: 'Omniposts.online | FAQ' },
+    help:      { ar: 'Omniposts.online | المساعدة',   en: 'Omniposts.online | Help' },
+    dashboard: { ar: 'Omniposts.online | لوحة التحكم', en: 'Omniposts.online | Dashboard' },
+    admin:     { ar: 'Omniposts.online | الإدارة',    en: 'Omniposts.online | Admin' },
+    login:     { ar: 'Omniposts.online | تسجيل الدخول', en: 'Omniposts.online | Sign in' },
+    signup:    { ar: 'Omniposts.online | إنشاء حساب', en: 'Omniposts.online | Create account' },
+    stats:     { ar: 'Omniposts.online | الإحصائيات', en: 'Omniposts.online | Statistics' },
+    privacy:   { ar: 'Omniposts.online | سياسة الخصوصية', en: 'Omniposts.online | Privacy policy' },
+    terms:     { ar: 'Omniposts.online | الشروط والأحكام', en: 'Omniposts.online | Terms' },
+    refund:    { ar: 'Omniposts.online | سياسة الاسترداد', en: 'Omniposts.online | Refund policy' },
+    reset:     { ar: 'Omniposts.online | استعادة كلمة المرور', en: 'Omniposts.online | Reset password' }
+  };
+
   var TITLES = {
     home:      { ar: 'Omniposts — منصة الدعوات الرقمية التفاعلية', en: 'Omniposts — Interactive Digital Invitations Platform' },
     designs:   { ar: 'التصميمات — Omniposts',   en: 'Designs — Omniposts' },
@@ -75,8 +95,8 @@
     if (el) el.setAttribute(attr, value);
   }
 
-  function paint(title, desc, image){
-    if (document.title !== title) document.title = title;
+  function paint(tab, title, desc, image){
+    if (document.title !== tab) document.title = tab;
     setAttr('meta[name="description"]', 'content', desc || '');
     setAttr('meta[property="og:title"]', 'content', title);
     setAttr('meta[property="og:description"]', 'content', desc || '');
@@ -176,9 +196,10 @@
       if (statsTitle){ titleOnly(statsTitle); return; }
     }
 
+    var tab = TAB[page] || TAB.home;
     var title = TITLES[page] || TITLES.home;
     var desc = DESCS[page] || DESCS.home;
-    paint(title[l], desc[l]);
+    paint(tab[l], title[l], desc[l]);
   }
 
   window.NXMeta = {
