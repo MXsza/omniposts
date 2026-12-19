@@ -1,6 +1,17 @@
 {
   "rewrites": [
-    { "source": "/i/:slug", "destination": "/index.html" },
-    { "source": "/i/:slug/stats", "destination": "/index.html" }
-  ]
+    {
+      "source": "/i/:slug/stats",
+      "destination": "/api/invite?slug=:slug&stats=1"
+    },
+    {
+      "source": "/i/:slug",
+      "destination": "/api/invite?slug=:slug"
+    }
+  ],
+  "functions": {
+    "api/invite.js": {
+      "includeFiles": "index.html"
+    }
+  }
 }
