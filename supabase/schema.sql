@@ -545,6 +545,6 @@ $$;
 grant execute on function public.admin_set_setting(text, text) to authenticated;
 
 insert into public.platform_settings (key, value) values
-  ('vodafone_cash_number', ''),
-  ('whatsapp_number', '')
+  ('vodafone_cash_number', '01021022425'),
+  ('whatsapp_number', '01021022425')
 on conflict (key) do nothing;

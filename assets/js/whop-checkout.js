@@ -250,6 +250,15 @@
 
   function onlyDigits(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
 
+  // wa.me needs the international form. An Egyptian number typed the local way
+  // (01021022425) becomes 201021022425; anything already international is left
+  // as it is.
+  function waLink(digits) {
+    var d = onlyDigits(digits);
+    if (/^0\d{10}$/.test(d)) return '20' + d.slice(1);
+    return d;
+  }
+
   function packLabel(pack) {
     return t(pack.ar, pack.en) + ' — ' + pack.credits + t(' دعوة', ' invites');
   }
@@ -360,7 +369,7 @@
 
     var st = await loadSettings(true);
     var vf = onlyDigits(st.vodafone_cash_number || '');
-    var wa = onlyDigits(st.whatsapp_number || '') || vf;
+    var wa = waLink(onlyDigits(st.whatsapp_number || '') || vf);
     var has = !!vf;
 
     var vfBox = document.getElementById('pmVf');
