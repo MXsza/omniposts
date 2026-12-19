@@ -194,7 +194,14 @@
   .nx-shard{width:36px;height:36px}
   .nx-names{font-size:20px}
   .nx-benefits{grid-template-columns:repeat(2,1fr);gap:var(--nx-s4)}
-  .nx-plans{grid-template-columns:1fr;gap:var(--nx-s5);margin-top:var(--nx-s7)}
+  /* plans stay side by side: one swipeable, snapping row (mobile + tablet) */
+  .nx-plans{display:flex;grid-template-columns:none;align-items:stretch;gap:14px;margin-top:var(--nx-s7);
+    overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    margin-inline:calc(-1 * var(--nx-s5));padding:20px var(--nx-s5) 14px;scroll-padding-inline:var(--nx-s5)}
+  .nx-plans::-webkit-scrollbar{display:none}
+  .nx-plan{flex:0 0 min(82%,380px);max-width:min(82%,380px);scroll-snap-align:center}
+  .nx-plan-tag{top:-11px}
   .nx-pricing{padding:var(--nx-s9) 0 var(--nx-s10)}
 }
 
