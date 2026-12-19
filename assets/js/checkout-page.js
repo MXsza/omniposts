@@ -169,7 +169,10 @@
       el.sucStats.innerHTML = confirming ? ''
         : (phase === 'confirmed' && typeof s.balance === 'number')
           ? '<span>' + t('رصيدك الجديد', 'New balance') + ' <b>' + s.balance + '</b> ' + t('دعوة', 'invitations') + '</span>'
-          : '<span>' + t('هيتضاف', 'Being added') + ' <b>+' + credits + '</b> ' + t('دعوة', 'invitations') + '</span>';
+          : t(
+              '<span>هيتضاف <b>+' + credits + '</b> دعوة</span>',
+              '<span>Adding <b>' + credits + '</b> invitations to your account</span>'
+            );
     }
     if (el.sucNote) {
       el.sucNote.textContent = confirming
