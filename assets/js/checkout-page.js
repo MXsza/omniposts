@@ -40,6 +40,15 @@
     errCode: document.getElementById('coErrCode'),
     retry: document.getElementById('coRetry'),
     mount: document.getElementById('coMount'),
+    suc: document.getElementById('coSuccess'),
+    sucTitle: document.getElementById('coSucTitle'),
+    sucCheck: document.getElementById('coSucCheck'),
+    sucSpin: document.getElementById('coSucSpin'),
+    sucActions: document.getElementById('coSucActions'),
+    sucPack: document.getElementById('coSucPack'),
+    sucStats: document.getElementById('coSucStats'),
+    sucNote: document.getElementById('coSucNote'),
+    sucDash: document.getElementById('coSucDash'),
     note: document.getElementById('coNote'),
     langBtn: document.getElementById('langBtn'),
     eyebrow: document.getElementById('coEyebrow')
@@ -71,6 +80,9 @@
         : t('إتمام الاشتراك', 'Complete your purchase');
     }
     if (el.sub) {
+      // After the payment the panel below says it all; the promise would just
+      // repeat itself.
+      el.sub.hidden = !!state.success;
       el.sub.innerHTML = t(
         'الرصيد يضاف لحسابك تلقائيًا بعد الدفع، بدون انتظار.',
         'Your credits are added to your account automatically after payment.'
@@ -88,7 +100,12 @@
         'Secure payment by <b>Whop</b> — your card details never reach us. If you were charged and the credits are not there, email support@omniposts.online with the payment id.'
       );
     }
-    if (el.eyebrow) el.eyebrow.textContent = t('إتمام الاشتراك', 'Complete your purchase');
+    if (el.eyebrow) el.eyebrow.textContent = state.success
+      ? (state.success.phase === 'confirming'
+          ? t('جاري التأكيد', 'Confirming')
+          : t('تم الدفع', 'Payment complete'))
+      : t('إتمام الاشتراك', 'Complete your purchase');
+    paintSuccess();
     if (el.errTitle) el.errTitle.textContent = t('تعذر فتح الدفع', 'Could not open the checkout');
     if (el.langBtn) el.langBtn.textContent = lang() === 'ar' ? 'EN' : 'عربي';
     if (el.retry) el.retry.textContent = t('إعادة المحاولة', 'Try again');
@@ -110,15 +127,70 @@
     el.loader.hidden = false;
     el.error.hidden = true;
     el.mount.hidden = true;
+    if (el.suc) el.suc.hidden = true;
+  }
+
+  function showSuccess() {
+    el.loader.hidden = true;
+    el.error.hidden = true;
+    el.mount.hidden = true;
+    if (el.suc) el.suc.hidden = false;
+  }
+
+  // The success panel: what was bought, and the balance it landed on. While the
+  // webhook is still on its way it says so instead of guessing a number.
+  function paintSuccess() {
+    var s = state.success;
+    if (!s || !el.suc) return;
+    var phase = s.phase || 'confirming';
+    var pack = s.pack || {};
+    var name = pack.name || (PACKS[packId] ? t(PACKS[packId].ar, PACKS[packId].en) : '');
+    var credits = pack.credits || (PACKS[packId] && PACKS[packId].credits) || 0;
+    var confirming = phase === 'confirming';
+
+    if (el.sucCheck) el.sucCheck.hidden = confirming;
+    if (el.sucSpin) el.sucSpin.hidden = !confirming;
+    if (el.sucActions) el.sucActions.hidden = confirming;
+
+    if (el.sucTitle) {
+      el.sucTitle.textContent = confirming
+        ? t('جاري تأكيد الدفع…', 'Confirming your payment…')
+        : t('تم الدفع بنجاح', 'Payment complete');
+    }
+    if (el.sucPack) {
+      el.sucPack.hidden = confirming;
+      el.sucPack.textContent = name
+        ? t('باقة ' + name + ' — ' + credits + ' دعوة', name + ' — ' + credits + ' invitations')
+        : t('تم استلام دفعتك', 'Your payment went through');
+    }
+    if (el.sucStats) {
+      // A balance that has not moved yet is not a new balance: while the
+      // activation is still in flight, say what is being added instead.
+      el.sucStats.innerHTML = confirming ? ''
+        : (phase === 'confirmed' && typeof s.balance === 'number')
+          ? '<span>' + t('رصيدك الجديد', 'New balance') + ' <b>' + s.balance + '</b> ' + t('دعوة', 'invitations') + '</span>'
+          : '<span>' + t('هيتضاف', 'Being added') + ' <b>+' + credits + '</b> ' + t('دعوة', 'invitations') + '</span>';
+    }
+    if (el.sucNote) {
+      el.sucNote.textContent = confirming
+        ? t('بنقرا رصيدك من حسابك — ثواني ويظهر.', 'Reading your balance from your account — a few seconds.')
+        : phase === 'confirmed'
+          ? t('الباقة اتفعلت على حسابك والرصيد اتحدّث.', 'Your plan is active and the credits are in your account.')
+          : t('الدفع تم. التفعيل بيتم خلال لحظات والرصيد هيظهر في حسابك — لو استمر التأخير راسلنا على support@omniposts.online برقم العملية.',
+              'Payment received. Activation takes a moment and the credits will show in your account — if it takes longer, email support@omniposts.online with the payment id.');
+    }
+    if (el.sucDash) el.sucDash.textContent = t('افتح لوحة التحكم', 'Open dashboard');
   }
   function showMount() {
     el.loader.hidden = true;
     el.error.hidden = true;
+    if (el.suc) el.suc.hidden = true;
     el.mount.hidden = false;
   }
   function showError(message, code) {
     el.loader.hidden = true;
     el.mount.hidden = true;
+    if (el.suc) el.suc.hidden = true;
     el.error.hidden = false;
     el.errBody.textContent = message;
     el.errCode.textContent = code ? String(code) : '';
@@ -193,16 +265,59 @@
         variables: { '--radius': '12px' }
       },
       onComplete: function (completion) {
-        if (completion && completion.result === 'payment') {
-          var plan = (data.pack && data.pack.name) || '';
-          location.href = '/?whop_paid=1&plan=' + encodeURIComponent(plan);
-        }
+        if (!completion || completion.result !== 'payment') return;
+        // Stay on our own page and prove the credits landed, rather than
+        // bouncing the buyer somewhere that only promises it will.
+        state.success = {
+          pack: data.pack || {},
+          before: (typeof data.credits_before === 'number') ? data.credits_before : null,
+          balance: null,
+          phase: 'confirming'
+        };
+        showSuccess();
+        paintCopy();
+        confirmActivation();
       }
     });
 
     state.checkout = checkout;
     state.element = checkout.create('checkout');
     state.element.mount('#coMount');
+  }
+
+  async function readCredits(userId) {
+    try {
+      if (!window.OmniSupabase || typeof window.OmniSupabase.getClient !== 'function') return null;
+      var client = await window.OmniSupabase.getClient();
+      if (!client) return null;
+      var res = await client.from('profiles').select('credits').eq('id', userId).maybeSingle();
+      if (res && res.data && res.data.credits != null) return Number(res.data.credits);
+    } catch (e) {}
+    return null;
+  }
+
+  // Poll the buyer's own balance for up to 30s: the webhook is usually seconds
+  // behind the payment, and "you were charged" is not the same as "it landed".
+  async function confirmActivation() {
+    var s = state.success;
+    var user = state.session && state.session.user;
+    if (!s || !user || !user.id) return;
+
+    var deadline = Date.now() + 15000;
+    while (Date.now() < deadline) {
+      await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+      if (!state.success || state.success !== s) return;
+      var now = await readCredits(user.id);
+      if (now === null) continue;
+      s.balance = now;
+      if (s.before === null || now > s.before) {
+        s.phase = 'confirmed';
+        paintCopy();
+        return;
+      }
+    }
+    s.phase = 'delayed';
+    paintCopy();
   }
 
   async function start() {

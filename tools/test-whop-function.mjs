@@ -31,6 +31,7 @@ function sign(raw, ts = Math.floor(Date.now() / 1000), secret = SECRET) {
   return 'v1,' + crypto.createHmac('sha256', secret).update(WEBHOOK_ID + '.' + ts + '.' + raw).digest('base64');
 }
 
+const USER_ID = '11111111-2222-4333-8444-555555555555';
 const settings = {};
 const calls = [];
 globalThis.fetch = async (url, opts = {}) => {
@@ -38,7 +39,12 @@ globalThis.fetch = async (url, opts = {}) => {
   const parsed = opts.body ? JSON.parse(opts.body) : null;
   calls.push({ url: u, body: parsed, headers: opts.headers || {} });
   if (u.endsWith('/auth/v1/user')) {
-    return new Response(JSON.stringify({ id: 'u1', email: 'Designer@Example.com' }), { status: 200 });
+    const auth = String((opts.headers || {}).Authorization || '');
+    if (!auth.includes('user-token')) return new Response('{}', { status: 401 });
+    return new Response(JSON.stringify({ id: USER_ID, email: 'Designer@Example.com' }), { status: 200 });
+  }
+  if (u.includes('/rest/v1/profiles?select=credits')) {
+    return new Response(JSON.stringify([{ credits: 100 }]), { status: 200 });
   }
   if (u.endsWith('/checkout_configurations')) {
     return new Response(JSON.stringify({ id: 'ch_test_1', purchase_url: 'https://whop.com/checkout/ch_test_1' }), { status: 200 });
@@ -70,7 +76,11 @@ globalThis.fetch = async (url, opts = {}) => {
   if (u.includes('/rpc/whop_apply_payment')) {
     const body = parsed || {};
     if (body.p_payment_id === 'pay_dupe') return new Response(JSON.stringify({ credited: false, duplicate: true }), { status: 200 });
-    if (body.p_payment_id === 'pay_ghost') return new Response(JSON.stringify({ credited: false, reason: 'user_not_found' }), { status: 200 });
+    if (body.p_payment_id === 'pay_ghost') return new Response(JSON.stringify({ credited: false, status: 'completed', reason: 'user_not_found' }), { status: 200 });
+    if (body.p_status && body.p_status !== 'completed') {
+      // Mirrors whop_apply_payment: a parked payment is logged, never credited.
+      return new Response(JSON.stringify({ credited: false, status: body.p_status, user_email: body.p_user_email }), { status: 200 });
+    }
     return new Response(JSON.stringify({ credited: true, credits_added: 25, credits: 50, user_email: body.p_user_email }), { status: 200 });
   }
   return new Response('unexpected ' + u, { status: 500 });
@@ -96,11 +106,11 @@ globalThis.fetch = async (url, opts = {}) => {
 {
   const res = await handler(req({ body: { action: 'create_checkout', pack_id: 'starter' } }));
   const d = await res.json();
-  check('missing email → 400', res.status === 400 && d.error === 'missing_user_email');
+  check('no session → 401 missing_session', res.status === 401 && d.error === 'missing_session', JSON.stringify(d));
 }
 {
   calls.length = 0;
-  const res = await handler(req({ body: { action: 'create_checkout', pack_id: 'pro', user_email: 'x@y.com' } }));
+  const res = await handler(req({ headers: { authorization: 'Bearer user-token' }, body: { action: 'create_checkout', pack_id: 'pro', user_email: 'x@y.com' } }));
   const d = await res.json();
   check('create_checkout → checkout id + url', res.status === 200 && d.ok === true && d.checkout_id === 'ch_test_1' && !!d.purchase_url, JSON.stringify(d));
   check('server prices the pack (pro = 35 USD / 60)', d.pack && d.pack.usd === 35 && d.pack.credits === 60, JSON.stringify(d.pack));
@@ -109,10 +119,12 @@ globalThis.fetch = async (url, opts = {}) => {
   check('Whop called with the fixed company id', whop.body.account_id === 'biz_vVqsxek3YSc1bu', whop.body.account_id);
   check('Whop body: usd + payment mode', whop.body.currency === 'usd' && whop.body.mode === 'payment');
   check('redirect back to the site with plan name', String(whop.body.redirect_url).startsWith('https://omniposts.online/?whop_paid=1&plan=Pro'), whop.body.redirect_url);
-  check('metadata carries user/pack/credits/price',
-    whop.body.metadata.user_email === 'x@y.com' && whop.body.metadata.pack_id === 'pro' &&
+  check('metadata carries account id + user/pack/credits/price',
+    whop.body.metadata.user_id === USER_ID &&
+    whop.body.metadata.user_email === 'designer@example.com' && whop.body.metadata.pack_id === 'pro' &&
     whop.body.metadata.credits === '60' && whop.body.metadata.usd_price === '35',
     JSON.stringify(whop.body.metadata));
+  check('response carries the balance before the payment', d.credits_before === 100 && d.user_id === USER_ID, JSON.stringify({ credits_before: d.credits_before }));
   check('inline variant: one_time / usd / 35 / buy_now',
     whop.body.variant.billing_type === 'one_time' && whop.body.variant.currency === 'usd' &&
     whop.body.variant.initial_price === 35 && whop.body.variant.release_method === 'buy_now',
@@ -129,11 +141,11 @@ globalThis.fetch = async (url, opts = {}) => {
 }
 
 // ---- webhook
-function event(type, { id = 'pay_1', metadata = {}, amount = 35, email = null } = {}) {
+function event(type, { id = 'pay_1', metadata = {}, amount = 35, email = null, currency = 'usd' } = {}) {
   return {
     id: 'evt_1',
     type,
-    data: { id, metadata, total: { amount: String(amount), currency: 'usd' }, ...(email ? { user: { email } } : {}) }
+    data: { id, metadata, total: { amount: String(amount), currency }, ...(email ? { user: { email } } : {}) }
   };
 }
 const now = () => Math.floor(Date.now() / 1000);
@@ -145,7 +157,7 @@ const now = () => Math.floor(Date.now() / 1000);
   check('other events ignored with 200', res.status === 200 && d.ignored === true);
 }
 {
-  const raw = JSON.stringify(event('payment.succeeded', { metadata: { user_email: 'buyer@example.com', pack_id: 'starter', credits: '999' } }));
+  const raw = JSON.stringify(event('payment.succeeded', { amount: 19, metadata: { user_email: 'buyer@example.com', pack_id: 'starter', credits: '999' } }));
   calls.length = 0;
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
   const d = await res.json();
@@ -155,21 +167,23 @@ const now = () => Math.floor(Date.now() / 1000);
   check('RPC called with payment id + email + plan', rpc.body.p_payment_id === 'pay_1' && rpc.body.p_user_email === 'buyer@example.com' && rpc.body.p_plan_id === 'starter', JSON.stringify(rpc.body));
 }
 {
-  const raw = JSON.stringify(event('payment_succeeded', { id: 'pay_dupe', metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  const raw = JSON.stringify(event('payment_succeeded', { id: 'pay_dupe', amount: 19, metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
   const d = await res.json();
   check('same payment twice → duplicate, no second credit', d.ok === true && d.duplicate === true && d.credited === false, JSON.stringify(d));
 }
 {
-  const raw = JSON.stringify(event('membership.went_valid', { id: 'pay_ghost', metadata: { user_email: 'nobody@example.com', pack_id: 'vip' } }));
+  const raw = JSON.stringify(event('membership.went_valid', { id: 'pay_ghost', amount: 55, metadata: { user_email: 'nobody@example.com', pack_id: 'vip' } }));
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
   const d = await res.json();
   check('membership.went_valid handled; unknown email reported', res.status === 200 && d.credited === false && d.reason === 'user_not_found', JSON.stringify(d));
 }
 {
-  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_noemail', metadata: { pack_id: 'starter' } }));
+  // Correct amount, but nothing says who paid: parked for review, never guessed.
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_noemail', amount: 19, metadata: { pack_id: 'starter' } }));
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
-  check('no email anywhere → 400', res.status === 400);
+  const d = await res.json();
+  check('no user id and no email → needs_review, no credit', res.status === 200 && d.credited === false && d.status === 'needs_review', JSON.stringify(d));
 }
 {
   const raw = JSON.stringify(event('payment.succeeded', { metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
@@ -183,12 +197,46 @@ const now = () => Math.floor(Date.now() / 1000);
   check('stale timestamp → 401', res.status === 401, 'got ' + res.status);
 }
 {
+  // The amount alone never picks a pack any more: no pack id, no credit.
   const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_amount', amount: 55, metadata: { user_email: 'buyer@example.com' } }));
   calls.length = 0;
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
-  await res.json();
+  const d = await res.json();
   const rpc = calls.find(c => c.url.includes('/rpc/whop_apply_payment'));
-  check('amount 55 USD resolves to Agency VIP (100 credits)', rpc.body.p_plan_id === 'vip' && rpc.body.p_credits === 100, JSON.stringify(rpc.body));
+  check('no pack id → needs_review, logged with status', res.status === 200 && d.credited === false && d.status === 'needs_review' && rpc.body.p_status === 'needs_review', JSON.stringify(rpc.body));
+}
+{
+  // Paid 5 USD for a 19 USD pack: logged, not credited.
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_short', amount: 5, metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  calls.length = 0;
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  const rpc = calls.find(c => c.url.includes('/rpc/whop_apply_payment'));
+  check('amount below the pack price → amount_mismatch, no credit',
+    res.status === 200 && d.credited === false && d.status === 'amount_mismatch' &&
+    rpc.body.p_status === 'amount_mismatch' && Number(rpc.body.p_expected_usd) === 19 && Number(rpc.body.p_amount_usd) === 5,
+    JSON.stringify(rpc.body));
+}
+{
+  // Packs are USD. A payment in another currency is parked, not converted.
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_egp', amount: 19, currency: 'egp', metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  calls.length = 0;
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  const rpc = calls.find(c => c.url.includes('/rpc/whop_apply_payment'));
+  check('non-USD currency → amount_mismatch, no credit',
+    res.status === 200 && d.credited === false && d.status === 'amount_mismatch' &&
+    rpc.body.p_status === 'amount_mismatch' && rpc.body.p_currency === 'egp',
+    JSON.stringify(rpc.body));
+}
+{
+  // Account id wins over whatever email the payer used at Whop.
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_byid', amount: 19, metadata: { user_id: USER_ID, user_email: 'someone-else@example.com', pack_id: 'starter' } }));
+  calls.length = 0;
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  const rpc = calls.find(c => c.url.includes('/rpc/whop_apply_payment'));
+  check('webhook credits by account id, not the email', res.status === 200 && d.credited === true && rpc.body.p_user_id === USER_ID, JSON.stringify(rpc.body));
 }
 {
   // No env secret and nothing in private_settings: refuse rather than trust anyone.
@@ -219,7 +267,7 @@ const now = () => Math.floor(Date.now() / 1000);
 }
 {
   // A webhook signed with the secret from private_settings must pass even with no env secret.
-  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_stored', metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_stored', amount: 19, metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
   const ts = now();
   const sig = sign(raw, ts, 'ws_generated_test_secret');
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(ts), 'webhook-signature': sig } }));

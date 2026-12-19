@@ -5,15 +5,19 @@
 //
 // Two paths, one function:
 //
-//   A) POST { action: "create_checkout", pack_id, user_email }
+//   A) POST { action: "create_checkout", pack_id }
 //      → creates a Whop checkout configuration for that pack's USD price and
-//        returns its purchase_url. Prices and credit counts live HERE, on the
-//        server: the browser sends a pack id, never an amount.
+//        returns its purchase_url + the buyer's balance before payment.
+//        Prices, credits and the account id live HERE, on the server: the
+//        browser sends a pack id, never an amount. No session → 401, because
+//        the payment has to point at an account.
 //
 //   B) Whop webhook (payment.succeeded / membership.went_valid)
-//      → verifies the signature when WHOP_WEBHOOK_SECRET is set, then adds the
-//        pack's credits to the buyer's profile and logs the payment, exactly
-//        once per payment_id.
+//      → verifies the signature, resolves the buyer by metadata.user_id first
+//        and email second, checks the amount against the pack price, then adds
+//        the credits and logs the payment exactly once per payment_id. A
+//        payment that does not add up is logged with a status (needs_review /
+//        amount_mismatch / user_not_found) and is NOT credited.
 //
 // Secrets (Supabase → Edge Functions → Secrets):
 //   WHOP_API_KEY             required — server only, never in the browser
@@ -82,9 +86,28 @@ function findPack(id: string) {
   return PACKS.find((p) => p.id === key) || null;
 }
 
-function packByAmount(amount: number) {
-  if (!Number.isFinite(amount)) return null;
-  return PACKS.find((p) => Math.abs(p.usd - amount) < 0.01) || null;
+function isUuid(value: unknown): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || '').trim());
+}
+
+function uuidOrEmpty(value: unknown): string {
+  return isUuid(value) ? String(value).trim() : '';
+}
+
+// Whop reports the paid amount; some payloads use major units, some cents.
+// Either way, only a payment that equals the pack's own price may be credited.
+function amountMatches(amount: number, usd: number): boolean {
+  if (!Number.isFinite(amount) || amount <= 0) return false;
+  if (Math.abs(amount - usd) < 0.01) return true;
+  if (Math.abs(amount / 100 - usd) < 0.01) return true;
+  return false;
+}
+
+function normaliseAmount(amount: number, usd: number): number {
+  if (!Number.isFinite(amount)) return 0;
+  if (Math.abs(amount - usd) < 0.01) return amount;
+  if (Math.abs(amount / 100 - usd) < 0.01) return Math.round((amount / 100) * 100) / 100;
+  return amount;
 }
 
 // ---------------------------------------------------------------------------
@@ -203,23 +226,41 @@ async function callerHasSetupToken(req: Request): Promise<boolean> {
   return !!stored && sameSecret(given, stored);
 }
 
-// The signed-in designer's email, taken from their Supabase access token rather
-// than from the request body when a token is present.
-async function emailFromToken(req: Request): Promise<string> {
+// The signed-in designer, taken from their Supabase access token. The account
+// id is what the payment is bound to; the email is only a label.
+async function userFromToken(req: Request): Promise<{ id: string; email: string } | null> {
   const auth = req.headers.get('authorization') || '';
   const token = auth.replace(/^Bearer\s+/i, '').trim();
-  if (!token) return '';
+  if (!token) return null;
   const url = env('SUPABASE_URL') + '/auth/v1/user';
   const anon = env('SUPABASE_ANON_KEY') || env('SUPABASE_SERVICE_ROLE_KEY');
   try {
     const res = await fetch(url, {
       headers: { apikey: anon, Authorization: 'Bearer ' + token }
     });
-    if (!res.ok) return '';
+    if (!res.ok) return null;
     const user = await res.json();
-    return (user && user.email ? String(user.email) : '').toLowerCase();
+    const id = user && user.id ? String(user.id) : '';
+    if (!isUuid(id)) return null;
+    return { id, email: user && user.email ? String(user.email).toLowerCase() : '' };
   } catch {
-    return '';
+    return null;
+  }
+}
+
+// The buyer's current balance, so the checkout page can tell the difference
+// between "not applied yet" and "applied".
+async function profileCredits(userId: string): Promise<number | null> {
+  if (!isUuid(userId)) return null;
+  const url = env('SUPABASE_URL') + '/rest/v1/profiles?select=credits&id=eq.' + encodeURIComponent(userId) + '&limit=1';
+  try {
+    const res = await fetch(url, { headers: serviceHeaders() });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const value = rows && rows[0] ? Number(rows[0].credits) : NaN;
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
   }
 }
 
@@ -231,10 +272,13 @@ async function handleCreateCheckout(req: Request, body: any): Promise<Response> 
   const pack = findPack(body.pack_id);
   if (!pack) return json({ ok: false, error: 'unknown_pack' }, 400);
 
-  const tokenEmail = await emailFromToken(req);
-  const bodyEmail = String(body.user_email || '').trim().toLowerCase();
-  const userEmail = tokenEmail || bodyEmail;
-  if (!userEmail) return json({ ok: false, error: 'missing_user_email' }, 400);
+  // No anonymous checkouts: the payment has to point at an account, so the
+  // credits can land on it whatever email is typed at Whop.
+  const user = await userFromToken(req);
+  if (!user) return json({ ok: false, error: 'missing_session' }, 401);
+
+  const userEmail = user.email || String(body.user_email || '').trim().toLowerCase();
+  const creditsBefore = await profileCredits(user.id);
 
   const apiKey = env('WHOP_API_KEY');
   const companyId = env('WHOP_COMPANY_ID');
@@ -257,6 +301,7 @@ async function handleCreateCheckout(req: Request, body: any): Promise<Response> 
     mode: 'payment',
     redirect_url: RETURN_URL + encodeURIComponent(pack.name),
     metadata: {
+      user_id: user.id,
       user_email: userEmail,
       pack_id: pack.id,
       credits: String(pack.credits),
@@ -294,7 +339,9 @@ async function handleCreateCheckout(req: Request, body: any): Promise<Response> 
     checkout_id: data.id,
     purchase_url: data.purchase_url || null,
     pack: { id: pack.id, name: pack.name, credits: pack.credits, usd: pack.usd },
-    user_email: userEmail
+    user_id: user.id,
+    user_email: userEmail,
+    credits_before: creditsBefore
   });
 }
 
@@ -375,6 +422,15 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
     {};
 
   const paymentId = String(data.id || data.payment_id || (event && event.id) || '');
+  if (!paymentId) {
+    console.error('[whop-payments] webhook without a payment id');
+    return json({ ok: false, error: 'missing_payment_id' }, 400);
+  }
+
+  // Who paid: the account id our checkout put in the metadata first, then the
+  // email. Neither means the payment is parked for review, never credited to
+  // a guess.
+  const userId = uuidOrEmpty(metadata.user_id);
   const userEmail = String(
     metadata.user_email ||
     (data.user && data.user.email) ||
@@ -383,26 +439,42 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
     ''
   ).trim().toLowerCase();
 
-  if (!paymentId || !userEmail) {
-    console.error('[whop-payments] webhook missing payment id or email', { paymentId, userEmail });
-    return json({ ok: false, error: 'missing_payment_or_email' }, 400);
-  }
+  // What was bought is decided here, from our own pack list. A pack we do not
+  // sell is never credited, whatever the payload claims.
+  const pack = findPack(metadata.pack_id);
 
-  // Who paid for what is decided on the server: the pack id in the metadata
-  // first, then the amount, never a credit count from the payload.
-  const amount = Number(
+  const rawAmount = Number(
     (data.total && data.total.amount) ||
     (data.amount_usd != null ? data.amount_usd : NaN) ||
     (data.amount != null ? data.amount : NaN) ||
     0
   );
-  const pack = findPack(metadata.pack_id) || packByAmount(amount);
-  const credits = pack ? pack.credits : 0;
-  const planId = pack ? pack.id : String(metadata.pack_id || '');
-  const planName = pack ? pack.name : String(metadata.plan_name || '');
+  const paidUsd = pack ? normaliseAmount(rawAmount, pack.usd) : rawAmount;
 
+  // The packs are priced in USD. Anything else is money we cannot apply, so it
+  // is parked for the owner to look at rather than credited at a guessed rate.
+  const currency = String((data.total && data.total.currency) || data.currency || '')
+    .trim()
+    .toLowerCase();
+
+  let status = 'completed';
+  let reason = '';
   if (!pack) {
-    console.error('[whop-payments] webhook cannot resolve a pack', { paymentId, amount, metadata });
+    status = 'needs_review';
+    reason = 'unknown_pack';
+  } else if (currency && currency !== 'usd') {
+    status = 'amount_mismatch';
+    reason = 'currency_' + currency;
+  } else if (!amountMatches(rawAmount, pack.usd)) {
+    status = 'amount_mismatch';
+    reason = 'amount_mismatch';
+  } else if (!userId && !userEmail) {
+    status = 'needs_review';
+    reason = 'no_user';
+  }
+
+  if (status !== 'completed') {
+    console.warn('[whop-payments] payment parked as ' + status + ' (' + reason + ') payment=' + paymentId);
   }
 
   let result: any;
@@ -410,11 +482,15 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
     result = await sbRpc('whop_apply_payment', {
       p_payment_id: paymentId,
       p_user_email: userEmail,
-      p_plan_id: planId,
-      p_plan_name: planName,
-      p_amount_usd: Number.isFinite(amount) ? amount : 0,
-      p_credits: credits,
-      p_provider: 'whop'
+      p_plan_id: pack ? pack.id : String(metadata.pack_id || ''),
+      p_plan_name: pack ? pack.name : String(metadata.plan_name || ''),
+      p_amount_usd: Number.isFinite(paidUsd) ? paidUsd : 0,
+      p_credits: pack ? pack.credits : 0,
+      p_provider: 'whop',
+      p_user_id: userId || null,
+      p_status: status,
+      p_expected_usd: pack ? pack.usd : null,
+      p_currency: currency || 'usd'
     });
   } catch (e) {
     console.error('[whop-payments] credit failed: ' + String(e));
@@ -425,7 +501,13 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
     return json({ ok: true, credited: false, duplicate: true, payment_id: paymentId });
   }
   if (result && result.credited === false) {
-    return json({ ok: true, credited: false, reason: result.reason || 'not_credited', user_email: userEmail });
+    return json({
+      ok: true,
+      credited: false,
+      status: result.status || status,
+      reason: result.reason || reason || result.status || 'not_credited',
+      user_email: userEmail
+    });
   }
 
   return json({

@@ -38,6 +38,14 @@
   .co-loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:520px;color:var(--muted);font-size:14px;text-align:center}
   .co-spin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(110,27,51,.16);border-top-color:var(--rose);animation:co-sp .8s linear infinite}
   @keyframes co-sp{to{transform:rotate(360deg)}}
+  .co-success{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:340px;justify-content:center;text-align:center;padding:26px 8px}
+  .co-check{width:64px;height:64px;border-radius:50%;background:rgba(110,27,51,.08);border:2px solid var(--rose);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;font-weight:700}
+  .co-success h2{margin:2px 0 0;font-size:21px;color:var(--ink)}
+  .co-success .co-suc-pack{margin:0;color:var(--ink-2);font-size:15px;font-weight:600}
+  .co-suc-stats{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;margin:4px 0 0;font-size:14px;color:var(--muted)}
+  .co-suc-stats b{color:var(--rose);font-weight:700;font-size:17px}
+  .co-suc-note{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.75;max-width:430px}
+  .co-suc-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
   .co-error{display:flex;flex-direction:column;align-items:center;gap:14px;min-height:320px;justify-content:center;text-align:center;padding:20px 6px}
   .co-error h2{margin:0;font-size:18px;color:#8A2B1F}
   .co-error p{margin:0;color:var(--muted);font-size:14px;line-height:1.7;max-width:420px}
@@ -99,6 +107,18 @@
         </div>
       </div>
       <div class="co-mount" id="coMount" hidden></div>
+      <div class="co-success" id="coSuccess" hidden>
+        <div class="co-check" id="coSucCheck" aria-hidden="true">✓</div>
+        <div class="co-spin" id="coSucSpin" hidden></div>
+        <h2 id="coSucTitle">تم الدفع بنجاح</h2>
+        <p class="co-suc-pack" id="coSucPack"></p>
+        <div class="co-suc-stats" id="coSucStats"></div>
+        <p class="co-suc-note" id="coSucNote"></p>
+        <div class="co-suc-actions" id="coSucActions">
+          <a class="btn btn-primary" id="coSucDash" href="/?go=dashboard" data-ar="افتح لوحة التحكم" data-en="Open dashboard">افتح لوحة التحكم</a>
+          <a class="btn btn-outline" href="/?go=pricing" data-ar="رجوع للخطط" data-en="Back to plans">رجوع للخطط</a>
+        </div>
+      </div>
     </div>
 
     <p class="co-note" id="coNote"></p>
