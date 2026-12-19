@@ -74,8 +74,8 @@ html[dir="ltr"] .nxl-rule{transform-origin:left}
 /* step screens */
 .nxl-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:34px 14px 14px;width:100%}
 .nxl-pick i{display:block;aspect-ratio:3/4.4;border-radius:6px;background-size:cover;background-position:center;border:1px solid var(--nx-line)}
-.nxl-form{padding:34px 16px 16px;width:100%}
-.nxl-form .row{height:11px;border-radius:3px;background:#EFE9DF;margin-bottom:9px}
+.nxl-form{width:100%;height:100%;padding:52px 16px 16px;display:flex;flex-direction:column;gap:0}
+.nxl-form .row{height:12px;border-radius:3px;background:#EFE9DF;margin-bottom:10px}
 .nxl-form .row.w70{width:70%}.nxl-form .row.w45{width:45%}.nxl-form .row.w88{width:88%}
 .nxl-form .lbl{height:7px;border-radius:2px;background:#E3DACB;margin:14px 0 7px;width:38%}
 .nxl-form .row.fill{background:linear-gradient(90deg,rgba(110,27,51,.16),rgba(110,27,51,.05))}
