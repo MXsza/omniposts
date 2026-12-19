@@ -93,6 +93,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/img/nx-logo-favicon.svg">
 <link rel="apple-touch-icon" href="assets/img/nx-logo.svg">
 <link rel="stylesheet" href="assets/css/nx-hero.css">
+<link rel="stylesheet" href="assets/css/nx-landing.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -160,7 +161,7 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
               <span data-ar="جرّب مجانًا الآن" data-en="Try it free">جرّب مجانًا الآن</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
             </button>
-            <button class="nx-btn nx-btn-link" onclick="nxScrollToPricing()" data-ar="شوف الباقات" data-en="See the plans">شوف الباقات</button>
+            <button class="nx-btn nx-btn-link" onclick="navigate('designs')" data-ar="تصفح التصميمات" data-en="Browse designs">تصفح التصميمات</button>
           </div>
         </div>
 
@@ -240,19 +241,19 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
         <div class="nx-benefits">
           <div class="nx-benefit">
             <span class="nx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
-            <div><b data-ar="معاينة كاملة قبل الإصدار" data-en="Full preview before issuing">معاينة كاملة قبل الإصدار</b><span data-ar="تشوف الدعوة كاملة قبل ما يُخصم أي رصيد" data-en="See the whole invitation before a credit is used">تشوف الدعوة كاملة قبل ما يُخصم أي رصيد</span></div>
+            <b data-ar="معاينة كاملة قبل الإصدار" data-en="Full preview before issuing">معاينة كاملة قبل الإصدار</b>
           </div>
           <div class="nx-benefit">
             <span class="nx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-            <div><b data-ar="أغنية خاصة لكل دعوة" data-en="A custom song for every invitation">أغنية خاصة لكل دعوة</b><span data-ar="ترفع مقطعك وتربطه بالدعوة" data-en="Attach your own track to each invite">ترفع مقطعك وتربطه بالدعوة</span></div>
+            <b data-ar="أغنية لكل دعوة" data-en="A song for every invite">أغنية لكل دعوة</b>
           </div>
           <div class="nx-benefit">
             <span class="nx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
-            <div><b data-ar="إحصائيات لحظية" data-en="Live statistics">إحصائيات لحظية</b><span data-ar="المؤكدون والمعتذرون لحظة بلحظة" data-en="Confirmed and declined, in real time">المؤكدون والمعتذرون لحظة بلحظة</span></div>
+            <b data-ar="إحصائيات لحظية" data-en="Live statistics">إحصائيات لحظية</b>
           </div>
           <div class="nx-benefit">
             <span class="nx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></span>
-            <div><b data-ar="دعم عربي" data-en="Arabic support">دعم عربي</b><span data-ar="فريق يرد على بريدك بالعربي" data-en="A team that answers you in Arabic">فريق يرد على بريدك بالعربي</span></div>
+            <b data-ar="دعم عربي" data-en="Arabic support">دعم عربي</b>
           </div>
         </div>
 
@@ -273,6 +274,314 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
       </div>
     </section>
 
+
+    <!-- 1. THE PROBLEM -->
+    <section class="nxl-sec nxl-sec--dark nxl-sec--grain nxl-problem" id="nxl-problem">
+      <div class="nxl-wrap">
+        <div class="nxl-head nxl-r">
+          <span class="nxl-eyebrow" data-ar="المشكلة" data-en="The problem">المشكلة</span>
+          <h2 class="nxl-h2" data-ar="الدعوة اليوم صورة تُرسل مرة… ثم تُنسى." data-en="Today an invitation is a picture. Sent once, then forgotten.">الدعوة اليوم صورة تُرسل مرة… ثم تُنسى.</h2>
+          <p class="nxl-sub" data-ar="ملف صورة يمر وسط مئات الرسائل. الضيف لا يعرف متى الحفل ولا أين القاعة، وأنت لا تعرف من سيحضر. وفي آخر الليلة يسألك العميل رقماً لا تملكه." data-en="An image file lost among hundreds of messages. The guest cannot find the venue, and you cannot say who is coming. At the end of the night the client asks for a number you do not have.">ملف صورة يمر وسط مئات الرسائل. الضيف لا يعرف متى الحفل ولا أين القاعة، وأنت لا تعرف من سيحضر. وفي آخر الليلة يسألك العميل رقماً لا تملكه.</p>
+        </div>
+        <div class="nxl-problem-grid">
+          <div class="nxl-prob nxl-r" style="--d:0ms">
+            <span class="nxl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m9 10 6 4"/><path d="m15 10-6 4"/></svg></span>
+            <h3 data-ar="لا تأكيد حضور" data-en="No RSVP trail">لا تأكيد حضور</h3>
+            <p data-ar="كل تأكيد يصل كرسالة على واتساب، ويتفرّق بين المحادثات والملاحظات." data-en="Every confirmation arrives as a chat message and scatters across threads and notes.">كل تأكيد يصل كرسالة على واتساب، ويتفرّق بين المحادثات والملاحظات.</p>
+          </div>
+          <div class="nxl-prob nxl-r" style="--d:90ms">
+            <span class="nxl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <h3 data-ar="لا بيانات للمرافقين" data-en="No companion data">لا بيانات للمرافقين</h3>
+            <p data-ar="عدد الأفراد والأسماء والاعتذارات لا تُجمع في مكان واحد." data-en="Guest counts, names and declines never land in one place.">عدد الأفراد والأسماء والاعتذارات لا تُجمع في مكان واحد.</p>
+          </div>
+          <div class="nxl-prob nxl-r" style="--d:180ms">
+            <span class="nxl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h2"/></svg></span>
+            <h3 data-ar="لا شيء يُسلَّم كتقرير" data-en="Nothing to hand over">لا شيء يُسلَّم كتقرير</h3>
+            <p data-ar="لا يوجد ما يثبت للعميل أن الدعوة وصلت، ولا من حضر فعلاً." data-en="Nothing shows the client the invitation arrived, or who actually came.">لا يوجد ما يثبت للعميل أن الدعوة وصلت، ولا من حضر فعلاً.</p>
+          </div>
+        </div>
+        <div class="nxl-problem-foot nxl-r">
+          <span class="nxl-flip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+          <p data-ar="نحوّل الدعوة من صورة… إلى رابط يفتح تجربة، ورابط يفتح الأرقام." data-en="We turn the invitation from a picture into one link that opens an experience, and a second that opens the numbers.">نحوّل الدعوة من صورة… إلى رابط يفتح تجربة، ورابط يفتح الأرقام.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HOW IT WORKS -->
+    <section class="nxl-sec" id="nxl-how">
+      <div class="nxl-wrap">
+        <div class="nxl-head nxl-r">
+          <span class="nxl-eyebrow" data-ar="كيف تعمل" data-en="How it works">كيف تعمل</span>
+          <h2 class="nxl-h2" data-ar="ثلاث خطوات، من التصميم إلى التسليم." data-en="Three steps, from design to delivery.">ثلاث خطوات، من التصميم إلى التسليم.</h2>
+          <p class="nxl-sub" data-ar="كل شيء داخل لوحة واحدة: تختار، تكتب، تسلّم. بدون برمجة وبدون فريق." data-en="Everything inside one dashboard: choose, fill, deliver. No code, no team.">كل شيء داخل لوحة واحدة: تختار، تكتب، تسلّم. بدون برمجة وبدون فريق.</p>
+        </div>
+        <div class="nxl-steps">
+          <div class="nxl-steplist" id="nxlSteps" role="tablist" aria-orientation="vertical">
+            <button type="button" class="nxl-step" role="tab" aria-selected="true" data-step="0">
+              <span class="nxl-step-n">01</span>
+              <span>
+                <span class="nxl-step-t" data-ar="اختر التصميم" data-en="Choose the design">اختر التصميم</span>
+                <span class="nxl-step-d" data-ar="تصفح المكتبة، افتح القالب على الموبايل، وشوف الدعوة كاملة قبل أي خصم." data-en="Browse the library, open any template on mobile, and see the whole invitation before any credit is used.">تصفح المكتبة، افتح القالب على الموبايل، وشوف الدعوة كاملة قبل أي خصم.</span>
+              </span>
+            </button>
+            <button type="button" class="nxl-step" role="tab" aria-selected="false" data-step="1">
+              <span class="nxl-step-n">02</span>
+              <span>
+                <span class="nxl-step-t" data-ar="اكتب البيانات والأغنية" data-en="Fill the details and the song">اكتب البيانات والأغنية</span>
+                <span class="nxl-step-d" data-ar="أسماء العروسين، التاريخ، القاعة، برنامج الليلة، وخريطة المكان، وأغنية خاصة للمناسبة." data-en="Names, date, venue, the night's programme, the map link, and a song for the occasion.">أسماء العروسين، التاريخ، القاعة، برنامج الليلة، وخريطة المكان، وأغنية خاصة للمناسبة.</span>
+              </span>
+            </button>
+            <button type="button" class="nxl-step" role="tab" aria-selected="false" data-step="2">
+              <span class="nxl-step-n">03</span>
+              <span>
+                <span class="nxl-step-t" data-ar="سلّم الرابطين" data-en="Deliver both links">سلّم الرابطين</span>
+                <span class="nxl-step-d" data-ar="رابط للضيوف يفتح الدعوة، ورابط للعميل يرى فيه الحضور والاعتذارات والتهاني." data-en="A guest link that opens the invitation, and a client link with attendance, declines and wishes.">رابط للضيوف يفتح الدعوة، ورابط للعميل يرى فيه الحضور والاعتذارات والتهاني.</span>
+              </span>
+            </button>
+          </div>
+          <div class="nxl-stage">
+            <span class="nxl-arch" aria-hidden="true"></span>
+            <div class="nxl-phone">
+              <div class="nxl-screen" data-screen="0">
+                <div class="nxl-pick">
+                  <i style="background-image:url('assets/img/qasr_crystal/cover_thumb.webp')"></i>
+                  <i style="background-image:url('assets/img/layla_zomorod/cover_thumb.webp')"></i>
+                  <i style="background-image:url('assets/img/harir_burgundy/cover_thumb.webp')"></i>
+                  <i style="background-image:url('assets/img/lulu_porcelain/cover_thumb.webp')"></i>
+                </div>
+              </div>
+              <div class="nxl-screen" data-screen="1" hidden>
+                <div class="nxl-form">
+                  <div class="lbl"></div><div class="row w88"></div>
+                  <div class="lbl"></div><div class="row w70"></div>
+                  <div class="lbl"></div><div class="row w88 fill"></div>
+                  <div class="lbl"></div><div class="row w45"></div>
+                  <div class="lbl"></div><div class="row w70 fill"></div>
+                </div>
+              </div>
+              <div class="nxl-screen" data-screen="2" hidden>
+                <div class="nxl-links">
+                  <div class="nxl-linkchip">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+                    <div><b data-ar="رابط الضيف" data-en="Guest link">رابط الضيف</b><span>omniposts.online/i/youssef-mariam</span></div>
+                  </div>
+                  <div class="nxl-linkchip gold">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    <div><b data-ar="رابط الإحصائيات" data-en="Statistics link">رابط الإحصائيات</b><span>omniposts.online/i/youssef-mariam/stats</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 3. WHAT THE GUEST GETS -->
+    <section class="nxl-sec nxl-sec--alt nxl-sec--grain" id="nxl-inside">
+      <div class="nxl-wrap">
+        <div class="nxl-head nxl-r">
+          <span class="nxl-eyebrow" data-ar="داخل الدعوة" data-en="Inside the invitation">داخل الدعوة</span>
+          <h2 class="nxl-h2" data-ar="كل ما يحتاجه الضيف… في رابط واحد." data-en="Everything the guest needs, in one link.">كل ما يحتاجه الضيف… في رابط واحد.</h2>
+          <p class="nxl-sub" data-ar="ستة أقسام تفتح بالترتيب داخل الدعوة، وتُخصَّص بالكامل لكل مناسبة." data-en="Six sections that open in order inside the invitation, fully customised for each event.">ستة أقسام تفتح بالترتيب داخل الدعوة، وتُخصَّص بالكامل لكل مناسبة.</p>
+        </div>
+        <div class="nxl-grid6">
+          <div class="nxl-card nxl-r" style="--d:0ms">
+            <span class="nxl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+            <h3 data-ar="دعوة بملء الشاشة" data-en="Full-screen invitation">دعوة بملء الشاشة</h3>
+            <p data-ar="تفتح بالختم ثم تكشف التصميم كاملاً على شاشة الموبايل." data-en="It opens with the seal, then reveals the full design on a phone screen.">تفتح بالختم ثم تكشف التصميم كاملاً على شاشة الموبايل.</p>
+          </div>
+          <div class="nxl-card nxl-r" style="--d:70ms">
+            <span class="nxl-ic nxl-ic--gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+            <h3 data-ar="أغنية خاصة" data-en="A custom song">أغنية خاصة</h3>
+            <p data-ar="مقطع تختاره لكل مناسبة، يبدأ مع فتح الدعوة." data-en="A track you choose for each event, starting as the invitation opens.">مقطع تختاره لكل مناسبة، يبدأ مع فتح الدعوة.</p>
+          </div>
+          <div class="nxl-card nxl-r" style="--d:140ms">
+            <span class="nxl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <h3 data-ar="برنامج الليلة" data-en="The night's programme">برنامج الليلة</h3>
+            <p data-ar="مواعيد الاستقبال والحفل والعشاء، مرتّبة ساعة بساعة." data-en="Reception, ceremony and dinner, ordered hour by hour.">مواعيد الاستقبال والحفل والعشاء، مرتّبة ساعة بساعة.</p>
+          </div>
+          <div class="nxl-card nxl-r" style="--d:0ms">
+            <span class="nxl-ic nxl-ic--gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <h3 data-ar="خريطة المكان" data-en="Venue map">خريطة المكان</h3>
+            <p data-ar="زر واحد يفتح موقع القاعة في خرائط جوجل." data-en="One button opens the venue in Google Maps.">زر واحد يفتح موقع القاعة في خرائط جوجل.</p>
+          </div>
+          <div class="nxl-card nxl-r" style="--d:70ms">
+            <span class="nxl-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span>
+            <h3 data-ar="تأكيد الحضور والمرافقين" data-en="RSVP with companions">تأكيد الحضور والمرافقين</h3>
+            <p data-ar="الضيف يؤكد أو يعتذر ويحدد عدد الأفراد القادمين معه." data-en="The guest confirms or declines and sets how many are coming.">الضيف يؤكد أو يعتذر ويحدد عدد الأفراد القادمين معه.</p>
+          </div>
+          <div class="nxl-card nxl-r" style="--d:140ms">
+            <span class="nxl-ic nxl-ic--gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.3-.6L3 21l1.7-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/><path d="M9 11h.01"/><path d="M12 11h.01"/><path d="M15 11h.01"/></svg></span>
+            <h3 data-ar="رسائل التهنئة" data-en="Congratulations messages">رسائل التهنئة</h3>
+            <p data-ar="رسائل الضيوف تصل إلى تقرير العميل، لا تضيع في المحادثات." data-en="Guest messages arrive in the client's report instead of being lost in chats.">رسائل الضيوف تصل إلى تقرير العميل، لا تضيع في المحادثات.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TWO LINKS / TABS -->
+    <section class="nxl-sec" id="nxl-two-links">
+      <div class="nxl-wrap">
+        <div class="nxl-head nxl-r">
+          <span class="nxl-eyebrow" data-ar="رابطان لكل دعوة" data-en="Two links per invitation">رابطان لكل دعوة</span>
+          <h2 class="nxl-h2" data-ar="رابط يفتح التجربة… ورابط يفتح الأرقام." data-en="One link opens the experience. One opens the numbers.">رابط يفتح التجربة… ورابط يفتح الأرقام.</h2>
+          <p class="nxl-sub" data-ar="هذا ما يميّز الدعوة هنا: كل دعوة تُصدر رابطين منفصلين، واحد للضيوف وواحد لعميلك." data-en="This is what separates it: every invitation issues two separate links, one for guests and one for your client.">هذا ما يميّز الدعوة هنا: كل دعوة تُصدر رابطين منفصلين، واحد للضيوف وواحد لعميلك.</p>
+        </div>
+        <div class="nxl-two">
+          <div class="nxl-stage">
+            <span class="nxl-arch" aria-hidden="true"></span>
+            <div class="nxl-phone">
+              <div class="nxl-screen" data-panel-screen="guest">
+                <div class="nxl-guest" style="background-image:url('assets/img/qasr_crystal/cover_thumb.webp')">
+                  <span class="seal"><span><b>ي</b><i></i><b>م</b></span></span>
+                  <div class="gnames"><span data-ar="يوسف &amp; مريم" data-en="Youssef &amp; Mariam">يوسف &amp; مريم</span></div>
+                  <div class="gsub" data-ar="قصر الكريستال والورود" data-en="Crystal &amp; Roses Palace">قصر الكريستال والورود</div>
+                </div>
+              </div>
+              <div class="nxl-screen" data-panel-screen="stats" hidden>
+                <div class="nxl-report">
+                  <div class="rt" data-ar="تقرير دعوة يوسف ومريم" data-en="Youssef &amp; Mariam">تقرير دعوة يوسف ومريم</div>
+                  <div class="rsub" data-ar="يتحدث تلقائياً" data-en="Updates automatically">يتحدث تلقائياً</div>
+                  <div class="nxl-kpis">
+                    <div class="nxl-kpi ok"><b>86</b><span data-ar="مؤكد" data-en="Confirmed">مؤكد</span></div>
+                    <div class="nxl-kpi no"><b>14</b><span data-ar="معتذر" data-en="Declined">معتذر</span></div>
+                    <div class="nxl-kpi"><b>72%</b><span data-ar="نسبة الحضور" data-en="Attendance">نسبة الحضور</span></div>
+                    <div class="nxl-kpi"><b>168</b><span data-ar="فرد متوقع" data-en="Expected guests">فرد متوقع</span></div>
+                  </div>
+                  <div class="nxl-bars" aria-hidden="true"><i style="height:38%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:58%"></i><i style="height:92%"></i><i style="height:70%"></i></div>
+                  <div class="rrow"><span data-ar="عائلة المنصور" data-en="Al-Mansour family">عائلة المنصور</span><b>4</b></div>
+                  <div class="rrow"><span data-ar="عائلة الشافعي" data-en="Al-Shafei family">عائلة الشافعي</span><b>3</b></div>
+                  <div class="rrow"><span data-ar="أحمد سامي" data-en="Ahmed Sami">أحمد سامي</span><b>2</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="nxl-tabs" id="nxlTabs" role="tablist">
+              <button type="button" class="nxl-tab" role="tab" aria-selected="true" data-tab="guest" data-ar="رابط الضيف" data-en="Guest link">رابط الضيف</button>
+              <button type="button" class="nxl-tab" role="tab" aria-selected="false" data-tab="stats" data-ar="رابط الإحصائيات" data-en="Statistics link">رابط الإحصائيات</button>
+            </div>
+            <div class="nxl-panel" data-panel="guest" role="tabpanel">
+              <h3 data-ar="ما يراه الضيف" data-en="What the guest sees">ما يراه الضيف</h3>
+              <p data-ar="صفحة واحدة تفتح على أي موبايل، بلا تطبيق وبلا تسجيل." data-en="A single page that opens on any phone. No app, no sign-up.">صفحة واحدة تفتح على أي موبايل، بلا تطبيق وبلا تسجيل.</p>
+              <ul class="nxl-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="يفتح الدعوة بالختم والأغنية" data-en="Opens with the seal and the song">يفتح الدعوة بالختم والأغنية</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="يرى الأسماء والمكان والبرنامج" data-en="Sees the names, the venue and the programme">يرى الأسماء والمكان والبرنامج</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="يؤكد الحضور ويحدد المرافقين" data-en="Confirms attendance and sets companions">يؤكد الحضور ويحدد المرافقين</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="يترك تهنئة تصل إلى العميل" data-en="Leaves a wish that reaches the client">يترك تهنئة تصل إلى العميل</span></li>
+              </ul>
+            </div>
+            <div class="nxl-panel" data-panel="stats" role="tabpanel" hidden>
+              <h3 data-ar="ما يراه عميلك" data-en="What your client sees">ما يراه عميلك</h3>
+              <p data-ar="تقرير مباشر يتحدث مع كل تأكيد، يُفتح من رابط خاص لا يراه الضيوف." data-en="A live report that updates with every reply, opened from a private link guests never see.">تقرير مباشر يتحدث مع كل تأكيد، يُفتح من رابط خاص لا يراه الضيوف.</p>
+              <ul class="nxl-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="عدد المؤكدين والمعتذرين" data-en="Confirmed and declined counts">عدد المؤكدين والمعتذرين</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="نسبة الحضور وعدد الأفراد المتوقع" data-en="Attendance rate and expected headcount">نسبة الحضور وعدد الأفراد المتوقع</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="قائمة الضيوف والمرافقين" data-en="The guest and companion list">قائمة الضيوف والمرافقين</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="تصدير CSV وطباعة PDF" data-en="CSV export and PDF printing">تصدير CSV وطباعة PDF</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 5. DESIGN GALLERY -->
+    <section class="nxl-sec nxl-sec--alt nxl-sec--grain" id="nxl-gallery">
+      <div class="nxl-wrap">
+        <div class="nxl-head nxl-r">
+          <span class="nxl-eyebrow" data-ar="طرق التصميم" data-en="Design styles">طرق التصميم</span>
+          <h2 class="nxl-h2" data-ar="مكتبة تصميمات… ولكل مناسبة لغتها." data-en="A design library, with a language for every occasion.">مكتبة تصميمات… ولكل مناسبة لغتها.</h2>
+          <p class="nxl-sub" data-ar="كل تصميم يفتح كدعوة كاملة على الموبايل، ويُخصَّص بالأسماء والألوان والأغنية." data-en="Every design opens as a full invitation on mobile, customised with names, colours and a song.">كل تصميم يفتح كدعوة كاملة على الموبايل، ويُخصَّص بالأسماء والألوان والأغنية.</p>
+        </div>
+      </div>
+      <div class="nxl-marq" id="nxlMarq" aria-label="Design gallery">
+        <div class="nxl-track" id="nxlTrack"></div>
+      </div>
+      <div class="nxl-wrap">
+        <div class="nxl-gallery-foot nxl-r">
+          <p data-ar="اضغط أي تصميم لمعاينته كاملاً قبل الاستخدام." data-en="Tap any design to preview it in full before you use it.">اضغط أي تصميم لمعاينته كاملاً قبل الاستخدام.</p>
+          <button type="button" class="nxl-btn nxl-btn-primary" onclick="navigate('designs')">
+            <span data-ar="تصفح كل التصاميم" data-en="Browse all designs">تصفح كل التصاميم</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. WHITE LABEL -->
+    <section class="nxl-sec" id="nxl-brand">
+      <div class="nxl-wrap">
+        <div class="nxl-brandgrid">
+          <div class="nxl-r">
+            <span class="nxl-eyebrow" data-ar="باسمك أنت" data-en="In your name">باسمك أنت</span>
+            <h2 class="nxl-h2" data-ar="عميلك يرى استوديوك… لا يرانا." data-en="Your client sees your studio. Not us.">عميلك يرى استوديوك… لا يرانا.</h2>
+            <p class="nxl-sub" data-ar="الدعوة تُسلَّم بهويتك: اسمك، وألوانك، وأغنيتك. لا شعار للمنصة ولا إعلان داخل التجربة." data-en="The invitation is delivered in your identity: your name, your colours, your song. No platform mark and no ads inside the experience.">الدعوة تُسلَّم بهويتك: اسمك، وألوانك، وأغنيتك. لا شعار للمنصة ولا إعلان داخل التجربة.</p>
+            <ul class="nxl-brandlist">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b data-ar="بدون أي علامة للمنصة" data-en="No platform mark">بدون أي علامة للمنصة</b> <span data-ar="داخل الدعوة أو في التقرير." data-en="inside the invitation or the report.">داخل الدعوة أو في التقرير.</span></span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b data-ar="اسم الاستوديو وصوره وألوانه" data-en="Your studio name, images and colours">اسم الاستوديو وصوره وألوانه</b> <span data-ar="في كل تصميم تسلّمه." data-en="in every design you deliver.">في كل تصميم تسلّمه.</span></span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b data-ar="الرصيد لا ينتهي" data-en="Credits never expire">الرصيد لا ينتهي</b> <span data-ar="والروابط الصادرة تبقى شغالة." data-en="and issued links stay live.">والروابط الصادرة تبقى شغالة.</span></span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b data-ar="تعديل بعد الإرسال" data-en="Edits after sending">تعديل بعد الإرسال</b> <span data-ar="بدون خصم رصيد جديد." data-en="with no new credit.">بدون خصم رصيد جديد.</span></span></li>
+            </ul>
+            <div class="nxl-cta">
+              <button type="button" class="nxl-btn nxl-btn-primary" onclick="navigate('signup')">
+                <span data-ar="أنشئ حساب استوديو" data-en="Create a studio account">أنشئ حساب استوديو</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="nxl-btn nxl-btn-ghost" onclick="navigate('designs')" data-ar="تصفح التصاميم" data-en="Browse designs">تصفح التصاميم</button>
+            </div>
+          </div>
+          <div class="nxl-stage nxl-r" style="--d:120ms">
+            <div class="nxl-brandcard">
+              <span class="bc-badge" data-ar="بلا علامة المنصة" data-en="White-label">بلا علامة المنصة</span>
+              <div class="bc-eyebrow">Studio</div>
+              <div class="bc-name" data-ar="دار ليان للدعوات" data-en="Layan Invitation House">دار ليان للدعوات</div>
+              <div class="bc-rule"></div>
+              <div class="bc-sub" data-ar="دعوة زفاف · قصر الكريستال والورود" data-en="Wedding invitation · Crystal &amp; Roses Palace">دعوة زفاف · قصر الكريستال والورود</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section class="nxl-sec nxl-sec--alt nxl-sec--grain" id="nxl-faq">
+      <div class="nxl-wrap">
+        <div class="nxl-head nxl-r">
+          <span class="nxl-eyebrow" data-ar="إزاي تستخدمها" data-en="How to use it">إزاي تستخدمها</span>
+          <h2 class="nxl-h2" data-ar="أسئلة تُسأل قبل أول دعوة." data-en="Questions asked before the first invitation.">أسئلة تُسأل قبل أول دعوة.</h2>
+        </div>
+        <div class="nxl-faq" id="nxlFaq">
+          <div class="nxl-faq-item">
+            <button type="button" class="nxl-q" aria-expanded="false"><span data-ar="كيف أبدأ؟" data-en="How do I start?">كيف أبدأ؟</span><span class="pm" aria-hidden="true"></span></button>
+            <div class="nxl-a"><p data-ar="أنشئ حساب مصمم، اختر تصميمًا من المكتبة، واملأ البيانات. تعاين الدعوة كاملة قبل أن يُخصم أي رصيد." data-en="Create a designer account, pick a design from the library and fill the details. You preview the whole invitation before any credit is used.">أنشئ حساب مصمم، اختر تصميمًا من المكتبة، واملأ البيانات. تعاين الدعوة كاملة قبل أن يُخصم أي رصيد.</p></div>
+          </div>
+          <div class="nxl-faq-item">
+            <button type="button" class="nxl-q" aria-expanded="false"><span data-ar="هل ينتهي رصيد الباقة؟" data-en="Do pack credits expire?">هل ينتهي رصيد الباقة؟</span><span class="pm" aria-hidden="true"></span></button>
+            <div class="nxl-a"><p data-ar="لا. رصيد الباقات لا ينتهي، ويبقى في حسابك حتى تستخدمه." data-en="No. Pack credits never expire; they stay in your account until you use them.">لا. رصيد الباقات لا ينتهي، ويبقى في حسابك حتى تستخدمه.</p></div>
+          </div>
+          <div class="nxl-faq-item">
+            <button type="button" class="nxl-q" aria-expanded="false"><span data-ar="كيف أدفع؟" data-en="How do I pay?">كيف أدفع؟</span><span class="pm" aria-hidden="true"></span></button>
+            <div class="nxl-a"><p data-ar="بتحويل إنستاباي أو فودافون كاش. يُفعّل الرصيد في حسابك بعد تأكيد التحويل." data-en="By InstaPay or Vodafone Cash transfer. Your credits are activated once the transfer is confirmed.">بتحويل إنستاباي أو فودافون كاش. يُفعّل الرصيد في حسابك بعد تأكيد التحويل.</p></div>
+          </div>
+          <div class="nxl-faq-item">
+            <button type="button" class="nxl-q" aria-expanded="false"><span data-ar="هل أعدّل الدعوة بعد إرسالها؟" data-en="Can I edit after sending?">هل أعدّل الدعوة بعد إرسالها؟</span><span class="pm" aria-hidden="true"></span></button>
+            <div class="nxl-a"><p data-ar="نعم. تعدّل البيانات أو الأغنية أو الصور في أي وقت، والرابط يبقى كما هو بدون خصم رصيد جديد." data-en="Yes. Change the details, the song or the images at any time; the link stays the same and no new credit is used.">نعم. تعدّل البيانات أو الأغنية أو الصور في أي وقت، والرابط يبقى كما هو بدون خصم رصيد جديد.</p></div>
+          </div>
+          <div class="nxl-faq-item">
+            <button type="button" class="nxl-q" aria-expanded="false"><span data-ar="هل تعمل على أي موبايل؟" data-en="Does it work on any phone?">هل تعمل على أي موبايل؟</span><span class="pm" aria-hidden="true"></span></button>
+            <div class="nxl-a"><p data-ar="نعم. الدعوة صفحة ويب تفتح على أي هاتف أو كمبيوتر بدون تحميل تطبيق." data-en="Yes. The invitation is a web page that opens on any phone or computer with no app to download.">نعم. الدعوة صفحة ويب تفتح على أي هاتف أو كمبيوتر بدون تحميل تطبيق.</p></div>
+          </div>
+          <div class="nxl-faq-item">
+            <button type="button" class="nxl-q" aria-expanded="false"><span data-ar="هل تظهر علامتكم داخل الدعوة؟" data-en="Does your brand appear in the invitation?">هل تظهر علامتكم داخل الدعوة؟</span><span class="pm" aria-hidden="true"></span></button>
+            <div class="nxl-a"><p data-ar="لا. الدعوة تُسلَّم باسم استوديوك فقط، والتقرير كذلك." data-en="No. The invitation is delivered under your studio name only, and so is the report.">لا. الدعوة تُسلَّم باسم استوديوك فقط، والتقرير كذلك.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="nx-pricing" id="nx-pricing">
       <div class="wrap">
@@ -330,78 +639,7 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
         </div>
       </div>
     </section>
-    <div class="section-block">
-      <div class="wrap">
-        <div class="section-head center op-reveal">
-          <span class="eyebrow" data-ar="لماذا يختارنا المصممون؟" data-en="Why Designers Choose Us">لماذا يختارنا المصممون؟</span>
-          <h2 data-ar="كل ما تحتاجه لتقديم دعوة مبهرة وربح أعلى" data-en="Everything you need to delight clients &amp; grow margins">كل ما تحتاجه لتقديم دعوة مبهرة وربح أعلى</h2>
-          <p class="muted" data-ar="مصممة خصيصاً لاستوديوهات التصميم وقاعات الأفراح ومنظمي الحفلات" data-en="Purpose-built for studios, venues, and event planners">مصممة خصيصاً لاستوديوهات التصميم وقاعات الأفراح ومنظمي الحفلات</p>
-        </div>
-        <div class="feature-strip">
-          <div class="feat-mini op-reveal d1">
-            <div class="icon-badge" data-ic="sparkles"></div>
-            <h4 data-ar="موشن جرافيك فاخر" data-en="Luxury Motion Graphics">موشن جرافيك فاخر</h4>
-            <p data-ar="فتح كريستالي هادئ وظهور متدرج للأقسام يمنح ضيوفك إحساساً راقياً من أول ثانية." data-en="Calm frosted crystal reveal and gentle scroll choreography from the first second.">فتح كريستالي هادئ وظهور متدرج للأقسام يمنح ضيوفك إحساساً راقياً من أول ثانية.</p>
-          </div>
-          <div class="feat-mini op-reveal d2">
-            <div class="icon-badge amber" data-ic="palette"></div>
-            <h4 data-ar="تخصيص كامل باسمك" data-en="Full White-Label Customization">تخصيص كامل باسمك</h4>
-            <p data-ar="ألوان، صور، أغنية، جدول ليلة، وخانات مرنة مع توقيع استوديوك الخاص بدون إعلان للمنصة." data-en="Colors, photos, audio, schedule, and flexible fields signed with your studio brand.">ألوان، صور، أغنية، جدول ليلة، وخانات مرنة مع توقيع استوديوك الخاص بدون إعلان للمنصة.</p>
-          </div>
-          <div class="feat-mini op-reveal d3">
-            <div class="icon-badge teal" data-ic="chart"></div>
-            <h4 data-ar="إحصائيات حية للعميل" data-en="Live Client Analytics">إحصائيات حية للعميل</h4>
-            <p data-ar="رابط خاص يرى منه العميل المؤكدين والمعتذرين وعدد الأفراد والتهاني مع تصدير CSV وPDF." data-en="Dedicated link with confirmed/declined counts, wishes, CSV export, and print/PDF.">رابط خاص يرى منه العميل المؤكدين والمعتذرين وعدد الأفراد والتهاني مع تصدير CSV وPDF.</p>
-          </div>
-          <div class="feat-mini op-reveal d3">
-            <div class="icon-badge" data-ic="shield"></div>
-            <h4 data-ar="روابط محفوظة وتعديل دائم" data-en="Always-On Links &amp; Edits">روابط محفوظة وتعديل دائم</h4>
-            <p data-ar="حتى لو انتهى رصيدك، تظل روابط دعواتك الصادرة متاحة للنسخ والتعديل في أي وقت." data-en="Even at 0 credits, previously issued links stay accessible and editable anytime.">حتى لو انتهى رصيدك، تظل روابط دعواتك الصادرة متاحة للنسخ والتعديل في أي وقت.</p>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <div class="section-block section-alt">
-      <div class="wrap">
-        <div class="section-head center op-reveal">
-          <h2 data-ar="ابدأ في 3 خطوات بسيطة" data-en="Launch in 3 Simple Steps">ابدأ في 3 خطوات بسيطة</h2>
-          <p class="muted" data-ar="من اختيار القالب حتى تسليم الرابطين لعميلك في دقائق" data-en="From picking a template to delivering both links in minutes">من اختيار القالب حتى تسليم الرابطين لعميلك في دقائق</p>
-        </div>
-        <div class="grid-3">
-          <div class="card op-reveal d1">
-            <div class="icon-badge" data-ic="wallet"></div>
-            <h3 data-ar="1. اختر باقة الجملة" data-en="1. Pick a Wholesale Pack">1. اختر باقة الجملة</h3>
-            <p data-ar="اشحن رصيدك بباقة 25 أو 60 أو 100 دعوة عبر InstaPay أو Vodafone Cash بدون أي تاريخ انتهاء." data-en="Top up 25, 60, or 100 invites via InstaPay or Vodafone Cash with no expiration.">اشحن رصيدك بباقة 25 أو 60 أو 100 دعوة عبر InstaPay أو Vodafone Cash بدون أي تاريخ انتهاء.</p>
-          </div>
-          <div class="card op-reveal d2">
-            <div class="icon-badge amber" data-ic="layers"></div>
-            <h3 data-ar="2. صمّم وعاين بحرية" data-en="2. Design &amp; Preview Freely">2. صمّم وعاين بحرية</h3>
-            <p data-ar="اختر أي قالب، عدّل النصوص والألوان والصور والموسيقى، وعاين النتيجة كاملة قبل خصم أي رصيد." data-en="Pick any template, customize everything, and preview live before issuing.">اختر أي قالب، عدّل النصوص والألوان والصور والموسيقى، وعاين النتيجة كاملة قبل خصم أي رصيد.</p>
-          </div>
-          <div class="card op-reveal d3">
-            <div class="icon-badge teal" data-ic="link"></div>
-            <h3 data-ar="3. سلّم الرابطين وعدّل بأي وقت" data-en="3. Deliver Links &amp; Edit Anytime">3. سلّم الرابطين وعدّل بأي وقت</h3>
-            <p data-ar="أصدر رابط الضيوف ورابط إحصائيات العميل فوراً، وعدّل بيانات الدعوة لاحقاً مجاناً بدون خصم جديد." data-en="Issue guest and client stats links instantly, and edit issued invites anytime at no extra credit.">أصدر رابط الضيوف ورابط إحصائيات العميل فوراً، وعدّل بيانات الدعوة لاحقاً مجاناً بدون خصم جديد.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-block">
-      <div class="wrap">
-        <div class="cta-band op-reveal">
-          <div>
-            <h2 data-ar="جاهز ترفع مستوى دعوات عملائك؟" data-en="Ready to elevate your client invitations?">جاهز ترفع مستوى دعوات عملائك؟</h2>
-            <p data-ar="سجّل حساب استوديو مجاني الآن، جرّب التخصيص والمعاينة الحية، واختر باقة الجملة عندما تكون جاهزاً للإصدار." data-en="Create a free studio account, preview any template live, and activate a wholesale pack when ready.">سجّل حساب استوديو مجاني الآن، جرّب التخصيص والمعاينة الحية، واختر باقة الجملة عندما تكون جاهزاً للإصدار.</p>
-          </div>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:2">
-            <button class="btn btn-amber" onclick="navigate('signup')" data-ar="ابدأ كمصمم الآن" data-en="Start as a Designer Now">ابدأ كمصمم الآن</button>
-            <button class="btn btn-outline" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)" onclick="navigate('designs')" data-ar="تصفح التصميمات" data-en="Browse Designs">تصفح التصميمات</button>
-          </div>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- DESIGNS -->
@@ -759,5 +997,6 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
 <script src="assets/js/audio-trim.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/nx-hero.js"></script>
+<script src="assets/js/nx-landing.js"></script>
 </body>
 </html>
