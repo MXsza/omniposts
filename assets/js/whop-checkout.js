@@ -380,19 +380,33 @@
     }
   }
 
+  // Copy the number, with a plain-textarea fallback for browsers that refuse
+  // the async clipboard. The button only says "copied" when a copy really
+  // happened; if both routes fail it says so instead of lying.
   function copyNumber() {
     var el = document.getElementById('pmNumber');
     var txt = el ? el.textContent.trim() : '';
     if (!txt) return;
-    var done = function () { flashCopied(); };
+
+    var settled = false;
+    var ok = function () { if (!settled) { settled = true; flashCopied(true); } };
+    var bad = function () { if (!settled) { settled = true; flashCopied(false); } };
+    var legacy = function () { if (settled) return; if (legacyCopy(txt)) ok(); else bad(); };
+
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(done, function () { legacyCopy(txt, done); });
+      try {
+        navigator.clipboard.writeText(txt).then(ok, legacy);
+      } catch (e) {
+        legacy();
+      }
+      // Some browsers leave the promise pending when the tab is not focused.
+      setTimeout(legacy, 700);
     } else {
-      legacyCopy(txt, done);
+      legacy();
     }
   }
 
-  function legacyCopy(txt, done) {
+  function legacyCopy(txt) {
     try {
       var ta = document.createElement('textarea');
       ta.value = txt;
@@ -401,17 +415,19 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      var done = document.execCommand('copy');
       document.body.removeChild(ta);
-      done();
-    } catch (e) {}
+      return !!done;
+    } catch (e) {
+      return false;
+    }
   }
 
-  function flashCopied() {
+  function flashCopied(success) {
     var b = document.getElementById('pmCopy');
     if (!b) return;
-    b.textContent = t('تم النسخ', 'Copied');
-    b.classList.add('is-copied');
+    b.textContent = success ? t('تم النسخ', 'Copied') : t('تعذر النسخ', 'Copy failed');
+    b.classList.toggle('is-copied', !!success);
     setTimeout(function () {
       b.textContent = t('نسخ', 'Copy');
       b.classList.remove('is-copied');
