@@ -515,6 +515,18 @@
     open(name);
   };
 
+  // Any page change closes the sheet: it belongs to the page it opened on.
+  function wrapNavigate() {
+    if (typeof window.navigate !== 'function' || window.navigate.__wcWrapped) return;
+    var original = window.navigate;
+    var wrapped = function () {
+      closeSheet();
+      return original.apply(this, arguments);
+    };
+    wrapped.__wcWrapped = true;
+    window.navigate = wrapped;
+  }
+
   function wrapApplySession() {
     if (typeof window.applySession !== 'function' || window.applySession.__wcWrapped) return;
     var original = window.applySession;
@@ -540,6 +552,7 @@
   };
 
   function boot() {
+    wrapNavigate();
     wrapApplySession();
     // Draw the dollar price (what Whop charges) and the pound price beside it
     // from the same table the server charges from.
