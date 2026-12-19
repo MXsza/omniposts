@@ -16,9 +16,9 @@
   // Display copies of the three packs. Prices and credits are decided by the
   // Edge Function; these are overwritten by whatever it answers with.
   var PACKS = {
-    starter: { credits: 25, usd: 19, ar: 'Starter', en: 'Starter' },
-    pro: { credits: 60, usd: 35, ar: 'Pro', en: 'Pro' },
-    vip: { credits: 100, usd: 55, ar: 'Agency VIP', en: 'Agency VIP' }
+    starter: { credits: 25, usd: 19, egp: 990, ar: 'Starter', en: 'Starter' },
+    pro: { credits: 60, usd: 35, egp: 1990, ar: 'Pro', en: 'Pro' },
+    vip: { credits: 100, usd: 55, egp: 2990, ar: 'Agency VIP', en: 'Agency VIP' }
   };
 
   var ELEMENTS_SRC = 'https://cdn.whop.com/elements/amber/elements.js';
@@ -89,12 +89,16 @@
       );
     }
     if (el.summary) {
+      var egp = (pack && pack.egp) || 0;
+      var price = PAYMENTS_PAUSED
+        ? '<span><b>' + (egp || '—') + '</b> ' + t('جنيه', 'EGP') + '</span>'
+        : '<span><b>$' + (usd || '—') + '</b> ' + t('دفعة واحدة', 'one-time') + '</span>';
       el.summary.innerHTML =
-        '<span><b>' + (credits || '—') + '</b> ' + t('دعوة', 'invitations') + '</span>' +
-        '<span><b>$' + (usd || '—') + '</b> ' + t('دفعة واحدة', 'one-time') + '</span>';
+        '<span><b>' + (credits || '—') + '</b> ' + t('دعوة', 'invitations') + '</span>' + price;
     }
     if (el.loaderText) el.loaderText.textContent = t('جاري تجهيز صفحة الدفع…', 'Preparing the secure checkout…');
     if (el.note) {
+      el.note.hidden = PAYMENTS_PAUSED;
       el.note.innerHTML = t(
         'الدفع آمن عبر <b>Whop</b> — بياناتك البنكية مش بتوصل لنا. لو تم الخصم ولم يظهر الرصيد، راسلنا على support@omniposts.online برقم العملية.',
         'Secure payment by <b>Whop</b> — your card details never reach us. If you were charged and the credits are not there, email support@omniposts.online with the payment id.'
@@ -106,7 +110,15 @@
           : t('تم الدفع', 'Payment complete'))
       : t('إتمام الاشتراك', 'Complete your purchase');
     paintSuccess();
-    if (el.errTitle) el.errTitle.textContent = t('تعذر فتح الدفع', 'Could not open the checkout');
+    if (PAYMENTS_PAUSED){
+      if (el.errTitle) el.errTitle.textContent = t('الدفع قريبًا', 'Payment coming soon');
+      if (el.errBody) el.errBody.textContent = t(
+        'الدفع هيتاح قريبًا — بنجهّز بوابة دفع مصرية (فوري، محافظ، وكروت).',
+        'Payment is coming soon — we are setting up an Egyptian gateway (Fawry, wallets and cards).'
+      );
+    } else if (el.errTitle){
+      el.errTitle.textContent = t('تعذر فتح الدفع', 'Could not open the checkout');
+    }
     if (el.langBtn) el.langBtn.textContent = lang() === 'ar' ? 'EN' : 'عربي';
     if (el.retry) el.retry.textContent = t('إعادة المحاولة', 'Try again');
   }
@@ -329,9 +341,7 @@
   var PAYMENTS_PAUSED = true;
 
   function paused() {
-    showError(t('الدفع هيتاح قريبًا — بنجهّز بوابة دفع مصرية (فوري، محافظ، وكروت).',
-                'Payment is coming soon — we are setting up an Egyptian gateway (Fawry, wallets and cards).'), '');
-    if (el.errTitle) el.errTitle.textContent = t('الدفع قريبًا', 'Payment coming soon');
+    showError('', '');
   }
 
   async function start() {
