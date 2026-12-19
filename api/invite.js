@@ -165,8 +165,7 @@ module.exports = async function handler(req, res) {
         : 'إحصائيات الحضور وردود الضيوف على الدعوة.';
       html = rewriteHead(html, statsTags(image, title, description), title);
     } else {
-      const name = coupleName(row, 'ar');
-      html = rewriteHead(html, guestTags(image), name ? `دعوة ${name}` : 'دعوة');
+      html = rewriteHead(html, guestTags(image), ' ');
     }
   }
 

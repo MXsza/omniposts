@@ -152,13 +152,15 @@
   function apply(){
     var l = lang();
     var route = publicRoute();
+    var page = visiblePage();
+    if (document.body && document.body.getAttribute('data-page') !== page){
+      document.body.setAttribute('data-page', page);
+    }
 
     if (invitationOverlayOpen() && openInvitation){
       paintInvitation(openInvitation, l);
       return;
     }
-
-    var page = visiblePage();
 
     if (page === 'stats'){
       var statsTitle = document.getElementById('statsTitle');
