@@ -64,7 +64,7 @@
   color:var(--nx-ink);margin:var(--nx-s5) 0 0}
 .nx-h1 span{display:block}
 .nx-h1 .nx-h1-2{color:var(--nx-brand)}
-.nx-lead{font-family:var(--nx-ar);font-size:16.5px;line-height:1.95;color:var(--nx-body);margin:var(--nx-s5) 0 0;max-width:46ch}
+.nx-lead{font-family:var(--nx-ar);font-size:17.5px;line-height:1.95;color:var(--nx-body);margin:var(--nx-s5) 0 0;max-width:46ch}
 .nx-cta{display:flex;align-items:center;gap:var(--nx-s5);margin-top:var(--nx-s6);flex-wrap:wrap}
 .nx-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--nx-s2);border:0;border-radius:var(--nx-r-md);
   font-family:var(--nx-ar);font-weight:600;font-size:15px;padding:14px 26px;cursor:pointer;
@@ -72,7 +72,7 @@
 .nx-btn svg{width:16px;height:16px}
 .nx-btn-primary{background:var(--nx-brand);color:#fff}
 .nx-btn-primary:hover{background:var(--nx-brand-2)}
-.nx-btn-link{background:none;color:var(--nx-ink);padding:0 0 3px;border-bottom:1px solid var(--nx-line-2);border-radius:0;font-size:13.5px}
+.nx-btn-link{background:none;color:var(--nx-ink);padding:0 0 3px;border-bottom:1px solid var(--nx-line-2);border-radius:0;font-size:14.5px}
 .nx-btn-link:hover{color:var(--nx-brand);border-bottom-color:var(--nx-brand)}
 
 /* ---------- stage ---------- */
@@ -110,7 +110,7 @@
 .nx-card-sub{font-family:var(--nx-ar);font-size:8.5px;letter-spacing:.1em;color:var(--nx-muted)}
 
 /* ---------- hero bottom: numbers, benefits, bar ---------- */
-.nx-hero-bottom{position:relative;z-index:1;max-width:1180px;margin-inline:auto;padding:0 var(--nx-s5)}
+.nx-hero-bottom{position:relative;z-index:1;max-width:1180px;margin-inline:auto;padding:0 var(--nx-s5) var(--nx-s6)}
 .nx-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid transparent;position:relative;margin-top:var(--nx-s2)}
 .nx-stats::before{content:'';position:absolute;inset-inline:0;top:0;height:1px;background:var(--nx-line);
   transform:scaleX(0);transform-origin:right;transition:transform var(--nx-t-slow) var(--nx-ease)}
@@ -119,21 +119,15 @@
 .nx-stat:first-child{border-inline-start:0;padding-inline-start:0}
 .nx-stat b{display:block;font-family:var(--nx-lat);font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--nx-ink)}
 .nx-stat b.nx-inf{font-size:34px;line-height:.9}
-.nx-stat span{display:block;font-family:var(--nx-ar);font-size:12.5px;color:var(--nx-muted);margin-top:5px}
+.nx-stat span{display:block;font-family:var(--nx-ar);font-size:13.5px;color:var(--nx-muted);margin-top:5px}
 
 .nx-benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--nx-s5);padding:var(--nx-s5) 0;border-top:1px solid var(--nx-line)}
 .nx-benefit{display:flex;align-items:flex-start;gap:10px}
 .nx-benefit .nx-ic{width:26px;height:26px;border-radius:50%;border:1px solid rgba(176,138,79,.55);display:grid;place-items:center;flex:0 0 auto;color:var(--nx-gold)}
 .nx-benefit .nx-ic svg{width:13px;height:13px}
-.nx-benefit b{display:block;font-family:var(--nx-ar);font-size:13px;font-weight:700;color:var(--nx-ink);line-height:1.5}
-.nx-benefit span{display:block;font-family:var(--nx-ar);font-size:11.5px;color:var(--nx-muted);line-height:1.6;margin-top:1px}
+.nx-benefit b{display:block;font-family:var(--nx-ar);font-size:14px;font-weight:700;color:var(--nx-ink);line-height:1.5}
+.nx-benefit span{display:block;font-family:var(--nx-ar);font-size:12.5px;color:var(--nx-muted);line-height:1.6;margin-top:1px}
 
-.nx-bar{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--nx-line);border-bottom:1px solid var(--nx-line);background:rgba(255,255,255,.45)}
-.nx-bar-cell{display:flex;align-items:center;gap:10px;padding:var(--nx-s3) var(--nx-s6);border-inline-start:1px solid var(--nx-line)}
-.nx-bar-cell:first-child{border-inline-start:0;padding-inline-start:0}
-.nx-bar-cell svg{width:15px;height:15px;color:var(--nx-gold);flex:0 0 auto}
-.nx-bar-cell b{display:block;font-family:var(--nx-ar);font-size:12.5px;font-weight:700;color:var(--nx-ink)}
-.nx-bar-cell span{display:block;font-family:var(--nx-ar);font-size:11px;color:var(--nx-muted)}
 
 /* ---------- reveal ---------- */
 .nx-reveal{opacity:0;transform:translateY(14px);transition:opacity var(--nx-t-slow) var(--nx-ease),transform var(--nx-t-slow) var(--nx-ease)}
@@ -148,18 +142,18 @@
 .nx-pricing .wrap{position:relative;z-index:1}
 .nx-sec-head{max-width:660px;margin:0 auto;text-align:center}
 .nx-sec-head .nx-eyebrow{justify-content:center}
-.nx-h2{font-family:var(--nx-ar);font-size:clamp(26px,3vw,40px);line-height:1.25;font-weight:700;color:var(--nx-ink);margin:var(--nx-s4) 0 0}
-.nx-sec-sub{font-family:var(--nx-ar);font-size:15px;line-height:1.9;color:var(--nx-body);margin:var(--nx-s3) 0 0}
+.nx-h2{font-family:var(--nx-ar);font-size:clamp(27px,3.2vw,42px);line-height:1.25;font-weight:700;color:var(--nx-ink);margin:var(--nx-s4) 0 0}
+.nx-sec-sub{font-family:var(--nx-ar);font-size:16.5px;line-height:1.9;color:var(--nx-body);margin:var(--nx-s3) 0 0}
 .nx-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--nx-s5);margin-top:var(--nx-s9);align-items:stretch}
 .nx-plan{position:relative;display:flex;flex-direction:column;background:var(--nx-surface);border:1px solid var(--nx-line);
   border-radius:var(--nx-r-md);padding:var(--nx-s7) var(--nx-s6) var(--nx-s6);box-shadow:var(--nx-sh-sm)}
-.nx-plan-name{font-family:var(--nx-lat);font-size:11.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--nx-muted)}
+.nx-plan-name{font-family:var(--nx-lat);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--nx-muted)}
 .nx-plan-price{display:flex;align-items:baseline;gap:6px;margin-top:var(--nx-s5)}
 .nx-plan-price b{font-family:var(--nx-lat);font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--nx-ink);font-feature-settings:"tnum"}
-.nx-plan-price span{font-family:var(--nx-ar);font-size:14px;color:var(--nx-muted)}
-.nx-plan-per{font-family:var(--nx-ar);font-size:12.5px;color:var(--nx-muted);margin-top:6px;font-feature-settings:"tnum"}
+.nx-plan-price span{font-family:var(--nx-ar);font-size:15px;color:var(--nx-muted)}
+.nx-plan-per{font-family:var(--nx-ar);font-size:13.5px;color:var(--nx-muted);margin-top:6px;font-feature-settings:"tnum"}
 .nx-plan ul{list-style:none;margin:var(--nx-s5) 0 var(--nx-s7);padding:var(--nx-s5) 0 0;border-top:1px solid var(--nx-line);
-  display:flex;flex-direction:column;gap:var(--nx-s3);font-family:var(--nx-ar);font-size:13.5px;line-height:1.65;color:var(--nx-body)}
+  display:flex;flex-direction:column;gap:var(--nx-s3);font-family:var(--nx-ar);font-size:15px;line-height:1.7;color:var(--nx-body)}
 .nx-plan li{display:flex;align-items:flex-start;gap:9px}
 .nx-plan li svg{width:14px;height:14px;margin-top:4px;color:var(--nx-gold);flex:0 0 auto}
 .nx-plan .nx-plan-btn{margin-top:auto;width:100%;border-radius:var(--nx-r-md);height:48px;font-size:14px;font-weight:600;
@@ -178,11 +172,11 @@
 .nx-plan-tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--nx-gold);color:#221a10;
   font-family:var(--nx-ar);font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:5px 12px;border-radius:var(--nx-r-sm);white-space:nowrap}
 .nx-pricing-foot{margin-top:var(--nx-s7);padding-top:var(--nx-s5);border-top:1px solid var(--nx-line);
-  display:flex;align-items:flex-start;gap:10px;font-family:var(--nx-ar);font-size:12.5px;color:var(--nx-muted);line-height:1.75}
+  display:flex;align-items:flex-start;gap:10px;font-family:var(--nx-ar);font-size:13.5px;color:var(--nx-muted);line-height:1.85}
 .nx-pricing-foot svg{width:15px;height:15px;color:var(--nx-gold);flex:0 0 auto;margin-top:3px}
 .nx-pricing-foot b{font-weight:600;color:var(--nx-body)}
 .nx-plan-note{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px solid rgba(176,138,79,.45);
-  border-radius:var(--nx-r-md);background:rgba(176,138,79,.07);font-family:var(--nx-ar);font-size:12.5px;color:var(--nx-body)}
+  border-radius:var(--nx-r-md);background:rgba(176,138,79,.07);font-family:var(--nx-ar);font-size:13.5px;color:var(--nx-body)}
 .nx-plan-note svg{width:14px;height:14px;color:var(--nx-gold);flex:0 0 auto}
 
 /* ---------- tablet 481–1024 ---------- */
@@ -212,10 +206,10 @@
   .nx-eyebrow{font-size:9px;letter-spacing:.2em;gap:8px}
   .nx-eyebrow::before{width:18px}
   .nx-h1{font-size:34px;margin-top:var(--nx-s4)}
-  .nx-lead{font-size:13.5px;line-height:1.85;margin-top:var(--nx-s3)}
+  .nx-lead{font-size:15px;line-height:1.9;margin-top:var(--nx-s3)}
   .nx-cta{gap:var(--nx-s4);margin-top:var(--nx-s5)}
   .nx-btn{padding:13px 20px;font-size:14px}
-  .nx-btn-link{font-size:12.5px}
+  .nx-btn-link{font-size:13.5px}
   .nx-stage{height:322px;perspective:1100px;perspective-origin:50% 42%}
   .nx-vault{left:-140px;top:-40px;width:560px;height:560px;opacity:.85}
   .nx-stage-in{transform:rotateY(-9deg) rotateX(2deg)}
@@ -235,24 +229,21 @@
   .nx-names .nx-amp{font-size:8.5px}
   .nx-card-rule{margin:7px auto 6px;width:22px}
   .nx-card-sub{font-size:6px;letter-spacing:.08em}
-  .nx-hero-bottom{padding:0 var(--nx-s4)}
+  .nx-hero-bottom{padding:0 var(--nx-s4) var(--nx-s5)}
   .nx-stat{padding:12px 0;padding-inline:8px}
   .nx-stat b{font-size:19px}
   .nx-stat b.nx-inf{font-size:22px}
-  .nx-stat span{font-size:9.5px;margin-top:3px;line-height:1.45}
+  .nx-stat span{font-size:10.5px;margin-top:3px;line-height:1.5}
   .nx-benefits{grid-template-columns:1fr 1fr;gap:var(--nx-s3);padding:var(--nx-s4) 0}
-  .nx-benefit b{font-size:11.5px}
-  .nx-benefit span{font-size:10px}
+  .nx-benefit b{font-size:12.5px}
+  .nx-benefit span{font-size:11px}
   .nx-benefit .nx-ic{width:22px;height:22px}
-  .nx-bar{grid-template-columns:1fr}
-  .nx-bar-cell{border-inline-start:0;padding:10px 0;border-top:1px solid var(--nx-line)}
-  .nx-bar-cell:first-child{border-top:0}
   .nx-pricing{padding:var(--nx-s8) 0 var(--nx-s9)}
-  .nx-h2{font-size:26px}
-  .nx-sec-sub{font-size:13px}
+  .nx-h2{font-size:28px}
+  .nx-sec-sub{font-size:14.5px}
   .nx-plan{padding:var(--nx-s6) var(--nx-s5) var(--nx-s5)}
   .nx-plan-price b{font-size:38px}
-  .nx-plan ul{font-size:13px;margin-bottom:var(--nx-s5)}
+  .nx-plan ul{font-size:14.5px;margin-bottom:var(--nx-s5)}
   .nx-pricing-foot{flex-direction:column;gap:6px}
 }
 

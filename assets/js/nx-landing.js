@@ -1,6 +1,6 @@
 /* Omniposts — landing sections (nx-landing)
-   Motion + interaction only: scroll reveal, the three-step tour, the two-links
-   tabs, the design strip and the FAQ accordion. No libraries. */
+   Motion + interaction only: scroll reveal, the design phone gallery, the
+   two-links tabs and the FAQ accordion. No libraries. */
 (function () {
   'use strict';
 
@@ -26,38 +26,30 @@
     setTimeout(function () { els.forEach(function (el) { el.classList.add('is-in'); }); }, 2200);
   }
 
-  /* ---------- three-step tour ---------- */
-  function initSteps() {
-    var list = document.getElementById('nxlSteps');
-    if (!list) return;
-    var steps = Array.prototype.slice.call(list.querySelectorAll('.nxl-step'));
-    var screens = Array.prototype.slice.call(document.querySelectorAll('.nxl-phone [data-screen]'));
-    if (!steps.length || !screens.length) return;
-    var current = 0, timer = null, paused = false;
+  /* ---------- design gallery inside the phone ---------- */
+  function templateCard(t) {
+    var name = lang() === 'ar' ? (t.nameAr || t.nameEn || t.id) : (t.nameEn || t.nameAr || t.id);
+    var cat = t.category === 'wedding'
+      ? (lang() === 'ar' ? 'دعوة زفاف' : 'Wedding invitation')
+      : (lang() === 'ar' ? 'دعوة' : 'Invitation');
+    var img = t.cover ? '<img src="' + t.cover + '" alt="" loading="lazy" decoding="async">' : '';
+    return '<button type="button" class="nxl-gcard" onclick="previewTemplate(\'' + t.id + '\')" aria-label="' + name + '">' +
+      img +
+      '<span class="nxl-gcard-meta"><span class="nxl-gcard-name">' + name + '</span>' +
+      '<span class="nxl-gcard-cat">' + cat + '</span></span>' +
+    '</button>';
+  }
 
-    function show(i) {
-      current = (i + steps.length) % steps.length;
-      steps.forEach(function (s, n) { s.setAttribute('aria-selected', n === current ? 'true' : 'false'); });
-      screens.forEach(function (sc, n) { sc.hidden = n !== current; });
-    }
-    function start() {
-      if (reduced || timer) return;
-      timer = setInterval(function () { if (!paused) show(current + 1); }, 5200);
-    }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-
-    steps.forEach(function (s, n) {
-      s.addEventListener('click', function () { show(n); });
-      s.addEventListener('mouseenter', function () { paused = true; });
-      s.addEventListener('mouseleave', function () { paused = false; });
-      s.addEventListener('focus', function () { paused = true; });
-      s.addEventListener('blur', function () { paused = false; });
-    });
-    show(0);
-    start();
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stop(); else start();
-    });
+  function renderGallery() {
+    var track = document.getElementById('nxlTrack');
+    if (!track || typeof TEMPLATES === 'undefined' || !TEMPLATES.length) return;
+    var list = TEMPLATES.filter(function (t) { return t.cover; });
+    if (!list.length) return;
+    var html = list.map(templateCard).join('');
+    track.innerHTML = html + html;
+    track.style.animationDuration = Math.max(26, list.length * 6) + 's';
+    var count = document.getElementById('nxlCount');
+    if (count) count.textContent = String(list.length);
   }
 
   /* ---------- two-links tabs ---------- */
@@ -85,28 +77,6 @@
       t.addEventListener('click', function () { show(t.getAttribute('data-tab')); });
     });
     show('guest');
-  }
-
-  /* ---------- design strip ---------- */
-  function templateCard(t) {
-    var name = lang() === 'ar' ? (t.nameAr || t.nameEn || t.id) : (t.nameEn || t.nameAr || t.id);
-    var cat = lang() === 'ar' ? 'دعوة' : 'Invitation';
-    var img = t.cover ? '<img src="' + t.cover + '" alt="" loading="lazy" decoding="async">' : '';
-    return '<button type="button" class="nxl-tpl" onclick="previewTemplate(\'' + t.id + '\')" aria-label="' + name + '">' +
-      '<span class="nxl-tpl-frame">' + img +
-        '<span class="nxl-tpl-eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>' +
-      '</span>' +
-      '<span class="nxl-tpl-meta"><span class="nxl-tpl-name">' + name + '</span><span class="nxl-tpl-cat">' + cat + '</span></span>' +
-    '</button>';
-  }
-
-  function renderGallery() {
-    var track = document.getElementById('nxlTrack');
-    if (!track || typeof TEMPLATES === 'undefined' || !TEMPLATES.length) return;
-    var list = TEMPLATES.filter(function (t) { return t.cover; });
-    if (!list.length) return;
-    var html = list.map(templateCard).join('');
-    track.innerHTML = html + html;
   }
 
   /* ---------- faq ---------- */
@@ -144,12 +114,10 @@
   /* ---------- boot ---------- */
   function boot() {
     initReveal();
-    initSteps();
     initTabs();
     renderGallery();
     initFaq();
 
-    // keep the design strip and the counters in the current language
     if (typeof window.toggleLang === 'function' && !window.toggleLang.__nxlWrapped) {
       var base = window.toggleLang;
       var wrapped = function () {
@@ -159,7 +127,6 @@
       wrapped.__nxlWrapped = true;
       window.toggleLang = wrapped;
     }
-    // re-observe the reveal targets when the visitor returns to the home page
     if (typeof window.navigate === 'function' && !window.navigate.__nxlWrapped) {
       var nav = window.navigate;
       var wrappedNav = function (page, skip) {
