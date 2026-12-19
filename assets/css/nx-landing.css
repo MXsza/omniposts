@@ -119,26 +119,28 @@ html[dir="ltr"] .nxl-rule{transform-origin:left}
 /* ---------- gallery: a phone frame with a moving column of designs ---------- */
 .nxl-gallery{padding-bottom:clamp(48px,6vw,80px)}
 .nxl-showcase{position:relative;display:grid;place-items:center;margin-top:clamp(4px,.8vw,10px)}
+.nxl-showcase::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,96vw);height:min(660px,82vh);pointer-events:none;
+  background:radial-gradient(closest-side,rgba(176,138,79,.11),rgba(176,138,79,0) 72%)}
 .nxl-showcase-arch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);height:calc(100% + 28px);
-  border:1px solid rgba(176,138,79,.22);border-radius:240px 240px 16px 16px;pointer-events:none}
+  border:1px solid rgba(176,138,79,.28);border-radius:240px 240px 16px 16px;pointer-events:none}
 .nxl-showcase-arch::after{content:'';position:absolute;inset:16px;border:1px solid rgba(176,138,79,.1);border-radius:230px 230px 10px 10px}
-.nxl-gphone{position:relative;width:min(300px,80vw);height:clamp(430px,58vh,560px);border-radius:44px;background:#171310;padding:9px;
+.nxl-gphone{position:relative;width:min(300px,80vw);height:clamp(420px,56vh,540px);border-radius:44px;background:#171310;padding:9px;
   box-shadow:0 40px 80px -34px rgba(20,18,16,.55),0 2px 0 rgba(255,255,255,.06) inset}
 .nxl-gphone-island{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:68px;height:16px;border-radius:9px;background:#171310;z-index:4}
 .nxl-gview{position:absolute;inset:9px;border-radius:36px;overflow:hidden;background:#FFFDF9;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);
   mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent)}
-.nxl-gtrack{display:flex;flex-direction:column;gap:12px;padding:14px;animation:nxlMarqY 40s linear infinite;will-change:transform}
+.nxl-gtrack{display:flex;flex-direction:column;gap:12px;padding:26px 14px 14px;animation:nxlMarqY 40s linear infinite;will-change:transform}
 .nxl-showcase:hover .nxl-gtrack,.nxl-gview:focus-within .nxl-gtrack{animation-play-state:paused}
 @keyframes nxlMarqY{to{transform:translate3d(0,-50%,0)}}
-.nxl-gcard{position:relative;display:block;width:100%;flex:0 0 auto;aspect-ratio:9/11;border:0;padding:0;border-radius:16px;
+.nxl-gcard{position:relative;display:block;width:100%;flex:0 0 auto;aspect-ratio:9/14;border:0;padding:0;border-radius:16px;
   overflow:hidden;background:#EDE6DA;cursor:pointer;box-shadow:0 10px 24px -18px rgba(20,18,16,.6)}
 .nxl-gcard img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--nx-ease)}
 .nxl-gcard::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,14,0) 45%,rgba(20,16,14,.62))}
 .nxl-gcard:hover img{transform:scale(1.05)}
-.nxl-gcard-meta{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start}
-.nxl-gcard-name{font-family:var(--nx-ar);font-size:13.5px;font-weight:600;color:#fff;line-height:1.4}
-.nxl-gcard-cat{font-family:var(--nx-lat);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.72);white-space:nowrap}
+.nxl-gcard-meta{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:12px 13px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start}
+.nxl-gcard-name{font-family:var(--nx-ar);font-size:14.5px;font-weight:600;color:#fff;line-height:1.4}
+.nxl-gcard-cat{font-family:var(--nx-lat);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72);white-space:nowrap}
 .nxl-gallery-foot{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:clamp(26px,3vw,38px);text-align:center}
 .nxl-gallery-foot p{margin:0;font-family:var(--nx-ar);font-size:14.5px;color:var(--nx-muted)}
 .nxl-gallery-foot p b{font-family:var(--nx-lat);font-size:16px;font-weight:700;color:var(--nx-ink);margin-inline-end:2px}
@@ -179,6 +181,7 @@ html[dir="ltr"] .nxl-rule{transform-origin:left}
 .nxl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;padding:14px 24px;font-family:var(--nx-ar);
   font-size:15.5px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:background .25s var(--nx-ease),border-color .25s,color .25s,transform .25s}
 .nxl-btn svg{width:16px;height:16px}
+html[dir="ltr"] .nxl-btn svg{transform:scaleX(-1)}
 .nxl-btn-primary{background:var(--nx-brand);color:#fff}
 .nxl-btn-primary:hover{background:var(--nx-brand-2);transform:translateY(-1px)}
 .nxl-btn-ghost{background:transparent;color:var(--nx-ink);border-color:var(--nx-line-2)}
