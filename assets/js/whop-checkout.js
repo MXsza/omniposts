@@ -322,7 +322,7 @@
             '<li>' + t('حوّل المبلغ المطلوب على الرقم اللي فوق من محفظتك.', 'Send the amount above from your wallet to that number.') + '</li>' +
             '<li>' + t('صوّر التحويل صورة كاملة تبيّن المبلغ والتاريخ ورقم المحفظة اللي حوّلت منها.', 'Take a full screenshot of the transfer showing the amount, the date and the wallet you sent from.') + '</li>' +
             '<li>' + t('ابعت الصورة ورقم المحفظة والبريد المسجل بيه حسابك على المنصة على واتساب.', 'Send the screenshot, the wallet number and the email on your account on WhatsApp.') + '</li>' +
-            '<li>' + t('يتم التفعيل خلال دقائق في مواعيد العمل.', 'Activation within minutes during working hours.') + '</li>' +
+            '<li>' + t('يتم التفعيل خلال دقائق، والدعم متاح ٢٤ ساعة.', 'Activation within minutes, and support is available 24 hours.') + '</li>' +
           '</ol>' +
           '<a class="pm-wa hidden" id="pmWa" href="#" target="_blank" rel="noopener">' + ICON_WA + '<span>' + t('إرسال البيانات على واتساب', 'Send the details on WhatsApp') + '</span></a>' +
         '</div>' +
