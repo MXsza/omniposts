@@ -260,10 +260,11 @@ details.b-group>summary{color:var(--ink)}
   .top-actions .btn{height:34px;padding:0 11px;font-size:12.5px}
   .top-actions .icon-btn{width:34px;height:34px}
 }
-@media (max-width:400px){
+@media (max-width:440px){
   .topbar-in{gap:8px}
-  .brand-text strong{font-size:15px}
+  .brand-text{display:none}
+  .brand-mark{width:32px;height:32px}
+  .top-actions{gap:5px}
   .top-actions .btn{height:32px;padding:0 9px;font-size:12px}
   .top-actions .icon-btn{width:32px;height:32px}
-  .wrap{padding-inline:14px}
 }
