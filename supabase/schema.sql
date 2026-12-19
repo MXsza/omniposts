@@ -272,7 +272,7 @@ create policy "owner read own invitations"
   to authenticated
   using (owner_id = auth.uid());
 
--- Seed the 7 active templates
+-- Seed the 8 active templates
 insert into public.templates (id, category, name_ar, name_en, cover_url, template_url) values
   ('qasr_crystal',   'wedding', 'قصر الكريستال والورود', 'Crystal & Roses Palace', 'assets/img/qasr_crystal/cover_thumb.webp',   'templates/qasr_crystal.html'),
   ('layla_zomorod',  'wedding', 'ليلة الزمرد الملكي',    'Royal Emerald Night',    'assets/img/layla_zomorod/cover_thumb.webp',  'templates/layla_zomorod.html'),
@@ -280,7 +280,8 @@ insert into public.templates (id, category, name_ar, name_en, cover_url, templat
   ('lulu_porcelain', 'wedding', 'لؤلؤ وبورسلان',         'Pearl & Porcelain',      'assets/img/lulu_porcelain/cover_thumb.webp', 'templates/lulu_porcelain.html'),
   ('harir_kuhli',    'wedding', 'حرير كحلي ملكي',        'Royal Navy Silk',        'assets/img/harir_kuhli/cover_thumb.webp',    'templates/harir_kuhli.html'),
   ('thurya_blush',   'wedding', 'ثريا بلاش',             'Blush Chandelier',       'assets/img/thurya_blush/cover_thumb.webp',   'templates/thurya_blush.html'),
-  ('qasr_al_tawous', 'wedding', 'قصر الطاووس',           'Peacock Palace',         'assets/img/qasr_al_tawous/cover_thumb.webp', 'templates/qasr_al_tawous.html')
+  ('qasr_al_tawous', 'wedding', 'قصر الطاووس',           'Peacock Palace',         'assets/img/qasr_al_tawous/cover_thumb.webp', 'templates/qasr_al_tawous.html'),
+  ('barq_al_dhahab', 'wedding', 'بريق الذهب والليل',     'Gold & Night Sparkle',   'assets/img/barq_al_dhahab/cover_thumb.webp', 'templates/barq_al_dhahab.html')
 on conflict (id) do update set
   name_ar = excluded.name_ar,
   name_en = excluded.name_en,
