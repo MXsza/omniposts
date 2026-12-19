@@ -26,17 +26,35 @@
     setTimeout(function () { els.forEach(function (el) { el.classList.add('is-in'); }); }, 2200);
   }
 
-  /* ---------- design gallery inside the phone ---------- */
+  /* ---------- design gallery: a marquee of phone-framed cards ---------- */
+  var marquee = null;
+
+  function sealInitials(t) {
+    var f = (t.fields || []).filter(function (x) { return x.id === 'sealInitials'; })[0];
+    var parts = String((f && f.def) || 'ي · م').split(/[·&|\/\-]+/)
+      .map(function (x) { return x.trim(); }).filter(Boolean);
+    if (parts.length >= 2) return '<b>' + parts[0] + '</b><i></i><b>' + parts[1] + '</b>';
+    return '<b>' + (parts[0] || 'ي') + '</b>';
+  }
+
   function templateCard(t) {
     var name = lang() === 'ar' ? (t.nameAr || t.nameEn || t.id) : (t.nameEn || t.nameAr || t.id);
     var cat = t.category === 'wedding'
       ? (lang() === 'ar' ? 'دعوة زفاف' : 'Wedding invitation')
       : (lang() === 'ar' ? 'دعوة' : 'Invitation');
+    var acc = (t.defaults && t.defaults.gold) || '#C49B55';
+    var pri = (t.defaults && t.defaults.accent && t.id === 'layla_zomorod') ? '#123C30' : '#5C1D32';
     var img = t.cover ? '<img src="' + t.cover + '" alt="" loading="lazy" decoding="async">' : '';
-    return '<button type="button" class="nxl-gcard" onclick="previewTemplate(\'' + t.id + '\')" aria-label="' + name + '">' +
-      img +
-      '<span class="nxl-gcard-meta"><span class="nxl-gcard-name">' + name + '</span>' +
-      '<span class="nxl-gcard-cat">' + cat + '</span></span>' +
+    var glass = t.cover
+      ? '<span class="pf-glass"><span class="pf-seal"><span class="pf-mono">' + sealInitials(t) + '</span>' +
+        '<span class="pf-sub">' + (lang() === 'ar' ? 'افتح الدعوة' : 'Open') + '</span></span></span>'
+      : '';
+    return '<button type="button" class="nxl-tpl" onclick="previewTemplate(\'' + t.id + '\')" aria-label="' + name + '">' +
+      '<span class="phone-frame" style="--pf-pri:' + pri + ';--pf-acc:' + acc + '">' +
+        '<span class="pf-island" aria-hidden="true"></span>' + img + glass +
+      '</span>' +
+      '<span class="nxl-tpl-meta"><span class="nxl-tpl-name">' + name + '</span>' +
+      '<span class="nxl-tpl-cat">' + cat + '</span></span>' +
     '</button>';
   }
 
@@ -47,9 +65,62 @@
     if (!list.length) return;
     var html = list.map(templateCard).join('');
     track.innerHTML = html + html;
-    track.style.animationDuration = Math.max(26, list.length * 6) + 's';
-    var count = document.getElementById('nxlCount');
-    if (count) count.textContent = String(list.length);
+    var el = document.getElementById('nxlMarq');
+    if (el) el.scrollLeft = 0;
+  }
+
+  /* auto-scrolls sideways, pauses on hover / touch / focus, drags with the mouse */
+  function initMarquee() {
+    var el = document.getElementById('nxlMarq');
+    var track = document.getElementById('nxlTrack');
+    if (!el || !track || marquee) return;
+    marquee = el;
+    if (reduced) return;
+
+    var paused = false, down = false, moved = false, startX = 0, startScroll = 0, resumeTimer = 0, speed = 0.5;
+
+    function half() { return track.scrollWidth / 2; }
+    function wrap() {
+      var h = half();
+      if (h > 0 && el.scrollLeft >= h) el.scrollLeft -= h;
+    }
+    function resumeIn(ms) {
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(function () { paused = false; }, ms);
+    }
+    function step() {
+      if (!paused) { el.scrollLeft += speed; wrap(); }
+      requestAnimationFrame(step);
+    }
+
+    el.addEventListener('mouseenter', function () { paused = true; });
+    el.addEventListener('mouseleave', function () { if (!down) paused = false; });
+    el.addEventListener('touchstart', function () { paused = true; }, { passive: true });
+    el.addEventListener('touchend', function () { resumeIn(2200); }, { passive: true });
+    el.addEventListener('focusin', function () { paused = true; });
+    el.addEventListener('focusout', function () { paused = false; });
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      down = true; moved = false; paused = true; startX = e.clientX; startScroll = el.scrollLeft;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      if (Math.abs(e.clientX - startX) > 6) moved = true;
+      el.scrollLeft = startScroll - (e.clientX - startX);
+      wrap();
+    });
+    window.addEventListener('pointerup', function () {
+      if (!down) return;
+      down = false;
+      resumeIn(1400);
+    });
+
+    el.addEventListener('click', function (e) {
+      if (!moved) return;
+      e.preventDefault(); e.stopPropagation(); moved = false;
+    }, true);
+
+    requestAnimationFrame(step);
   }
 
   /* ---------- two-links tabs ---------- */
@@ -116,6 +187,7 @@
     initReveal();
     initTabs();
     renderGallery();
+    initMarquee();
     initFaq();
 
     if (typeof window.toggleLang === 'function' && !window.toggleLang.__nxlWrapped) {
