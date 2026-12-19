@@ -92,10 +92,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/img/nx-logo-favicon.svg">
 <link rel="apple-touch-icon" href="assets/img/nx-logo.svg">
-<link rel="stylesheet" href="assets/css/nx-hero.css">
+<link rel="stylesheet" href="assets/css/nx-hero.css?v=6">
 <link rel="stylesheet" href="assets/css/nx-landing.css">
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/nx-theme.css?v=5">
+<link rel="stylesheet" href="assets/css/nx-theme.css?v=6">
 </head>
 <body>
 
@@ -143,8 +143,11 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
     <button onclick="navigate('pricing')" data-ar="الأسعار" data-en="Pricing">الأسعار</button>
     <button onclick="navigate('faq')" data-ar="الأسئلة الشائعة" data-en="FAQ">الأسئلة الشائعة</button>
     <button onclick="navigate('help')" data-ar="المساعدة" data-en="Help">المساعدة</button>
-    <button onclick="navigate('dashboard')" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</button>
+    <button class="mm-user" onclick="navigate('dashboard')" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</button>
     <button id="mobileAdmin" class="hidden" onclick="navigate('admin')" data-ar="الإدارة" data-en="Admin">الإدارة</button>
+    <button class="mm-guest" onclick="navigate('login')" data-ar="تسجيل الدخول" data-en="Sign in">تسجيل الدخول</button>
+    <button class="mm-guest" onclick="navigate('signup')" data-ar="إنشاء حساب" data-en="Create account">إنشاء حساب</button>
+    <button class="mm-user" onclick="logout()" data-ar="خروج" data-en="Sign out">خروج</button>
   </div>
 </header>
 
@@ -515,38 +518,38 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
           <div class="nx-plan nx-plan--starter nx-reveal">
             <div class="nx-plan-name">Starter</div>
             <div class="nx-plan-price"><b>999</b><span data-ar="جنيه" data-en="EGP">جنيه</span></div>
-            <div class="nx-plan-per">٢٥ <span data-ar="دعوة" data-en="invites">دعوة</span> · <span dir="ltr">~39.9</span> <span data-ar="ج للدعوة" data-en="EGP/invite">ج للدعوة</span></div>
+            <div class="nx-plan-per">٢٥ <span data-ar="دعوة" data-en="invites">دعوة</span><span class="nx-per-rate"> · <span dir="ltr">~39.9</span> <span data-ar="ج للدعوة" data-en="EGP/invite">ج للدعوة</span></span></div>
             <ul>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="رابط ضيوف + رابط إحصائيات لعميلك" data-en="Guest link + client statistics link">رابط ضيوف + رابط إحصائيات لعميلك</span></li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="أغنية مخصصة لكل دعوة" data-en="Custom song for every invitation">أغنية مخصصة لكل دعوة</span></li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="تصدير بيانات الحضور CSV" data-en="CSV export of guest data">تصدير بيانات الحضور CSV</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="رابط ضيوف + رابط إحصائيات لعميلك" data-en="Guest link + client statistics link">رابط ضيوف + رابط إحصائيات لعميلك</span><span class="f-short" data-ar="رابط ضيوف + إحصائيات" data-en="Guest + stats links">رابط ضيوف + إحصائيات</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="أغنية مخصصة لكل دعوة" data-en="Custom song for every invitation">أغنية مخصصة لكل دعوة</span><span class="f-short" data-ar="أغنية لكل دعوة" data-en="Song per invite">أغنية لكل دعوة</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="تصدير بيانات الحضور CSV" data-en="CSV export of guest data">تصدير بيانات الحضور CSV</span><span class="f-short" data-ar="تصدير CSV" data-en="CSV export">تصدير CSV</span></li>
             </ul>
-            <button class="nx-plan-btn" onclick="nxPlan('starter','Starter - 25')"><span data-ar="اطلب باقة Starter" data-en="Order Starter">اطلب باقة Starter</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+            <button class="nx-plan-btn" onclick="nxPlan('starter','Starter - 25')"><span class="lbl-long" data-ar="اطلب باقة Starter" data-en="Order Starter">اطلب باقة Starter</span><span class="lbl-short" data-ar="اطلب" data-en="Order">اطلب</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
           </div>
 
           <div class="nx-plan nx-plan--pro nx-reveal nx-d1">
             <span class="nx-plan-tag" data-ar="الأكثر طلباً" data-en="Most popular">الأكثر طلباً</span>
             <div class="nx-plan-name">Pro</div>
             <div class="nx-plan-price"><b>1,900</b><span data-ar="جنيه" data-en="EGP">جنيه</span></div>
-            <div class="nx-plan-per">٦٠ <span data-ar="دعوة" data-en="invites">دعوة</span> · <span dir="ltr">~31.7</span> <span data-ar="ج للدعوة" data-en="EGP/invite">ج للدعوة</span></div>
+            <div class="nx-plan-per">٦٠ <span data-ar="دعوة" data-en="invites">دعوة</span><span class="nx-per-rate"> · <span dir="ltr">~31.7</span> <span data-ar="ج للدعوة" data-en="EGP/invite">ج للدعوة</span></span></div>
             <ul>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="توفير 20% عن الباقة الأساسية" data-en="Save 20% vs Starter">توفير 20% عن الباقة الأساسية</span></li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="جميع القوالب والتصنيفات" data-en="All templates and categories">جميع القوالب والتصنيفات</span></li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="دعم فني أولوية عبر البريد" data-en="Priority support by email">دعم فني أولوية عبر البريد</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="توفير 20% عن الباقة الأساسية" data-en="Save 20% vs Starter">توفير 20% عن الباقة الأساسية</span><span class="f-short" data-ar="توفير 20%" data-en="Save 20%">توفير 20%</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="جميع القوالب والتصنيفات" data-en="All templates and categories">جميع القوالب والتصنيفات</span><span class="f-short" data-ar="كل القوالب" data-en="All templates">كل القوالب</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="دعم فني أولوية عبر البريد" data-en="Priority support by email">دعم فني أولوية عبر البريد</span><span class="f-short" data-ar="دعم أولوية" data-en="Priority support">دعم أولوية</span></li>
             </ul>
-            <button class="nx-plan-btn" onclick="nxPlan('pro','Pro - 60')"><span data-ar="اطلب باقة Pro" data-en="Order Pro">اطلب باقة Pro</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+            <button class="nx-plan-btn" onclick="nxPlan('pro','Pro - 60')"><span class="lbl-long" data-ar="اطلب باقة Pro" data-en="Order Pro">اطلب باقة Pro</span><span class="lbl-short" data-ar="اطلب" data-en="Order">اطلب</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
           </div>
 
           <div class="nx-plan nx-plan--vip nx-reveal nx-d2">
             <div class="nx-plan-name">Agency VIP</div>
             <div class="nx-plan-price"><b>2,990</b><span data-ar="جنيه" data-en="EGP">جنيه</span></div>
-            <div class="nx-plan-per">١٠٠ <span data-ar="دعوة" data-en="invites">دعوة</span> · <span dir="ltr">~29.9</span> <span data-ar="ج للدعوة" data-en="EGP/invite">ج للدعوة</span></div>
+            <div class="nx-plan-per">١٠٠ <span data-ar="دعوة" data-en="invites">دعوة</span><span class="nx-per-rate"> · <span dir="ltr">~29.9</span> <span data-ar="ج للدعوة" data-en="EGP/invite">ج للدعوة</span></span></div>
             <ul>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="أفضل سعر جملة للوكالات والقاعات" data-en="Best wholesale rate for agencies and venues">أفضل سعر جملة للوكالات والقاعات</span></li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="رصيد لا ينتهي صلاحيته أبداً" data-en="Credits that never expire">رصيد لا ينتهي صلاحيته أبداً</span></li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-ar="تفعيل فوري بعد تأكيد الدفع" data-en="Activated as soon as payment is confirmed">تفعيل فوري بعد تأكيد الدفع</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="أفضل سعر جملة للوكالات والقاعات" data-en="Best wholesale rate for agencies and venues">أفضل سعر جملة للوكالات والقاعات</span><span class="f-short" data-ar="أفضل سعر جملة" data-en="Best wholesale rate">أفضل سعر جملة</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="رصيد لا ينتهي صلاحيته أبداً" data-en="Credits that never expire">رصيد لا ينتهي صلاحيته أبداً</span><span class="f-short" data-ar="رصيد لا ينتهي" data-en="Never expires">رصيد لا ينتهي</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="f-long" data-ar="تفعيل فوري بعد تأكيد الدفع" data-en="Activated as soon as payment is confirmed">تفعيل فوري بعد تأكيد الدفع</span><span class="f-short" data-ar="تفعيل فوري" data-en="Instant activation">تفعيل فوري</span></li>
             </ul>
-            <button class="nx-plan-btn" onclick="nxPlan('vip','Agency VIP - 100')"><span data-ar="اطلب باقة Agency VIP" data-en="Order Agency VIP">اطلب باقة Agency VIP</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
+            <button class="nx-plan-btn" onclick="nxPlan('vip','Agency VIP - 100')"><span class="lbl-long" data-ar="اطلب باقة Agency VIP" data-en="Order Agency VIP">اطلب باقة Agency VIP</span><span class="lbl-short" data-ar="اطلب" data-en="Order">اطلب</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg></button>
           </div>
         </div>
 
@@ -617,7 +620,7 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
           <div class="price-num">1,900 <small data-ar="جنيه" data-en="EGP">جنيه</small></div>
           <div class="per-unit" data-ar="60 دعوة · ~31.7 ج للدعوة" data-en="60 invites · ~31.7 EGP/invite">60 دعوة · ~31.7 ج للدعوة</div>
           <ul class="check-list">
-            <li><span data-ic="check"></span><span data-ar="توفير 20% عن الباقة الأساسية" data-en="Save 20% vs Starter">توفير 20% عن الباقة الأساسية</span></li>
+            <li><span data-ic="check"></span><span class="f-long" data-ar="توفير 20% عن الباقة الأساسية" data-en="Save 20% vs Starter">توفير 20% عن الباقة الأساسية</span><span class="f-short" data-ar="توفير 20%" data-en="Save 20%">توفير 20%</span></li>
             <li><span data-ic="check"></span><span data-ar="جميع القوالب والتصنيفات" data-en="All templates & categories">جميع القوالب والتصنيفات</span></li>
             <li><span data-ic="check"></span><span data-ar="دعم فني أولوية عبر البريد" data-en="Priority support">دعم فني أولوية عبر البريد</span></li>
           </ul>

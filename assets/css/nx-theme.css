@@ -257,14 +257,22 @@ details.b-group>summary{color:var(--ink)}
   .brand-text strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand-text small{display:none}
   .top-actions{gap:6px;flex:0 0 auto}
+  .top-actions #authActions{display:none}
   .top-actions .btn{height:34px;padding:0 11px;font-size:12.5px}
   .top-actions .icon-btn{width:34px;height:34px}
+  .top-actions .menu-toggle{display:inline-flex}
 }
-@media (max-width:440px){
+@media (max-width:400px){
   .topbar-in{gap:8px}
-  .brand-text{display:none}
-  .brand-mark{width:32px;height:32px}
+  .brand-text strong{font-size:15px}
   .top-actions{gap:5px}
   .top-actions .btn{height:32px;padding:0 9px;font-size:12px}
   .top-actions .icon-btn{width:32px;height:32px}
+}
+
+/* the menu carries the account actions on small screens */
+body:not(.is-logged-in) .mobile-menu .mm-user{display:none}
+body.is-logged-in .mobile-menu .mm-guest{display:none}
+@media (max-width:860px){
+  .top-actions .menu-toggle{display:inline-flex!important}
 }

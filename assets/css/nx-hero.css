@@ -169,6 +169,7 @@
 .nx-plan--pro ul{border-top-color:rgba(247,241,234,.16);color:rgba(247,241,234,.86)}
 .nx-plan--pro .nx-plan-btn{background:#FAF8F5;border-color:#FAF8F5;color:var(--nx-brand)}
 .nx-plan--pro .nx-plan-btn:hover{background:#fff}
+.nx-plan .f-short,.nx-plan .lbl-short{display:none}
 .nx-plan-tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--nx-gold);color:#221a10;
   font-family:var(--nx-ar);font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:5px 12px;border-radius:var(--nx-r-sm);white-space:nowrap}
 .nx-pricing-foot{margin-top:var(--nx-s7);padding-top:var(--nx-s5);border-top:1px solid var(--nx-line);
@@ -194,14 +195,9 @@
   .nx-shard{width:36px;height:36px}
   .nx-names{font-size:20px}
   .nx-benefits{grid-template-columns:repeat(2,1fr);gap:var(--nx-s4)}
-  /* plans stay side by side: one swipeable, snapping row (mobile + tablet) */
-  .nx-plans{display:flex;grid-template-columns:none;align-items:stretch;gap:14px;margin-top:var(--nx-s7);
-    overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
-    -webkit-overflow-scrolling:touch;scrollbar-width:none;
-    margin-inline:calc(-1 * var(--nx-s5));padding:20px var(--nx-s5) 14px;scroll-padding-inline:var(--nx-s5)}
-  .nx-plans::-webkit-scrollbar{display:none}
-  .nx-plan{flex:0 0 min(82%,380px);max-width:min(82%,380px);scroll-snap-align:center}
-  .nx-plan-tag{top:-11px}
+  /* plans: all three side by side, compact, no scrolling at all */
+  .nx-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+    margin-top:var(--nx-s7);margin-inline:calc(-1 * var(--nx-s5));padding:16px 10px 6px}
   .nx-pricing{padding:var(--nx-s9) 0 var(--nx-s10)}
 }
 
@@ -248,10 +244,29 @@
   .nx-pricing{padding:var(--nx-s8) 0 var(--nx-s9)}
   .nx-h2{font-size:28px}
   .nx-sec-sub{font-size:14.5px}
-  .nx-plan{padding:var(--nx-s6) var(--nx-s5) var(--nx-s5)}
-  .nx-plan-price b{font-size:38px}
-  .nx-plan ul{font-size:14.5px;margin-bottom:var(--nx-s5)}
   .nx-pricing-foot{flex-direction:column;gap:6px}
+}
+
+/* ---------- compact portrait plan cards (phones) ---------- */
+@media (max-width:520px){
+  .nx-plan{min-width:0;padding:16px 9px 12px;border-radius:20px;border:0;box-shadow:none;background:#FFFCF8}
+  .nx-plan-name{font-size:11px;letter-spacing:.1em;line-height:1.25}
+  .nx-plan-price{margin-top:8px;flex-direction:column;align-items:flex-start;gap:0}
+  .nx-plan-price b{font-size:22px;letter-spacing:-.02em}
+  .nx-plan-price span{font-size:10px;margin-top:2px}
+  .nx-plan-per{font-size:11px;margin-top:5px;line-height:1.45}
+  .nx-per-rate{display:none}
+  .nx-plan ul{margin:10px 0;padding-top:10px;gap:6px;font-size:11px;line-height:1.45}
+  .nx-plan li{gap:5px}
+  .nx-plan li svg{width:11px;height:11px;margin-top:3px}
+  .nx-plan .f-long{display:none}
+  .nx-plan .f-short{display:inline}
+  .nx-plan .nx-plan-btn{height:40px;font-size:12px;padding:0 6px;border-radius:12px;gap:0}
+  .nx-plan .nx-plan-btn svg{display:none}
+  .nx-plan .lbl-long{display:none}
+  .nx-plan .lbl-short{display:inline}
+  .nx-plan-tag{top:-9px;font-size:9.5px;padding:3px 8px}
+  .nx-plan--pro{background:var(--nx-brand);border:1px solid rgba(176,138,79,.5);border-radius:20px}
 }
 
 @media (prefers-reduced-motion:reduce){
