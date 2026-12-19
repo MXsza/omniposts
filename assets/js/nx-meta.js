@@ -95,8 +95,10 @@
     setAttr('meta[name="description"]', 'content', desc || '');
     setAttr('meta[property="og:title"]', 'content', title);
     setAttr('meta[property="og:description"]', 'content', desc || '');
-    setAttr('meta[property="og:image"]', 'content', image || HOME_CARD);
-    setAttr('meta[name="twitter:image"]', 'content', image || HOME_CARD);
+    if (image){
+      setAttr('meta[property="og:image"]', 'content', image);
+      setAttr('meta[name="twitter:image"]', 'content', image);
+    }
     setAttr('meta[name="twitter:title"]', 'content', title);
     setAttr('meta[name="twitter:description"]', 'content', desc || '');
     setAttr('meta[name="twitter:card"]', 'content', 'summary_large_image');
@@ -131,6 +133,11 @@
     return a || b;
   }
 
+  function publicRoute(){
+    var m = String(location.pathname || '').match(/^\/i\/[A-Za-z0-9_-]+(\/stats)?\/?$/);
+    return m ? { stats: !!m[1] } : null;
+  }
+
   function visiblePage(){
     var el = document.querySelector('.page:not(.hidden)');
     var id = el && el.id ? String(el.id) : '';
@@ -144,6 +151,7 @@
 
   function apply(){
     var l = lang();
+    var route = publicRoute();
 
     if (invitationOverlayOpen() && openInvitation){
       paintInvitation(openInvitation, l);
@@ -166,6 +174,11 @@
         return;
       }
     }
+
+    /* A public link (/i/<slug> or /i/<slug>/stats) gets its head from the
+       server: the tags describe that one invitation, and the app must not
+       replace them with the site's own while the link is still resolving. */
+    if (route) return;
 
     var title = TITLES[page] || TITLES.home;
     var desc = DESCS[page] || DESCS.home;
