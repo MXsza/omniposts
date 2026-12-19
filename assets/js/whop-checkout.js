@@ -315,6 +315,7 @@
               '<span class="pm-vf-num" id="pmNumber" dir="ltr"></span>' +
               '<button class="pm-copy" type="button" id="pmCopy">' + t('نسخ', 'Copy') + '</button>' +
             '</div>' +
+            '<div class="pm-vf-owner">' + t('صاحب المحفظة: محمد', 'Wallet name: Mohamed') + '</div>' +
           '</div>' +
           '<div class="pm-off hidden" id="pmOff">' + t('الدفع المصري غير متاح حاليًا', 'Egyptian wallet payment is not available right now') + '</div>' +
           '<ol class="pm-list">' +
