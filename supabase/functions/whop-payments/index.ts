@@ -448,38 +448,62 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
   // sell is never credited, whatever the payload claims.
   const pack = findPack(metadata.pack_id);
 
-  // Whop's documented payment object carries the money in `amount_charged`
-  // (an object: { amount: "19.00", currency: "usd", decimals: 2 }). Older
-  // shapes used `total` or a bare `amount`; all are read, the documented one
-  // first.
-  const money =
+  // Whop's documented payment object carries the money in several objects:
+  //   amount_charged — what the buyer paid, in the currency they paid in
+  //   total          — the account-facing total (older payloads used this)
+  //   usd_total      — the same total converted to USD at the time of the
+  //                    charge; a required field on the Payment object
+  // A buyer who pays in a local currency is accepted on the strength of
+  // usd_total, which Whop computes. We never convert at a rate of our own.
+  const charged =
     (data.amount_charged && typeof data.amount_charged === 'object' ? data.amount_charged : null) ||
     (data.total && typeof data.total === 'object' ? data.total : null);
-  const rawAmount = Number(
-    (money && money.amount != null ? money.amount : NaN) ||
-    (data.amount_usd != null ? data.amount_usd : NaN) ||
+
+  const currency = String(
+    (charged && charged.currency) || data.currency || ''
+  ).trim().toLowerCase();
+
+  const usdTotalRaw = data.usd_total && typeof data.usd_total === 'object'
+    ? Number(data.usd_total.amount)
+    : NaN;
+  const usdTotal = Number.isFinite(usdTotalRaw) && usdTotalRaw > 0
+    ? Math.round(usdTotalRaw * 100) / 100
+    : null;
+
+  const chargedAmount = Number(
+    (charged && charged.amount != null ? charged.amount : NaN) ||
     (data.amount != null ? data.amount : NaN) ||
     0
   );
-  const paidUsd = pack ? normaliseAmount(rawAmount, pack.usd) : rawAmount;
 
-  // The packs are priced in USD. Anything else is money we cannot apply, so it
-  // is parked for the owner to look at rather than credited at a guessed rate.
-  const currency = String(
-    (money && money.currency) || data.currency || ''
-  )
-    .trim()
-    .toLowerCase();
+  // What this payment is worth in USD, and where that number came from. A
+  // local-currency payment without usd_total is parked, never guessed.
+  let paidUsd = 0;
+  let usdSource = '';
+  if (!currency || currency === 'usd') {
+    paidUsd = pack ? normaliseAmount(chargedAmount, pack.usd) : chargedAmount;
+    usdSource = 'amount_charged';
+  } else if (usdTotal !== null) {
+    paidUsd = usdTotal;
+    usdSource = 'usd_total';
+  } else {
+    usdSource = 'missing';
+  }
+
+  // Accept what the pack costs, or up to 5% less for conversion rounding and
+  // fees taken at the source. There is no upper bound: tax and buyer fees are
+  // added on top, so a larger charge is still a valid payment for the pack.
+  const minAccepted = pack ? Math.round(pack.usd * 0.95 * 100) / 100 : 0;
 
   let status = 'completed';
   let reason = '';
   if (!pack) {
     status = 'needs_review';
     reason = 'unknown_pack';
-  } else if (currency && currency !== 'usd') {
-    status = 'amount_mismatch';
-    reason = 'currency_' + currency;
-  } else if (!amountMatches(rawAmount, pack.usd)) {
+  } else if (usdSource === 'missing') {
+    status = 'needs_review';
+    reason = 'no_usd_total';
+  } else if (!(paidUsd >= minAccepted)) {
     status = 'amount_mismatch';
     reason = 'amount_mismatch';
   } else if (!userId && !userEmail) {
@@ -488,7 +512,15 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
   }
 
   if (status !== 'completed') {
-    console.warn('[whop-payments] payment parked as ' + status + ' (' + reason + ') payment=' + paymentId);
+    console.warn(
+      '[whop-payments] payment parked as ' + status + ' (' + reason + ') payment=' + paymentId +
+      ' currency=' + (currency || 'usd') +
+      ' amount_charged=' + chargedAmount +
+      ' usd_total=' + (usdTotal === null ? 'null' : usdTotal) +
+      ' expected_usd=' + (pack ? pack.usd : 'n/a') +
+      ' paid_usd=' + paidUsd +
+      ' source=' + usdSource
+    );
   }
 
   let result: any;
@@ -504,12 +536,29 @@ async function handleWebhook(req: Request, raw: string, event: any): Promise<Res
       p_user_id: userId || null,
       p_status: status,
       p_expected_usd: pack ? pack.usd : null,
-      p_currency: currency || 'usd'
+      p_currency: currency || 'usd',
+      p_amount_charged: Number.isFinite(chargedAmount) ? chargedAmount : null,
+      p_usd_total: usdTotal
     });
   } catch (e) {
     console.error('[whop-payments] credit failed: ' + String(e));
     return json({ ok: false, error: 'credit_failed', detail: String(e).slice(0, 200) }, 500);
   }
+
+  // One line per payment, no secrets and no email: enough to follow a payment
+  // in the function logs without opening the database.
+  console.log(
+    '[whop-payments] payment ' + paymentId +
+    ' status=' + ((result && result.status) || status) +
+    ' credited=' + (result && result.credited === true) +
+    ' duplicate=' + !!(result && result.duplicate) +
+    ' credits_added=' + (result && result.credits_added != null ? result.credits_added : 0) +
+    ' currency=' + (currency || 'usd') +
+    ' amount_charged=' + chargedAmount +
+    ' usd_total=' + (usdTotal === null ? 'null' : usdTotal) +
+    ' paid_usd=' + paidUsd +
+    ' source=' + usdSource
+  );
 
   if (result && result.duplicate) {
     return json({ ok: true, credited: false, duplicate: true, payment_id: paymentId });

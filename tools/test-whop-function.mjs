@@ -141,11 +141,19 @@ globalThis.fetch = async (url, opts = {}) => {
 }
 
 // ---- webhook
-function event(type, { id = 'pay_1', metadata = {}, amount = 35, email = null, currency = 'usd' } = {}) {
+function event(type, { id = 'pay_1', metadata = {}, amount = 35, email = null, currency = 'usd', usdTotal = null, chargedField = 'total' } = {}) {
+  const money = { amount: String(amount), currency, decimals: 2 };
   return {
     id: 'evt_1',
     type,
-    data: { id, metadata, total: { amount: String(amount), currency }, ...(email ? { user: { email } } : {}) }
+    data: {
+      id,
+      metadata,
+      currency,
+      [chargedField]: money,
+      ...(usdTotal === null ? {} : { usd_total: { amount: String(usdTotal), currency: 'usd', decimals: 2 } }),
+      ...(email ? { user: { email } } : {})
+    }
   };
 }
 const now = () => Math.floor(Date.now() / 1000);
@@ -251,27 +259,77 @@ const now = () => Math.floor(Date.now() / 1000);
   check('integer minor units (1900) match a 19 USD pack', d.credited === true, JSON.stringify(d));
 }
 {
-  // 3500 for a 19 USD pack stays a mismatch: the cents rule only fires when the
-  // divided amount equals the pack price exactly.
+  // 3500 minor units = 35.00 USD for a 19 USD pack. There is no upper bound:
+  // tax and buyer fees are added on top, so a larger charge is still valid.
   const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_3500', amount: 3500, metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
   const d = await res.json();
-  check('3500 for a 19 USD pack → amount_mismatch', d.credited === false && d.status === 'amount_mismatch', JSON.stringify(d));
+  check('3500 (=$35) for a 19 USD pack → credited, no upper bound', d.credited === true && d.credits_added === 25, JSON.stringify(d));
 }
 {
-  // Packs are USD. A payment in another currency is parked, not converted.
+  // A local-currency payment without Whop's usd_total is parked, never guessed.
   const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_egp', amount: 19, currency: 'egp', metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
   calls.length = 0;
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
   const d = await res.json();
   const rpc = calls.find(c => c.url.includes('/rpc/whop_apply_payment'));
-  check('non-USD currency → amount_mismatch, no credit',
-    res.status === 200 && d.credited === false && d.status === 'amount_mismatch' &&
-    rpc.body.p_status === 'amount_mismatch' && rpc.body.p_currency === 'egp',
+  check('non-USD without usd_total → needs_review / no_usd_total, no credit',
+    res.status === 200 && d.credited === false && d.status === 'needs_review' &&
+    rpc.body.p_status === 'needs_review' && rpc.body.p_currency === 'egp' && rpc.body.p_usd_total === null,
     JSON.stringify(rpc.body));
 }
 {
-  // Account id wins over whatever email the payer used at Whop.
+  {
+  // A Saudi buyer pays SAR; Whop reports the USD value in usd_total.
+  const raw = JSON.stringify(event('payment.succeeded', {
+    id: 'pay_sar', amount: 71.25, currency: 'sar', chargedField: 'amount_charged', usdTotal: 19.00,
+    metadata: { user_email: 'buyer@example.com', pack_id: 'starter' }
+  }));
+  calls.length = 0;
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  const rpc = calls.find(c => c.url.includes('whop_apply_payment'));
+  check('SAR 71.25 with usd_total 19.00 → credited 25',
+    res.status === 200 && d.credited === true && d.credits_added === 25, JSON.stringify(d));
+  check('SAR row records currency=sar, amount_charged=71.25, usd_total=19',
+    rpc.body.p_currency === 'sar' && rpc.body.p_amount_charged === 71.25 &&
+    rpc.body.p_usd_total === 19 && rpc.body.p_amount_usd === 19 && rpc.body.p_expected_usd === 19,
+    JSON.stringify(rpc.body));
+}
+{
+  // USD with tax added on top: 20.52 for a 19 pack.
+  const raw = JSON.stringify(event('payment.succeeded', {
+    id: 'pay_tax', amount: 20.52, currency: 'usd', chargedField: 'amount_charged', usdTotal: 20.52,
+    metadata: { user_email: 'buyer@example.com', pack_id: 'starter' }
+  }));
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  check('USD 20.52 (with tax) → credited 25', d.credited === true && d.credits_added === 25, JSON.stringify(d));
+}
+{
+  // 5% tolerance downwards, and no further.
+  const atLimit = JSON.stringify(event('payment.succeeded', { id: 'pay_1805', amount: 18.05, metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  const r1 = await handler(req({ body: atLimit, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(atLimit) } }));
+  const d1 = await r1.json();
+  check('USD 18.05 (19 × 0.95) → credited', d1.credited === true && d1.credits_added === 25, JSON.stringify(d1));
+
+  const below = JSON.stringify(event('payment.succeeded', { id: 'pay_1800', amount: 18.00, metadata: { user_email: 'buyer@example.com', pack_id: 'starter' } }));
+  const r2 = await handler(req({ body: below, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(below) } }));
+  const d2 = await r2.json();
+  check('USD 18.00 (below 95%) → amount_mismatch, no credit', d2.credited === false && d2.status === 'amount_mismatch', JSON.stringify(d2));
+}
+{
+  // Local currency whose usd_total is short of the pack: still a mismatch.
+  const raw = JSON.stringify(event('payment.succeeded', {
+    id: 'pay_sar_low', amount: 30.00, currency: 'sar', chargedField: 'amount_charged', usdTotal: 8.00,
+    metadata: { user_email: 'buyer@example.com', pack_id: 'starter' }
+  }));
+  const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
+  const d = await res.json();
+  check('SAR with usd_total 8.00 → amount_mismatch', d.credited === false && d.status === 'amount_mismatch', JSON.stringify(d));
+}
+
+// Account id wins over whatever email the payer used at Whop.
   const raw = JSON.stringify(event('payment.succeeded', { id: 'pay_byid', amount: 19, metadata: { user_id: USER_ID, user_email: 'someone-else@example.com', pack_id: 'starter' } }));
   calls.length = 0;
   const res = await handler(req({ body: raw, headers: { 'webhook-id': WEBHOOK_ID, 'webhook-timestamp': String(now()), 'webhook-signature': sign(raw) } }));
