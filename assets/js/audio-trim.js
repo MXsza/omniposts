@@ -94,7 +94,7 @@
     '      var lame = await lib.init({ channels: 2, sampleRate: d.sampleRate, kilobitRate: d.kbps });',
     '      var L = d.left, R = d.right, n = L.length, block = 4096, chunks = [], bytes = 0;',
     '      for (var i = 0; i < n; i += block) {',
-    '        var b = lame.encodeFloat(L.subarray(i, i + block), R.subarray(i, i + block));',
+    '        var b = lame.encodeFloat(L.slice(i, i + block), R.slice(i, i + block));',
     '        if (b && b.length) { chunks.push(b); bytes += b.length; }',
     '        if ((i / block) % 4 === 0) self.postMessage({type:"progress", p: i / n});',
     '      }',
@@ -109,6 +109,11 @@
     '};'
   ].join('\n');
 
+  // lame-wasm's encodeFloat copies the WHOLE underlying ArrayBuffer of whatever
+  // it is handed and encodes `length` samples from the start of that copy. A
+  // subarray therefore sends the first block of the track over and over — with
+  // a fade-in at the top that came out as a near-silent file. Each block is
+  // passed as its own copy (slice) so the encoder really gets that block.
   function encodeMp3(left, right, sampleRate, onProgress){
     return new Promise((resolve, reject) => {
       let worker = null;
@@ -158,7 +163,7 @@
     const n = left.length, block = 4096, chunks = [];
     let bytes = 0;
     for (let i = 0; i < n; i += block){
-      const b = lame.encodeFloat(left.subarray(i, i + block), right.subarray(i, i + block));
+      const b = lame.encodeFloat(left.slice(i, i + block), right.slice(i, i + block));
       if (b && b.length){ chunks.push(b); bytes += b.length; }
       if ((i / block) % 3 === 0){
         if (onProgress) onProgress(i / n);
