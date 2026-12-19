@@ -132,12 +132,38 @@
     return !!el && !el.classList.contains('hidden');
   }
 
+  var PUBLIC_DOC = publicRoute() !== null;
+
+  function statsTitleText(l){
+    var el = document.getElementById('statsTitle');
+    var name = el ? String(el.textContent || '').trim() : '';
+    var empty = !name || name === 'لا توجد دعوة محددة' || name === 'No invitation selected';
+    if (empty) return null;
+    return l === 'ar' ? 'إحصائيات دعوة ' + name : name + ' — Invitation statistics';
+  }
+
+  function isStatsDoc(){
+    return /\/stats\/?$/.test(String(location.pathname || '')) || /[?&]stats=/.test(String(location.search || ''));
+  }
+
   function apply(){
     var l = lang();
-    var route = publicRoute();
     var page = visiblePage();
     if (document.body && document.body.getAttribute('data-page') !== page){
       document.body.setAttribute('data-page', page);
+    }
+
+    /* A public link (/i/<slug> or /i/<slug>/stats) keeps no social card at all
+       for the whole life of the document: no image, no title, no description,
+       no platform name. Even if the app later swaps what it shows, the tags
+       never come back — only the tab title moves. */
+    if (PUBLIC_DOC){
+      if (invitationOverlayOpen() && openInvitation){ paintInvitation(openInvitation, l); return; }
+      var st = statsTitleText(l);
+      if (st){ titleOnly(st); return; }
+      if (isStatsDoc()){ titleOnly(l === 'ar' ? 'إحصائيات الدعوة' : 'Invitation statistics'); return; }
+      stripCard();
+      return;
     }
 
     if (invitationOverlayOpen() && openInvitation){
@@ -146,19 +172,9 @@
     }
 
     if (page === 'stats'){
-      var statsTitle = document.getElementById('statsTitle');
-      var statsName = statsTitle ? String(statsTitle.textContent || '').trim() : '';
-      var empty = !statsName || statsName === 'لا توجد دعوة محددة' || statsName === 'No invitation selected';
-      if (!empty){
-        titleOnly(l === 'ar' ? 'إحصائيات دعوة ' + statsName : statsName + ' — Invitation statistics');
-        return;
-      }
+      var statsTitle = statsTitleText(l);
+      if (statsTitle){ titleOnly(statsTitle); return; }
     }
-
-    /* A public link (/i/<slug> or /i/<slug>/stats) gets its head from the
-       server: the tags describe that one invitation, and the app must not
-       replace them with the site's own while the link is still resolving. */
-    if (route) return;
 
     var title = TITLES[page] || TITLES.home;
     var desc = DESCS[page] || DESCS.home;
