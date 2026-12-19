@@ -1,0 +1,294 @@
+/* ==========================================================================
+   /checkout — the in-site payment page
+   --------------------------------------------------------------------------
+   A full page on our own domain (not a redirect, not a modal). It asks the
+   `whop-payments` Edge Function for a checkout configuration for the pack in
+   ?pack=…, then mounts Whop's own checkout surface (Whop Elements) inside this
+   page. Whop renders it in its own frame, so the card fields never touch our
+   page and our page never sees a card number.
+
+   Guard: no session → back to the site to sign in, then the site sends the
+   designer straight back here for the same pack.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  // Display copies of the three packs. Prices and credits are decided by the
+  // Edge Function; these are overwritten by whatever it answers with.
+  var PACKS = {
+    starter: { credits: 25, usd: 19, ar: 'Starter', en: 'Starter' },
+    pro: { credits: 60, usd: 35, ar: 'Pro', en: 'Pro' },
+    vip: { credits: 100, usd: 55, ar: 'Agency VIP', en: 'Agency VIP' }
+  };
+
+  var ELEMENTS_SRC = 'https://cdn.whop.com/elements/amber/elements.js';
+  var LANG_KEY = 'op_v2_lang';
+
+  var params = new URLSearchParams(location.search);
+  var packId = String(params.get('pack') || '').toLowerCase();
+  var state = { data: null, session: null, checkout: null, element: null, busy: false };
+
+  var el = {
+    title: document.getElementById('coTitle'),
+    sub: document.getElementById('coSub'),
+    summary: document.getElementById('coSummary'),
+    loader: document.getElementById('coLoader'),
+    loaderText: document.getElementById('coLoaderText'),
+    error: document.getElementById('coError'),
+    errTitle: document.getElementById('coErrTitle'),
+    errBody: document.getElementById('coErrBody'),
+    errCode: document.getElementById('coErrCode'),
+    retry: document.getElementById('coRetry'),
+    mount: document.getElementById('coMount'),
+    note: document.getElementById('coNote'),
+    langBtn: document.getElementById('langBtn'),
+    eyebrow: document.getElementById('coEyebrow')
+  };
+
+  function lang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'ar';
+  }
+  function t(ar, en) {
+    return lang() === 'ar' ? ar : en;
+  }
+
+  /* ------------------------------------------------------------------- copy */
+
+  function paintCopy() {
+    var pack = PACKS[packId];
+    var data = state.data;
+    var credits = (data && data.pack && data.pack.credits) || (pack && pack.credits) || 0;
+    var usd = (data && data.pack && data.pack.usd) || (pack && pack.usd) || 0;
+    // The server decides what is sold: if its pack differs from the one in the
+    // URL, show the server's, so the name, the credits and the price agree.
+    var serverPack = data && data.pack && PACKS[data.pack.id] ? data.pack.id : '';
+    if (serverPack) pack = PACKS[serverPack];
+    var name = pack ? t(pack.ar, pack.en) : '';
+
+    if (el.title) {
+      el.title.textContent = name
+        ? t('باقة ' + name, name + ' plan')
+        : t('إتمام الاشتراك', 'Complete your purchase');
+    }
+    if (el.sub) {
+      el.sub.innerHTML = t(
+        'الرصيد يضاف لحسابك تلقائيًا بعد الدفع، بدون انتظار.',
+        'Your credits are added to your account automatically after payment.'
+      );
+    }
+    if (el.summary) {
+      el.summary.innerHTML =
+        '<span><b>' + (credits || '—') + '</b> ' + t('دعوة', 'invitations') + '</span>' +
+        '<span><b>$' + (usd || '—') + '</b> ' + t('دفعة واحدة', 'one-time') + '</span>';
+    }
+    if (el.loaderText) el.loaderText.textContent = t('جاري تجهيز صفحة الدفع…', 'Preparing the secure checkout…');
+    if (el.note) {
+      el.note.innerHTML = t(
+        'الدفع آمن عبر <b>Whop</b> — بياناتك البنكية مش بتوصل لنا. لو تم الخصم ولم يظهر الرصيد، راسلنا على support@omniposts.online برقم العملية.',
+        'Secure payment by <b>Whop</b> — your card details never reach us. If you were charged and the credits are not there, email support@omniposts.online with the payment id.'
+      );
+    }
+    if (el.eyebrow) el.eyebrow.textContent = t('إتمام الاشتراك', 'Complete your purchase');
+    if (el.errTitle) el.errTitle.textContent = t('تعذر فتح الدفع', 'Could not open the checkout');
+    if (el.langBtn) el.langBtn.textContent = lang() === 'ar' ? 'EN' : 'عربي';
+    if (el.retry) el.retry.textContent = t('إعادة المحاولة', 'Try again');
+  }
+
+  function applyLang(next) {
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+    document.querySelectorAll('[data-ar]').forEach(function (node) {
+      node.textContent = next === 'ar' ? node.getAttribute('data-ar') : node.getAttribute('data-en');
+    });
+    paintCopy();
+  }
+
+  /* ---------------------------------------------------------------- surfaces */
+
+  function showLoader() {
+    el.loader.hidden = false;
+    el.error.hidden = true;
+    el.mount.hidden = true;
+  }
+  function showMount() {
+    el.loader.hidden = true;
+    el.error.hidden = true;
+    el.mount.hidden = false;
+  }
+  function showError(message, code) {
+    el.loader.hidden = true;
+    el.mount.hidden = true;
+    el.error.hidden = false;
+    el.errBody.textContent = message;
+    el.errCode.textContent = code ? String(code) : '';
+  }
+
+  /* ---------------------------------------------------------------- checkout */
+
+  async function getSession() {
+    if (!window.OmniSupabase || typeof window.OmniSupabase.getClient !== 'function') return null;
+    try {
+      var client = await window.OmniSupabase.getClient();
+      var res = await client.auth.getSession();
+      return (res && res.data && res.data.session) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function createCheckout(session) {
+    var cfg = window.OMNIPOSTS_CONFIG || {};
+    var res = await fetch((cfg.SUPABASE_URL || '') + '/functions/v1/whop-payments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: cfg.SUPABASE_ANON_KEY || '',
+        Authorization: 'Bearer ' + session.access_token
+      },
+      body: JSON.stringify({
+        action: 'create_checkout',
+        pack_id: packId,
+        user_email: (session.user && session.user.email) || ''
+      })
+    });
+    var data = {};
+    try { data = await res.json(); } catch (e) { data = {}; }
+    if (!res.ok || !data.ok || !data.checkout_id) {
+      var err = new Error(data.error || ('http_' + res.status));
+      err.status = res.status;
+      err.detail = data.detail || '';
+      throw err;
+    }
+    return data;
+  }
+
+  function loadElements() {
+    if (window.WhopElements) return Promise.resolve(window.WhopElements);
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = ELEMENTS_SRC;
+      script.async = true;
+      script.setAttribute('data-whop-elements', '');
+      script.onload = function () { resolve(window.WhopElements || null); };
+      script.onerror = function () { reject(new Error('elements_unavailable')); };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function mountCheckout(data, session) {
+    var factory = await loadElements();
+    if (!factory) throw new Error('elements_unavailable');
+
+    showMount();
+
+    var checkout = factory().checkout.create({
+      // The configuration holds the price, the metadata that says who paid and
+      // what they bought, and the return URL — all set by our server. Nothing
+      // here overrides them.
+      checkoutConfiguration: data.checkout_id,
+      buyerEmail: (session.user && session.user.email) || '',
+      appearance: {
+        theme: { appearance: 'light', accentColor: 'brown' },
+        variables: { '--radius': '12px' }
+      },
+      onComplete: function (completion) {
+        if (completion && completion.result === 'payment') {
+          var plan = (data.pack && data.pack.name) || '';
+          location.href = '/?whop_paid=1&plan=' + encodeURIComponent(plan);
+        }
+      }
+    });
+
+    state.checkout = checkout;
+    state.element = checkout.create('checkout');
+    state.element.mount('#coMount');
+  }
+
+  async function start() {
+    if (state.busy) return;
+    state.busy = true;
+    showLoader();
+    paintCopy();
+
+    try {
+      state.session = await getSession();
+      if (!state.session) {
+        // Not signed in: the site signs them in, then comes straight back here.
+        location.replace('/?checkout=' + encodeURIComponent(packId));
+        return;
+      }
+
+      var data = await createCheckout(state.session);
+      state.data = data;
+      paintCopy();
+      await mountCheckout(data, state.session);
+    } catch (err) {
+      var status = err && err.status;
+      var message;
+      if (status === 503) {
+        message = t('الدفع غير متاح دلوقتي. جرّب بعد شوية أو راسلنا على support@omniposts.online.',
+          'Payment is not available right now. Try again shortly, or email support@omniposts.online.');
+      } else if (status === 502 || status === 500) {
+        message = t('تعذر تجهيز الدفع. جرّب تاني، ولو استمرت المشكلة راسلنا على support@omniposts.online.',
+          'The checkout could not be prepared. Try again, or email support@omniposts.online.');
+      } else if (status === 401) {
+        location.replace('/?checkout=' + encodeURIComponent(packId));
+        return;
+      } else {
+        message = t('تعذر فتح صفحة الدفع. تأكد من اتصالك وجرّب تاني.',
+          'Could not open the checkout. Check your connection and try again.');
+      }
+      showError(message, (err && (err.detail || err.message)) || '');
+      console.warn('[whop] checkout page failed:', err && err.message, err && err.detail);
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  /* ------------------------------------------------------------------- boot */
+
+  function boot() {
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (saved === 'en' || saved === 'ar') {
+        document.documentElement.lang = saved;
+        document.documentElement.dir = saved === 'ar' ? 'rtl' : 'ltr';
+      }
+    } catch (e) {}
+
+    if (el.langBtn) {
+      el.langBtn.addEventListener('click', function () {
+        applyLang(lang() === 'ar' ? 'en' : 'ar');
+      });
+    }
+    if (el.retry) {
+      el.retry.addEventListener('click', function () {
+        try {
+          if (state.element && state.element.destroy) state.element.destroy();
+          if (state.checkout && state.checkout.destroy) state.checkout.destroy();
+        } catch (e) {}
+        state.element = null;
+        state.checkout = null;
+        start();
+      });
+    }
+
+    // Apply the language to every data-ar/data-en node on the page, then draw
+    // the pack copy (which is not in the markup).
+    applyLang(lang());
+
+    if (!PACKS[packId]) {
+      location.replace('/?go=pricing');
+      return;
+    }
+
+    start();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

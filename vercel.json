@@ -7,6 +7,10 @@
     {
       "source": "/i/:slug",
       "destination": "/api/invite?slug=:slug"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/checkout.html"
     }
   ],
   "functions": {
