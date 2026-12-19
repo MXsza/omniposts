@@ -609,23 +609,18 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
       <div class="section-head">
         <span class="eyebrow" data-ar="مكتبة القوالب الجديدة" data-en="New Templates Library">مكتبة القوالب الجديدة</span>
         <h2 data-ar="كتالوج التصميمات التفاعلية" data-en="Interactive Designs Catalog">كتالوج التصميمات التفاعلية</h2>
-        <p class="muted" data-ar="اختر التصنيف المناسب لاستعراض القوالب ومعاينتها" data-en="Filter by occasion to preview and use templates">اختر التصنيف المناسب لاستعراض القوالب ومعاينتها</p>
+        <p class="muted" data-ar="استعرض التصميمات وعاين اللي يناسبك قبل ما تختاره" data-en="Browse the designs and preview the one you like before you pick it">استعرض التصميمات وعاين اللي يناسبك قبل ما تختاره</p>
       </div>
       <div class="tpl-search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input type="search" id="tplSearchInput" class="tpl-search-input" placeholder="ابحث في القوالب..." oninput="onTplSearch(this.value)" autocomplete="off">
       </div>
       <div class="tpl-toolbar">
-        <button type="button" class="tpl-filter-btn" id="tplFilterBtn" onclick="resetTplFilters()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/></svg>
-          <span data-ar="تصفية" data-en="Filter">تصفية</span>
-        </button>
         <div class="tpl-sort-group">
-          <button type="button" class="tpl-sort-btn active" id="sortNewest" onclick="setTplSort('newest')" data-ar="الأحدث" data-en="Newest">الأحدث</button>
-          <button type="button" class="tpl-sort-btn" id="sortPopular" onclick="setTplSort('popular')" data-ar="الأكثر مبيعاً" data-en="Most Popular">الأكثر مبيعاً</button>
+          <button type="button" class="tpl-sort-btn" id="sortNewest" onclick="setTplSort('newest')" data-ar="الأحدث" data-en="Newest">الأحدث</button>
+          <button type="button" class="tpl-sort-btn active" id="sortPopular" onclick="setTplSort('popular')" data-ar="الأكثر استخدامًا" data-en="Most used">الأكثر استخدامًا</button>
         </div>
       </div>
-      <div class="cat-pills" id="catPills"></div>
       <div class="tpl-count-line" id="tplCountLine"></div>
       <div id="catalogArea"></div>
     </div>
@@ -978,8 +973,8 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/templates.js"></script>
 <script src="assets/js/audio-trim.js"></script>
-<script src="assets/js/app.js"></script>
-<script src="assets/js/nx-meta.js?v=5"></script>
+<script src="assets/js/app.js?v=2"></script>
+<script src="assets/js/nx-meta.js?v=6"></script>
 <script src="assets/js/nx-hero.js"></script>
 <script src="assets/js/nx-landing.js"></script>
 <script src="assets/js/whop-checkout.js?v=11"></script>

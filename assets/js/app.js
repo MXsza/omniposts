@@ -39,7 +39,7 @@ let currentUser = null;  // {id, name, email, is_owner, active, credits, plan, u
 let invitations = [];
 let activeCat = 'all';
 let tplSearch = '';
-let tplSort = 'newest';
+let tplSort = 'popular';
 let draftSongData = '';
 let draftSongFile = null;      // the picked file, kept so the designer can re-trim
 let draftSongMeta = null;   // { name, duration, size } of the uploaded clip
@@ -442,12 +442,12 @@ function setTplSort(mode){
 function resetTplFilters(){
   activeCat = 'all';
   tplSearch = '';
-  tplSort = 'newest';
+  tplSort = 'popular';
   const inp = $('tplSearchInput');
   if (inp) inp.value = '';
   const bn = $('sortNewest'), bp = $('sortPopular');
-  if (bn) bn.classList.add('active');
-  if (bp) bp.classList.remove('active');
+  if (bn) bn.classList.remove('active');
+  if (bp) bp.classList.add('active');
   renderCatalog();
   if (typeof toast === 'function') toast(lang==='ar'?'تم إعادة ضبط التصفية':'Filters reset');
 }
@@ -457,15 +457,11 @@ function renderCatalog(){
 
   const bn = $('sortNewest'), bp = $('sortPopular');
   if (bn){ bn.textContent = lang==='ar'?'الأحدث':'Newest'; bn.classList.toggle('active', tplSort==='newest'); }
-  if (bp){ bp.textContent = lang==='ar'?'الأكثر مبيعاً':'Most Popular'; bp.classList.toggle('active', tplSort==='popular'); }
+  if (bp){ bp.textContent = lang==='ar'?'الأكثر استخدامًا':'Most used'; bp.classList.toggle('active', tplSort==='popular'); }
 
-  const pills = $('catPills');
-  pills.innerHTML = CATEGORIES.map(c =>
-    `<button type="button" class="cat-pill ${activeCat===c.id?'active':''}" onclick="setCat('${c.id}')">${esc(lang==='ar'?c.ar:c.en)}</button>`
-  ).join('');
-
+  // No category names on this page: "الأحدث" orders the designs by the order
+  // they were uploaded (newest first) and "الأكثر استخدامًا" shows them all.
   let list = TEMPLATES.map((t, i) => ({t, i, code: getTplCode(t, i)}));
-  if (activeCat !== 'all') list = list.filter(x => x.t.category === activeCat);
   if (tplSearch){
     list = list.filter(x => {
       const catObj = CATEGORIES.find(c => c.id === x.t.category);
@@ -473,9 +469,8 @@ function renderCatalog(){
       return hay.includes(tplSearch);
     });
   }
-  if (tplSort === 'popular'){
-    const popRank = {qasr_crystal:1, bustan_al_ward:2, layla_zomorod:3, bayad_al_yasmyn:4, cinematic_layl:5, aqd_ward_gold:6, fadda_al_qamar:7, remal_al_dhahab:8, farah_al_henna:9, noor_al_mawlood:10};
-    list.sort((a,b) => (popRank[a.t.id]||99) - (popRank[b.t.id]||99));
+  if (tplSort === 'newest'){
+    list.sort((a, b) => b.i - a.i);
   }
 
   const countLine = $('tplCountLine');
@@ -490,7 +485,7 @@ function renderCatalog(){
     area.innerHTML = `<div class="empty-box">
       <div class="icon-badge amber">${SVG_ICONS.layers}</div>
       <h3>${lang==='ar'?'لا توجد قوالب مطابقة حالياً':'No Matching Templates Found'}</h3>
-      <p class="muted" style="margin-top:8px;max-width:44ch;margin-inline:auto">${lang==='ar'?'جرّب كلمة بحث أخرى أو اختر تصنيف «الكل» لاستعراض جميع التصميمات.':'Try another search term or switch to All to view every template.'}</p>
+      <p class="muted" style="margin-top:8px;max-width:44ch;margin-inline:auto">${lang==='ar'?'جرّب كلمة بحث أخرى لاستعراض جميع التصميمات.':'Try another search term to see every design.'}</p>
       <button type="button" class="btn btn-outline" style="margin-top:14px" onclick="resetTplFilters()">${lang==='ar'?'عرض جميع القوالب':'Show All Templates'}</button>
     </div>`;
   } else {
@@ -507,7 +502,6 @@ function renderCatalog(){
         </div>
         <div class="tpl-meta">
           <span class="tpl-meta-title">${esc(code)} · ${esc(lang==='ar'?t.nameAr:t.nameEn)}</span>
-          <span class="tpl-meta-cat">${esc(getCatLabel(t.category))}</span>
         </div>
       </div>`).join('')}</div>`;
   }

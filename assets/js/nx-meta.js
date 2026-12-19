@@ -47,8 +47,8 @@
       en: 'A wholesale platform for invitation designers and event planners: interactive templates, a guest link and a statistics link for every event.'
     },
     designs: {
-      ar: 'تصفّح قوالب الدعوات الرقمية التفاعلية: زفاف، خطوبة، كتب كتاب، حنة، مولود، برايدل شاور، وكشف جنس المولود.',
-      en: 'Browse interactive digital invitation templates: wedding, engagement, katb ketab, henna, baby, bridal shower and gender reveal.'
+      ar: 'تصفّح قوالب الدعوات الرقمية التفاعلية وعاينها قبل ما تختار.',
+      en: 'Browse interactive digital invitation templates and preview them before you pick.'
     },
     pricing: {
       ar: 'باقات دعوات بدون صلاحية انتهاء: Starter وPro وAgency VIP بأسعار جملة ورصيد دعوات دائم.',
