@@ -2464,8 +2464,9 @@ async function adminActivatePlan(uid, planKey, amount){
   // the owner collects by hand, so the plan itself is the activation.
   const res = await adminUpdateDesigner(uid, { p_credits: amount, p_credits_mode: 'add', p_plan: planKey, p_active: true });
   if (!res) return;
+  const who = (users.find(x => x.id === uid) || {}).name || res.email || '';
   await renderAdmin();
-  toast(lang==='ar'?`تم تفعيل باقة ${PLAN_TITLE(planKey)} لـ${res.email || ''} وإضافة ${amount} كارت`:`Activated ${PLAN_TITLE(planKey)} for ${res.email || ''} and added ${amount} credits`);
+  toast(lang==='ar'?`تم تفعيل باقة ${PLAN_TITLE(planKey)} لـ${who} وإضافة ${amount} كارت`:`Activated ${PLAN_TITLE(planKey)} for ${who} and added ${amount} credits`);
 }
 
 function PLAN_TITLE(key){
