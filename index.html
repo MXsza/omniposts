@@ -134,7 +134,7 @@
 <link rel="apple-touch-icon" href="assets/img/nx-logo.svg">
 <link rel="stylesheet" href="assets/css/nx-hero.css?v=6">
 <link rel="stylesheet" href="assets/css/nx-landing.css">
-<link rel="stylesheet" href="assets/css/style.css?v=4">
+<link rel="stylesheet" href="assets/css/style.css?v=5">
 <link rel="stylesheet" href="assets/css/nx-theme.css?v=8">
 </head>
 <body>
@@ -836,6 +836,9 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
           <button class="btn btn-ghost btn-sm" type="button" onclick="navigate('dashboard')" data-ar="رجوع للوحة" data-en="Back to dashboard">رجوع للوحة</button>
         </div>
       </div>
+      <div class="issued-tools">
+        <input id="issuedSearch" type="search" autocomplete="off" oninput="renderIssuedPage()">
+      </div>
       <div id="issuedPageList"></div>
     </div>
   </section>
@@ -1026,7 +1029,7 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/templates.js"></script>
 <script src="assets/js/audio-trim.js?v=2"></script>
-<script src="assets/js/app.js?v=7"></script>
+<script src="assets/js/app.js?v=8"></script>
 <script src="assets/js/nx-meta.js?v=6"></script>
 <script src="assets/js/nx-hero.js"></script>
 <script src="assets/js/nx-landing.js"></script>

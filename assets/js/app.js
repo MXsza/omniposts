@@ -1443,18 +1443,41 @@ function renderDashboard(){
 
 // The archive page: every invitation this designer issued, straight from the
 // database, each with its own delete button.
+// Loose Arabic match: أ/إ/آ count as ا, ة as ه, ى as ي, and the harakat are
+// ignored, so a search for "اسر" finds "آسر".
+function issuedSearchKey(value){
+  return String(value || '')
+    .replace(/[\u064B-\u0652\u0670]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
 function renderIssuedPage(){
   const list = $('issuedPageList');
   if (!list || !currentUser) return;
-  const mine = invitations.filter(i => i.ownerId === currentUser.id);
+  const searchEl = $('issuedSearch');
+  if (searchEl) searchEl.placeholder = lang === 'ar' ? 'ابحث باسم الدعوة...' : 'Search by invitation name...';
+  const q = searchEl ? issuedSearchKey(searchEl.value) : '';
+  const all = invitations.filter(i => i.ownerId === currentUser.id);
+  const mine = q
+    ? all.filter(i => issuedSearchKey(`${i.name1 || ''} ${i.name2 || ''}`).indexOf(q) > -1)
+    : all;
   const countEl = $('issuedPageCount');
   if (countEl){
-    countEl.textContent = mine.length
-      ? (lang==='ar'?`${mine.length} دعوة — اضغط على أي دعوة لنسخ رابطها أو حذفها`:`${mine.length} invitations — open any one to copy its links or delete it`)
-      : '';
+    countEl.textContent = !all.length
+      ? ''
+      : (q
+          ? (lang==='ar'?`${mine.length} نتيجة من ${all.length} دعوة`:`${mine.length} of ${all.length} invitations`)
+          : (lang==='ar'?`${all.length} دعوة — اضغط على أي دعوة لنسخ رابطها أو حذفها`:`${all.length} invitations — open any one to copy its links or delete it`));
   }
   if (!mine.length){
-    list.innerHTML = `<div class="empty-box"><p class="muted">${lang==='ar'?'لم تصدر أي دعوات بعد. اختر قالباً من صفحة لوحتك للتخصيص والمعاينة أو الإصدار.':'No invitations issued yet.'}</p></div>`;
+    list.innerHTML = `<div class="empty-box"><p class="muted">${q
+      ? (lang==='ar'?'مفيش دعوات بالاسم ده. جرّب جزء من الاسم أو امسح البحث.':'No invitations match that name. Try part of the name or clear the search.')
+      : (lang==='ar'?'لم تصدر أي دعوات بعد. اختر قالباً من صفحة لوحتك للتخصيص والمعاينة أو الإصدار.':'No invitations issued yet.')}</p></div>`;
     return;
   }
   // Published invitations first: they are the ones with working links. A row

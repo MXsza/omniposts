@@ -678,3 +678,9 @@ html.omni-stats-clean #omniBoot .ob-actions a{display:none}
   .dash-cta{gap:8px;margin-bottom:18px}
   .dash-cta .btn{flex:1 1 140px}
 }
+
+/* issued invitations: the name search above the list */
+.issued-tools{margin-bottom:16px}
+.issued-tools input{width:100%;border:1.5px solid var(--line-2);border-radius:12px;padding:12px 16px;font-family:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
+.issued-tools input:focus{outline:none;border-color:var(--rose)}
+.issued-tools input::placeholder{color:var(--muted)}
