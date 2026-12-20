@@ -16,9 +16,9 @@
   // Display copies of the three packs. Prices and credits are decided by the
   // Edge Function; these are overwritten by whatever it answers with.
   var PACKS = {
-    starter: { credits: 25, usd: 19, ar: 'Starter', en: 'Starter' },
-    pro: { credits: 75, usd: 35, ar: 'Pro', en: 'Pro' },
-    vip: { credits: 130, usd: 55, ar: 'Agency VIP', en: 'Agency VIP' }
+    starter: { credits: 25, base: 25, bonus: 0, usd: 19, ar: 'Starter', en: 'Starter' },
+    pro: { credits: 75, base: 60, bonus: 15, usd: 35, ar: 'Pro', en: 'Pro' },
+    vip: { credits: 130, base: 100, bonus: 30, usd: 55, ar: 'Agency VIP', en: 'Agency VIP' }
   };
 
   var ELEMENTS_SRC = 'https://cdn.whop.com/elements/amber/elements.js';
@@ -47,6 +47,7 @@
     sucActions: document.getElementById('coSucActions'),
     sucPack: document.getElementById('coSucPack'),
     sucStats: document.getElementById('coSucStats'),
+    gift: document.getElementById('coGift'),
     sucNote: document.getElementById('coSucNote'),
     sucDash: document.getElementById('coSucDash'),
     note: document.getElementById('coNote'),
@@ -92,6 +93,22 @@
       el.summary.innerHTML =
         '<span><b>' + (credits || '—') + '</b> ' + t('دعوة', 'invitations') + '</span>' +
         '<span><b>$' + (usd || '—') + '</b> ' + t('دفعة واحدة', 'one-time') + '</span>';
+    }
+    if (el.gift) {
+      // Same promise as the pricing card: the pack's own count, the bonus on
+      // top, and the total the buyer actually receives.
+      var base = (pack && pack.base) || credits;
+      var bonus = (pack && pack.bonus) || 0;
+      if (bonus > 0) {
+        el.gift.hidden = false;
+        el.gift.innerHTML = t(
+          '<b>' + base + ' دعوة</b> + <b>' + bonus + ' دعوة هدية</b> · لفترة محدودة — تحصل على <b>' + credits + ' دعوة بدل ' + base + '</b>',
+          '<b>' + base + ' invites</b> + <b>' + bonus + ' bonus</b> · limited time — you get <b>' + credits + ' instead of ' + base + '</b>'
+        );
+      } else {
+        el.gift.hidden = true;
+        el.gift.innerHTML = '';
+      }
     }
     if (el.loaderText) el.loaderText.textContent = t('جاري تجهيز صفحة الدفع…', 'Preparing the secure checkout…');
     if (el.note) {

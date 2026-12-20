@@ -323,3 +323,8 @@ html[dir="ltr"] .nx-stats::before{transform-origin:left}
   .nx-reveal{opacity:1!important;transform:none!important}
   .nx-stats::before{transform:scaleX(1)!important}
 }
+
+/* The line under the gift chip: what the buyer actually receives. */
+.nx-gift-total{font-family:var(--nx-ar);font-size:12.5px;font-weight:700;color:var(--nx-ink);margin-top:7px;letter-spacing:.01em}
+.nx-plan--pro .nx-gift-total{color:#FFF7EA}
+@media(max-width:560px){.nx-gift-total{font-size:11.5px;margin-top:6px}}

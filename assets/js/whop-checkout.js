@@ -17,9 +17,9 @@
   // USD prices confirmed with Mohamed: 19 / 35 / 55. The server is the
   // authority on what is charged; these copies only draw the price on screen.
   var PACKS = {
-    starter: { credits: 25, usd: 19, egp: 990, ar: 'Starter', en: 'Starter', label: 'Starter - 25' },
-    pro: { credits: 75, usd: 35, egp: 1990, ar: 'Pro', en: 'Pro', label: 'Pro - 75' },
-    vip: { credits: 130, usd: 55, egp: 2990, ar: 'Agency VIP', en: 'Agency VIP', label: 'Agency VIP - 130' }
+    starter: { credits: 25, base: 25, bonus: 0, usd: 19, egp: 990, ar: 'Starter', en: 'Starter', label: 'Starter - 25' },
+    pro: { credits: 75, base: 60, bonus: 15, usd: 35, egp: 1990, ar: 'Pro', en: 'Pro', label: 'Pro - 75' },
+    vip: { credits: 130, base: 100, bonus: 30, usd: 55, egp: 2990, ar: 'Agency VIP', en: 'Agency VIP', label: 'Agency VIP - 130' }
   };
   var ORDER = ['starter', 'pro', 'vip'];
 
@@ -105,11 +105,6 @@
     return '$' + (Number.isInteger(n) ? n : n.toFixed(2));
   }
 
-  function perInvite(pack) {
-    var each = pack.usd / pack.credits;
-    return '$' + each.toFixed(2);
-  }
-
   // The dollar figure is what Whop charges; the Egyptian pound beside it is the
   // local price Mohamed set for the same pack (990 / 1,990 / 2,990). Both are
   // drawn at the same size and weight, side by side on one line.
@@ -142,20 +137,16 @@
       }
     });
 
-    var arabicDigits = { 25: '٢٥', 75: '٧٥', 130: '١٣٠' };
+    var arabicDigits = { 25: '٢٥', 60: '٦٠', 75: '٧٥', 100: '١٠٠', 130: '١٣٠' };
 
+    // The headline count is the pack's own count; the bonus and the total live
+    // in the gift line under it, so this line never repeats the gift number.
     document.querySelectorAll('#nx-pricing .nx-plan-per').forEach(function (el, i) {
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
-      var count = ar ? (arabicDigits[pack.credits] || String(pack.credits)) : String(pack.credits);
-      var unit = ar ? 'دعوة' : 'invites';
-      // In Arabic the amount and its currency stay in that order ("0.76 دولار
-      // للدعوة") so bidi cannot move the symbol to the wrong side of the number.
-      var rate = ar
-        ? '<span dir="ltr">' + perInvite(pack).replace('$', '') + '</span> <span data-ar="دولار للدعوة" data-en="USD/invite">دولار للدعوة</span>'
-        : '<span dir="ltr">' + perInvite(pack) + '/invite</span>';
-      el.innerHTML = count + ' <span data-ar="دعوة" data-en="invites">' + unit + '</span>' +
-        '<span class="nx-per-rate"> · ' + rate + '</span>';
+      var base = pack.base || pack.credits;
+      var count = ar ? (arabicDigits[base] || String(base)) : String(base);
+      el.innerHTML = count + ' <span data-ar="دعوة" data-en="invites">' + (ar ? 'دعوة' : 'invites') + '</span>';
     });
 
     document.querySelectorAll('#page-pricing .price-num').forEach(function (el, i) {
@@ -180,9 +171,8 @@
     document.querySelectorAll('#page-pricing .per-unit').forEach(function (el, i) {
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
-      var text = ar
-        ? pack.credits + ' دعوة · ' + perInvite(pack).replace('$', '') + ' دولار للدعوة'
-        : pack.credits + ' invites · ' + perInvite(pack) + '/invite';
+      var base = pack.base || pack.credits;
+      var text = ar ? base + ' دعوة' : base + ' invites';
       el.setAttribute('data-ar', ar ? text : el.getAttribute('data-ar') || text);
       el.setAttribute('data-en', ar ? el.getAttribute('data-en') || text : text);
       el.textContent = text;
