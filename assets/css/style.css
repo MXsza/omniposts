@@ -643,3 +643,38 @@ html.omni-stats-clean header.topbar,
 html.omni-stats-clean footer.footer{display:none!important}
 html.omni-stats-clean #omniBoot .ob-mark,
 html.omni-stats-clean #omniBoot .ob-actions a{display:none}
+
+/* ==========================================================================
+   Dashboard: the two headline cards, the two actions, and the delete dialog
+   ========================================================================== */
+.dash-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.dash-stat{position:relative;display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px 18px 15px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.dash-stat::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--rose),var(--amber))}
+.dash-stat-lbl{font-size:12.5px;font-weight:700;color:var(--muted)}
+.dash-stat-val{font-size:34px;font-weight:800;color:var(--ink);line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dash-stat-sub{font-size:12px;color:var(--muted);min-height:17px;line-height:1.5}
+.dash-stat-ico{position:absolute;top:14px;inset-inline-end:14px;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--rose-soft);color:var(--rose)}
+.dash-cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.dash-cta .btn{min-height:44px}
+
+/* delete confirmation */
+.cf-overlay{position:fixed;inset:0;z-index:2400;background:rgba(20,18,16,.58);display:flex;align-items:center;justify-content:center;padding:18px}
+.cf-box{width:100%;max-width:420px;background:var(--surface);border-radius:18px;padding:22px 22px 20px;box-shadow:0 30px 70px -24px rgba(20,18,16,.5)}
+.cf-box h3{font-size:17px;margin:0 0 6px}
+.cf-name{font-size:13.5px;font-weight:700;color:var(--ink-2);margin:0 0 10px}
+.cf-box p.small{margin:0 0 18px;line-height:1.75}
+.cf-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cf-actions .btn{flex:1 1 130px;min-height:44px}
+
+@media (max-width:520px){
+  .dash-stats{gap:10px;margin-bottom:12px}
+  .dash-stat{padding:13px 12px 11px;border-radius:14px}
+  .dash-stat::before{width:3px}
+  .dash-stat-val{font-size:26px}
+  .dash-stat-lbl{font-size:11px;padding-inline-end:30px}
+  .dash-stat-sub{font-size:10.5px;min-height:0}
+  .dash-stat-ico{width:26px;height:26px;top:9px;inset-inline-end:9px;border-radius:8px}
+  .dash-stat-ico svg{width:15px;height:15px}
+  .dash-cta{gap:8px;margin-bottom:18px}
+  .dash-cta .btn{flex:1 1 140px}
+}

@@ -134,7 +134,7 @@
 <link rel="apple-touch-icon" href="assets/img/nx-logo.svg">
 <link rel="stylesheet" href="assets/css/nx-hero.css?v=6">
 <link rel="stylesheet" href="assets/css/nx-landing.css">
-<link rel="stylesheet" href="assets/css/style.css?v=3">
+<link rel="stylesheet" href="assets/css/style.css?v=4">
 <link rel="stylesheet" href="assets/css/nx-theme.css?v=8">
 </head>
 <body>
@@ -768,10 +768,34 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
     <div class="wrap">
       <div class="dash-head">
         <div>
+          <span class="eyebrow" data-ar="لوحة المصمم" data-en="Designer dashboard">لوحة المصمم</span>
           <h2 id="dashUserTitle">لوحة المصمم</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px" id="dashBadges"></div>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="navigate('designs')" data-ar="تصفح القوالب" data-en="Browse Templates">تصفح القوالب</button>
+      </div>
+
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <span class="dash-stat-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 16.5z"/><path d="M3 9h18"/><circle cx="17" cy="13.5" r="1.2"/></svg>
+          </span>
+          <span class="dash-stat-lbl" data-ar="الرصيد المتاح" data-en="Available credits">الرصيد المتاح</span>
+          <b class="dash-stat-val" id="dashCreditsValue">—</b>
+          <span class="dash-stat-sub" id="dashCreditsSub"></span>
+        </div>
+        <div class="dash-stat">
+          <span class="dash-stat-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+          </span>
+          <span class="dash-stat-lbl" data-ar="الدعوات الصادرة" data-en="Issued invitations">الدعوات الصادرة</span>
+          <b class="dash-stat-val" id="dashInvitesValue">—</b>
+          <span class="dash-stat-sub" id="dashInvitesSub"></span>
+        </div>
+      </div>
+
+      <div class="dash-cta">
+        <button class="btn btn-primary" type="button" onclick="navigate('designs')" data-ar="تصفح القوالب" data-en="Browse Templates">تصفح القوالب</button>
+        <button class="btn btn-outline" type="button" onclick="navigate('issued')" data-ar="الدعوات الصادرة" data-en="Issued Invitations">الدعوات الصادرة</button>
       </div>
 
       <div id="dashStatusBanner"></div>
@@ -795,10 +819,39 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
         </form>
       </div>
 
-      <h3 style="margin-bottom:14px" data-ar="الدعوات الصادرة" data-en="Issued Invitations">الدعوات الصادرة</h3>
-      <div id="issuedList"></div>
     </div>
   </section>
+
+  <!-- ISSUED INVITATIONS (archive) -->
+  <section id="page-issued" class="page hidden page-pad">
+    <div class="wrap">
+      <div class="dash-head">
+        <div>
+          <span class="eyebrow" data-ar="أرشيفك" data-en="Your archive">أرشيفك</span>
+          <h2 data-ar="الدعوات الصادرة" data-en="Issued Invitations">الدعوات الصادرة</h2>
+          <p class="small muted" id="issuedPageCount"></p>
+        </div>
+        <div class="dash-cta" style="margin-bottom:0">
+          <button class="btn btn-outline btn-sm" type="button" onclick="navigate('designs')" data-ar="تصفح القوالب" data-en="Browse Templates">تصفح القوالب</button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="navigate('dashboard')" data-ar="رجوع للوحة" data-en="Back to dashboard">رجوع للوحة</button>
+        </div>
+      </div>
+      <div id="issuedPageList"></div>
+    </div>
+  </section>
+
+  <!-- DELETE CONFIRMATION -->
+  <div id="confirmOverlay" class="cf-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="cf-box">
+      <h3 id="confirmTitle" data-ar="حذف الدعوة" data-en="Delete invitation">حذف الدعوة</h3>
+      <p class="cf-name" id="confirmName"></p>
+      <p class="small muted" id="confirmText" data-ar="هل أنت متأكد من الحذف؟ لأن بعد الحذف لن يتم إرجاع البيانات مرة أخرى." data-en="Are you sure you want to delete? Once deleted, the data cannot be restored.">هل أنت متأكد من الحذف؟ لأن بعد الحذف لن يتم إرجاع البيانات مرة أخرى.</p>
+      <div class="cf-actions">
+        <button class="btn btn-danger-soft" type="button" id="confirmOk" onclick="confirmDeleteInvitation()" data-ar="حذف" data-en="Delete">حذف</button>
+        <button class="btn btn-outline" type="button" onclick="closeConfirm()" data-ar="إلغاء" data-en="Cancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
 
   <!-- CLIENT STATS -->
   <section id="page-stats" class="page hidden page-pad">
@@ -973,7 +1026,7 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/templates.js"></script>
 <script src="assets/js/audio-trim.js?v=2"></script>
-<script src="assets/js/app.js?v=5"></script>
+<script src="assets/js/app.js?v=6"></script>
 <script src="assets/js/nx-meta.js?v=6"></script>
 <script src="assets/js/nx-hero.js"></script>
 <script src="assets/js/nx-landing.js"></script>

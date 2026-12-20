@@ -269,6 +269,7 @@ function toggleMobileMenu(){ $('mobileMenu').classList.toggle('hidden'); }
 
 function navigate(page, skipSave){
   if (page === 'dashboard' && !currentUser) return navigate('login');
+  if (page === 'issued' && !currentUser) return navigate('login');
   if (page === 'admin' && !isOwner()) return navigate(currentUser ? 'dashboard' : 'home');
   if (currentUser && (page === 'login' || page === 'signup')) page = 'dashboard';
   currentPage = $('page-' + page) ? page : (currentUser ? 'dashboard' : 'home');
@@ -284,6 +285,7 @@ function navigate(page, skipSave){
   if (currentPage === 'stats') renderStats();
   if (currentPage === 'admin') renderAdmin();
   if (currentPage === 'dashboard' && currentUser) refreshDashboardInvitations();
+  if (currentPage === 'issued' && currentUser){ renderIssuedPage(); refreshDashboardInvitations(); }
   if (currentPage === 'home') initScrollReveal();
   window.scrollTo({top:0, behavior:'instant'});
   if (window.NXMeta) NXMeta.apply();
@@ -1401,6 +1403,29 @@ function renderDashboard(){
     <span class="plan-badge ${esc(currentUser.plan || 'none')}">${esc(getPlanLabel(currentUser))}</span>
     <span class="credit-pill">${lang==='ar'?'الرصيد:':'Credits:'} ${creditsText}</span>`;
 
+  // The two cards at the top read the account and the invitation rows the
+  // database returned for this user — no hard-coded numbers.
+  const mine = invitations.filter(i => i.ownerId === currentUser.id);
+  const publishedCount = mine.filter(i => i.remoteId).length;
+  const creditsEl = $('dashCreditsValue');
+  if (creditsEl) creditsEl.textContent = currentUser.unlimited ? '∞' : String(currentUser.credits || 0);
+  const creditsSub = $('dashCreditsSub');
+  if (creditsSub){
+    creditsSub.textContent = currentUser.unlimited
+      ? (lang==='ar'?'حساب الإدارة — رصيد غير محدود':'Admin account — unlimited credits')
+      : (lang==='ar'
+          ? `${getPlanLabel(currentUser)} · ${currentUser.active?'الحساب مفعّل':'بانتظار التفعيل'}`
+          : `${getPlanLabel(currentUser)} · ${currentUser.active?'Active':'Pending activation'}`);
+  }
+  const invEl = $('dashInvitesValue');
+  if (invEl) invEl.textContent = String(mine.length);
+  const invSub = $('dashInvitesSub');
+  if (invSub){
+    invSub.textContent = mine.length
+      ? (lang==='ar'?`${publishedCount} منهم بروابط شغالة`:`${publishedCount} with live links`)
+      : (lang==='ar'?'لسه مفيش دعوات — ابدأ من تصفح القوالب':'No invitations yet — start with Browse Templates');
+  }
+
   const banner = $('dashStatusBanner');
   if (banner){
     if (!currentUser.active){
@@ -1413,10 +1438,23 @@ function renderDashboard(){
   }
   updateEditModeUI();
 
+  renderIssuedPage();
+}
+
+// The archive page: every invitation this designer issued, straight from the
+// database, each with its own delete button.
+function renderIssuedPage(){
+  const list = $('issuedPageList');
+  if (!list || !currentUser) return;
   const mine = invitations.filter(i => i.ownerId === currentUser.id);
-  const list = $('issuedList');
+  const countEl = $('issuedPageCount');
+  if (countEl){
+    countEl.textContent = mine.length
+      ? (lang==='ar'?`${mine.length} دعوة — اضغط على أي دعوة لنسخ رابطها أو حذفها`:`${mine.length} invitations — open any one to copy its links or delete it`)
+      : '';
+  }
   if (!mine.length){
-    list.innerHTML = `<div class="empty-box"><p class="muted">${lang==='ar'?'لم تصدر أي دعوات بعد. اختر قالباً بالأعلى للتخصيص والمعاينة أو الإصدار.':'No invitations issued yet.'}</p></div>`;
+    list.innerHTML = `<div class="empty-box"><p class="muted">${lang==='ar'?'لم تصدر أي دعوات بعد. اختر قالباً من صفحة لوحتك للتخصيص والمعاينة أو الإصدار.':'No invitations issued yet.'}</p></div>`;
     return;
   }
   // Published invitations first: they are the ones with working links. A row
@@ -1436,13 +1474,14 @@ function renderDashboard(){
           <div class="inv-link-line"><span>${lang==='ar'?'رابط الضيوف':'Guest link'}</span><a dir="ltr" href="${esc(getGuestUrl(inv.id))}" target="_blank" rel="noopener">${esc(getGuestUrl(inv.id))}</a></div>
           <div class="inv-link-line"><span>${lang==='ar'?'رابط الإحصائيات':'Stats link'}</span><a dir="ltr" href="${esc(getStatsUrl(inv.id))}" target="_blank" rel="noopener">${esc(getStatsUrl(inv.id))}</a></div>
         </div>`;
+    const delBtn = `<button class="btn btn-danger-soft btn-sm" type="button" onclick="askDeleteInvitation('${inv.id}')">${lang==='ar'?'حذف الدعوة':'Delete'}</button>`;
     const actions = localOnly
       ? `<button class="btn btn-primary btn-sm" type="button" onclick="issueLocalInvitation('${inv.id}')">${lang==='ar'?'إصدار':'Issue'}</button>
-        <button class="btn btn-outline btn-sm" type="button" onclick="editInvitation('${inv.id}')">${lang==='ar'?'تعديل الدعوة':'Edit'}</button>`
+        <button class="btn btn-outline btn-sm" type="button" onclick="editInvitation('${inv.id}')">${lang==='ar'?'تعديل الدعوة':'Edit'}</button>${delBtn}`
       : `<button class="btn btn-outline btn-sm" type="button" onclick="editInvitation('${inv.id}')">${lang==='ar'?'تعديل الدعوة':'Edit'}</button>
         <button class="btn btn-outline btn-sm" type="button" onclick="openInvById('${inv.id}')">${lang==='ar'?'معاينة الضيف':'Preview Guest'}</button>
         <button class="btn btn-outline btn-sm" type="button" onclick="copyGuestLink('${inv.id}')">${lang==='ar'?'نسخ رابط الضيوف':'Copy Guest Link'}</button>
-        <button class="btn btn-outline btn-sm" type="button" onclick="copyStatsLink('${inv.id}')">${lang==='ar'?'نسخ رابط إحصائيات العميل':'Copy Client Stats Link'}</button>`;
+        <button class="btn btn-outline btn-sm" type="button" onclick="copyStatsLink('${inv.id}')">${lang==='ar'?'نسخ رابط إحصائيات العميل':'Copy Client Stats Link'}</button>${delBtn}`;
     return `
     <div class="inv-card-item">
       <div>
@@ -1453,6 +1492,71 @@ function renderDashboard(){
       <div class="inv-row-actions">${actions}</div>
     </div>`;
   }).join('');
+}
+
+// --- Deleting an invitation -------------------------------------------------
+// The confirmation names the invitation, then the row is removed from
+// public.invitations for real (the owner-delete policy allows it, and the
+// guest link stops opening). A copy that only lives in this browser is removed
+// from here.
+let pendingDeleteId = null;
+
+function askDeleteInvitation(id){
+  const inv = invitations.find(i => i.id === id);
+  if (!inv) return;
+  pendingDeleteId = id;
+  const nameEl = $('confirmName');
+  if (nameEl){
+    const who = inv.name1 ? `${inv.name1}${inv.name2 ? ' & ' + inv.name2 : ''}` : '';
+    const tplObj = TEMPLATES.find(t => t.id === inv.tplId);
+    const tplName = tplObj ? (lang === 'ar' ? tplObj.nameAr : tplObj.nameEn) : (inv.tplId || '');
+    nameEl.textContent = who ? `${who} — ${tplName}` : tplName;
+  }
+  const ov = $('confirmOverlay');
+  if (!ov) return;
+  ov.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  const ok = $('confirmOk');
+  if (ok) ok.focus();
+}
+
+function closeConfirm(){
+  pendingDeleteId = null;
+  const ov = $('confirmOverlay');
+  if (ov) ov.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+async function confirmDeleteInvitation(){
+  const id = pendingDeleteId;
+  if (!id) return;
+  const inv = invitations.find(i => i.id === id);
+  const okBtn = $('confirmOk');
+  if (okBtn){ okBtn.disabled = true; okBtn.textContent = lang === 'ar' ? 'بنحذف…' : 'Deleting…'; }
+  try{
+    if (inv && inv.remoteId){
+      const client = await sbClient();
+      if (!client){
+        toast(lang === 'ar' ? 'تعذر الاتصال بالسيرفر، والدعوة لم تُحذف' : 'Could not reach the server — nothing was deleted');
+        return;
+      }
+      const { error } = await client.from('invitations').delete().eq('id', inv.remoteId);
+      if (error){
+        toast(lang === 'ar' ? 'تعذر حذف الدعوة: ' + error.message : 'Could not delete: ' + error.message);
+        return;
+      }
+    }
+    invitations = invitations.filter(i => i.id !== id);
+    if (editingInvId === id) cancelEditInvitation(true);
+    saveState();
+    closeConfirm();
+    renderDashboard();
+    toast(lang === 'ar' ? 'تم حذف الدعوة نهائيًا' : 'Invitation deleted');
+  }catch(e){
+    toast(lang === 'ar' ? 'تعذر حذف الدعوة، جرّب تاني' : 'Could not delete the invitation, try again');
+  }finally{
+    if (okBtn){ okBtn.disabled = false; okBtn.textContent = lang === 'ar' ? 'حذف' : 'Delete'; }
+  }
 }
 
 // The dashboard list is the database's list, not this browser's. Anything that
