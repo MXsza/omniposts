@@ -2313,6 +2313,9 @@ async function loadDesigners(){
   }));
 }
 
+let subFilter = 'all';
+function setSubFilter(f){ subFilter = f; renderAdmin(); }
+
 async function renderAdmin(){
   if (!isOwner()) return;
   await loadDesigners();
@@ -2329,9 +2332,9 @@ async function renderAdmin(){
     ? serverRows.filter(r => r.owner_id === uid).length
     : invitations.filter(i => i.ownerId === uid).length;
   const designers = users.filter(u => !u.is_owner && u.id !== currentUser.id);
-  const activeCount = designers.filter(u => u.active).length;
-  const subscribedCount = designers.filter(u => u.active && (u.plan || (u.credits || 0) > 0)).length;
-  const inactiveCount = designers.length - activeCount;
+  const withPlan = designers.filter(u => !!u.plan);
+  const withoutPlan = designers.length - withPlan.length;
+  const totalCredits = designers.reduce((sum, u) => sum + (u.credits || 0), 0);
 
   const starterCount = designers.filter(u => u.plan === 'starter').length;
   const proCount = designers.filter(u => u.plan === 'pro').length;
@@ -2342,9 +2345,9 @@ async function renderAdmin(){
   if (kpisEl){
     kpisEl.innerHTML = `
       <div class="kpi"><span>${lang==='ar'?'إجمالي المسجلين':'Total Registered'}</span><strong>${designers.length}</strong></div>
-      <div class="kpi"><span>${lang==='ar'?'المشتركون المفعلون':'Subscribed / Active'}</span><strong style="color:var(--teal)">${subscribedCount}</strong></div>
-      <div class="kpi"><span>${lang==='ar'?'بانتظار التفعيل / معطّل':'Pending / Inactive'}</span><strong style="color:var(--amber)">${inactiveCount}</strong></div>
-      <div class="kpi"><span>${lang==='ar'?'إجمالي الدعوات الصادرة':'Total Issued Invites'}</span><strong>${issuedTotal}</strong></div>`;
+      <div class="kpi"><span>${lang==='ar'?'عليهم باقة':'On a Plan'}</span><strong style="color:var(--teal)">${withPlan.length}</strong></div>
+      <div class="kpi"><span>${lang==='ar'?'بدون باقة':'No Plan'}</span><strong style="color:var(--amber)">${withoutPlan}</strong></div>
+      <div class="kpi"><span>${lang==='ar'?'كروت متبقية عند الجميع':'Credits Left (All)'}</span><strong>${totalCredits}</strong> <span class="small muted">/ ${issuedTotal} ${lang==='ar'?'صادرة':'issued'}</span></div>`;
   }
 
   const pbEl = $('adminPlanBreakdown');
@@ -2357,42 +2360,66 @@ async function renderAdmin(){
   }
 
   const q = ($('adminSearch') ? $('adminSearch').value : '').trim().toLowerCase();
-  const filtered = q ? designers.filter(u => (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)) : designers;
+  const bySearch = q ? designers.filter(u => (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)) : designers;
+  const filtered = bySearch.filter(u => subFilter === 'all' ? true : (subFilter === 'subscribed' ? !!u.plan : !u.plan));
 
-  const tbody = $('adminTableBody');
-  if (!filtered.length){
-    tbody.innerHTML = `<tr><td colspan="5" class="muted center">${lang==='ar'?'لا يوجد مصممون مطابقون حالياً':'No matching designers'}</td></tr>`;
-  } else {
-    tbody.innerHTML = filtered.map(u => {
-      const issued = issuedBy(u.id);
-      const planBadge = `<span class="plan-badge ${esc(u.plan || 'none')}">${esc(getPlanLabel(u))}</span>`;
-      return `
-      <tr>
-        <td><strong>${esc(u.name)}</strong></td>
-        <td style="direction:ltr;text-align:start">${esc(u.email)}</td>
-        <td>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <span class="status-pill ${u.active?'ok':'wait'}">${u.active?(lang==='ar'?'مفعّل':'Active'):(lang==='ar'?'غير مفعّل':'Inactive')}</span>
-            ${planBadge}
+  if ($('subCountAll')) $('subCountAll').textContent = designers.length;
+  if ($('subCountSub')) $('subCountSub').textContent = withPlan.length;
+  if ($('subCountNone')) $('subCountNone').textContent = withoutPlan;
+  document.querySelectorAll('#adminSubFilters .chip-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-subfilter') === subFilter);
+  });
+
+  const list = $('adminSubsList');
+  if (list){
+    if (!filtered.length){
+      list.innerHTML = `<div class="subs-empty">${q
+        ? (lang==='ar'?'مفيش مصمم بالاسم أو البريد ده':'No designer matches that name or email')
+        : (lang==='ar'?'لسه مفيش مصممين مسجلين':'No designers registered yet')}</div>`;
+    } else {
+      list.innerHTML = filtered.map(u => {
+        const issued = issuedBy(u.id);
+        const initial = (u.name || u.email || '?').trim().charAt(0).toUpperCase();
+        return `
+        <article class="sub-card" data-uid="${esc(u.id)}">
+          <div class="sub-head">
+            <div class="sub-who">
+              <span class="sub-avatar">${esc(initial)}</span>
+              <div class="sub-who-txt">
+                <strong class="sub-name">${esc(u.name)}</strong>
+                <span class="sub-mail" dir="ltr">${esc(u.email)}</span>
+              </div>
+            </div>
+            <div class="sub-tags">
+              <span class="plan-badge ${esc(u.plan || 'none')}">${esc(getPlanLabel(u))}</span>
+              <span class="sub-issued">${issued} ${lang==='ar'?'دعوة صادرة':'issued'}</span>
+            </div>
           </div>
-        </td>
-        <td><strong>${u.credits || 0}</strong> <span class="small muted">/ ${issued} ${lang==='ar'?'صادر':'issued'}</span></td>
-        <td>
-          <div class="admin-credit-ctrl" style="margin-bottom:6px">
-            <button class="btn btn-sm btn-outline" type="button" onclick="adminActivatePlan('${u.id}','starter',25)">Starter +25</button>
-            <button class="btn btn-sm btn-outline" type="button" onclick="adminActivatePlan('${u.id}','pro',60)">Pro +60</button>
-            <button class="btn btn-sm btn-primary" type="button" onclick="adminActivatePlan('${u.id}','vip',100)">VIP +100</button>
+
+          <div class="sub-line">
+            <span class="sub-lbl">${lang==='ar'?'الكروت':'Credits'}</span>
+            <div class="cred-stepper">
+              <button class="step-btn" type="button" title="${lang==='ar'?'ناقص كارت':'minus one'}" onclick="adminStepCredits('${u.id}',-1)">−</button>
+              <strong class="cred-val" id="subCred_${esc(u.id)}">${u.credits || 0}</strong>
+              <button class="step-btn" type="button" title="${lang==='ar'?'زيد كارت':'plus one'}" onclick="adminStepCredits('${u.id}',1)">+</button>
+            </div>
+            <input type="number" class="admin-num" id="admNum_${u.id}" placeholder="${lang==='ar'?'عدد':'qty'}" min="1">
+            <button class="btn btn-sm btn-outline" type="button" onclick="adminCustomCredits('${u.id}','add')">${lang==='ar'?'إضافة':'Add'}</button>
+            <button class="btn btn-sm btn-outline" type="button" onclick="adminCustomCredits('${u.id}','sub')">${lang==='ar'?'خصم':'Remove'}</button>
+            <button class="btn btn-sm btn-outline" type="button" onclick="adminCustomCredits('${u.id}','set')">${lang==='ar'?'تعيين':'Set'}</button>
+            <button class="btn btn-sm btn-ghost" type="button" onclick="adminZeroCredits('${u.id}')">${lang==='ar'?'تصفير':'Zero'}</button>
           </div>
-          <div class="admin-credit-ctrl">
-            <input type="number" class="admin-num" id="admNum_${u.id}" placeholder="العدد" min="0">
-            <button class="btn btn-sm btn-outline" type="button" onclick="adminCustomCredits('${u.id}','add')">${lang==='ar'?'+ إضافة':'+ Add'}</button>
-            <button class="btn btn-sm btn-outline" type="button" onclick="adminCustomCredits('${u.id}','set')">${lang==='ar'?'= تعيين':'= Set'}</button>
-            <button class="btn btn-sm btn-danger-soft" type="button" onclick="adminZeroCredits('${u.id}')">${lang==='ar'?'تصفير':'Zero'}</button>
-            <button class="btn btn-sm ${u.active?'btn-danger-soft':'btn-outline'}" type="button" onclick="adminToggleActive('${u.id}')">${u.active?(lang==='ar'?'إلغاء التفعيل':'Deactivate'):(lang==='ar'?'تفعيل':'Activate')}</button>
+
+          <div class="sub-line sub-line-plans">
+            <span class="sub-lbl">${lang==='ar'?'تفعيل باقة':'Activate plan'}</span>
+            <button class="plan-btn starter" type="button" onclick="adminActivatePlan('${u.id}','starter',25)">Starter <b>+25</b></button>
+            <button class="plan-btn pro" type="button" onclick="adminActivatePlan('${u.id}','pro',60)">Pro <b>+60</b></button>
+            <button class="plan-btn vip" type="button" onclick="adminActivatePlan('${u.id}','vip',100)">Agency VIP <b>+100</b></button>
+            <button class="plan-btn none" type="button" onclick="adminClearPlan('${u.id}')">${lang==='ar'?'إزالة الباقة':'Remove plan'}</button>
           </div>
-        </td>
-      </tr>`;
-    }).join('');
+        </article>`;
+      }).join('');
+    }
   }
 
   // Egyptian payment numbers (Vodafone Cash + WhatsApp) from platform_settings
@@ -2433,43 +2460,67 @@ async function adminUpdateDesigner(uid, patch){
 }
 
 async function adminActivatePlan(uid, planKey, amount){
+  // Activating a plan also grants its credits and makes the account usable:
+  // the owner collects by hand, so the plan itself is the activation.
   const res = await adminUpdateDesigner(uid, { p_credits: amount, p_credits_mode: 'add', p_plan: planKey, p_active: true });
   if (!res) return;
   await renderAdmin();
-  toast(lang==='ar'?`تم تفعيل ${res.email || ''} على باقة ${String(planKey).toUpperCase()} وإضافة ${amount} بطاقة`:`Activated ${res.email || ''} on ${planKey}`);
+  toast(lang==='ar'?`تم تفعيل باقة ${PLAN_TITLE(planKey)} لـ${res.email || ''} وإضافة ${amount} كارت`:`Activated ${PLAN_TITLE(planKey)} for ${res.email || ''} and added ${amount} credits`);
+}
+
+function PLAN_TITLE(key){
+  if (key === 'starter') return 'Starter';
+  if (key === 'pro') return 'Pro';
+  if (key === 'vip') return 'Agency VIP';
+  return lang==='ar'?'مخصصة':'Custom';
+}
+
+async function adminClearPlan(uid){
+  const u = users.find(x => x.id === uid);
+  if (!u || !u.plan) return;
+  const res = await adminUpdateDesigner(uid, { p_plan: '' });
+  if (!res) return;
+  await renderAdmin();
+  toast(lang==='ar'?'تم إزالة الباقة (الكروت زي ما هي)':'Plan removed (credits kept)');
+}
+
+// One tap up or down on the credits counter. Nothing else changes: the plan
+// and the issued invitations stay as they are.
+async function adminStepCredits(uid, delta){
+  const res = await adminUpdateDesigner(uid, { p_credits: delta, p_credits_mode: 'add', p_active: true });
+  if (!res) return;
+  const u = users.find(x => x.id === uid);
+  if (u) u.credits = res.credits;
+  await renderAdmin();
+  toast(lang==='ar'?(delta > 0?`تمت إضافة كارت — الرصيد ${res.credits}`:`تم خصم كارت — الرصيد ${res.credits}`):(delta > 0?'Credit added':'Credit removed'));
 }
 
 function adminAddCredits(uid, amount){
-  return adminActivatePlan(uid, 'custom', amount);
+  return adminStepCredits(uid, amount);
 }
 
 async function adminCustomCredits(uid, mode){
   const inp = $('admNum_' + uid);
   if (!inp) return;
   const val = parseInt(inp.value, 10);
-  if (isNaN(val) || val < 0){ toast(lang==='ar'?'أدخل رقماً صحيحاً':'Enter a valid number'); return; }
-  const res = await adminUpdateDesigner(uid, mode === 'set'
-    ? { p_credits: val, p_credits_mode: 'set', p_plan: 'custom', p_active: true }
-    : { p_credits: val, p_credits_mode: 'add', p_plan: 'custom', p_active: true });
+  if (isNaN(val) || val <= 0){ toast(lang==='ar'?'اكتب عدد كروت أكبر من صفر':'Enter a number above zero'); return; }
+  const patch = mode === 'set'
+    ? { p_credits: val, p_credits_mode: 'set', p_active: true }
+    : { p_credits: (mode === 'sub' ? -val : val), p_credits_mode: 'add', p_active: true };
+  const res = await adminUpdateDesigner(uid, patch);
   if (!res) return;
+  inp.value = '';
   await renderAdmin();
-  toast(lang==='ar'?(mode==='set'?`تم تعيين الرصيد إلى ${val} بطاقة`:`تم إضافة ${val} بطاقة`):'Credits updated');
+  toast(lang==='ar'
+    ? (mode === 'set' ? `تم تعيين الرصيد إلى ${res.credits} كارت` : (mode === 'sub' ? `تم خصم ${val} — الرصيد ${res.credits}` : `تمت إضافة ${val} — الرصيد ${res.credits}`))
+    : 'Credits updated');
 }
 
 async function adminZeroCredits(uid){
   const res = await adminUpdateDesigner(uid, { p_credits: 0, p_credits_mode: 'set' });
   if (!res) return;
   await renderAdmin();
-  toast(lang==='ar'?'تم تصفير البطاقات (تظل روابطه السابقة متاحة له)':'Credits zeroed');
-}
-
-async function adminToggleActive(uid){
-  const u = users.find(x => x.id === uid);
-  if (!u) return;
-  const res = await adminUpdateDesigner(uid, { p_active: !u.active });
-  if (!res) return;
-  await renderAdmin();
-  toast(lang==='ar'?(res.active?'تم تفعيل الحساب':'تم إلغاء تفعيل الحساب'):'Status updated');
+  toast(lang==='ar'?'تم تصفير الكروت (روابطه السابقة تفضل شغالة)':'Credits zeroed');
 }
 
 // Egyptian payment settings: the Vodafone Cash number and the WhatsApp number

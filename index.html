@@ -134,7 +134,7 @@
 <link rel="apple-touch-icon" href="assets/img/nx-logo.svg">
 <link rel="stylesheet" href="assets/css/nx-hero.css?v=6">
 <link rel="stylesheet" href="assets/css/nx-landing.css">
-<link rel="stylesheet" href="assets/css/style.css?v=5">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 <link rel="stylesheet" href="assets/css/nx-theme.css?v=8">
 </head>
 <body>
@@ -919,24 +919,18 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
         <div class="admin-section-head">
           <div>
             <h3 data-ar="حسابات المصممين والاشتراكات" data-en="Designer Accounts &amp; Subscriptions">حسابات المصممين والاشتراكات</h3>
-            <p class="small muted" data-ar="فعّل أي حساب على أي باقة أو عدد بطاقات مخصص، أو عدّل/ألغِ الرصيد والتفعيل بنقرة واحدة" data-en="Activate any account on any plan or custom credit count, or revoke credits/activation in one click">فعّل أي حساب على أي باقة أو عدد بطاقات مخصص، أو عدّل/ألغِ الرصيد والتفعيل بنقرة واحدة</p>
+            <p class="small muted" data-ar="كل تعديل هنا بيتحفظ على حساب العميل في قاعدة البيانات فورًا: فعّل الباقة اللي اشترك فيها، وزوّد أو قلّل الكروت." data-en="Every change here is saved to the client's account in the database immediately: activate the plan they paid for, and add or remove credits.">كل تعديل هنا بيتحفظ على حساب العميل في قاعدة البيانات فورًا: فعّل الباقة اللي اشترك فيها، وزوّد أو قلّل الكروت.</p>
           </div>
-          <input id="adminSearch" oninput="renderAdmin()" placeholder="بحث باسم الاستوديو أو البريد..." style="border:1.5px solid var(--line-2);border-radius:12px;padding:8px 14px;min-width:240px">
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th data-ar="الاستوديو" data-en="Studio">الاستوديو</th>
-                <th data-ar="البريد" data-en="Email">البريد</th>
-                <th data-ar="الحالة والخطة" data-en="Status &amp; Plan">الحالة والخطة</th>
-                <th data-ar="الرصيد / الصادر" data-en="Credits / Issued">الرصيد / الصادر</th>
-                <th data-ar="تفعيل باقة أو تعديل الرصيد" data-en="Activate Plan / Edit Credits">تفعيل باقة أو تعديل الرصيد</th>
-              </tr>
-            </thead>
-            <tbody id="adminTableBody"></tbody>
-          </table>
+        <div class="subs-toolbar">
+          <input id="adminSearch" oninput="renderAdmin()" placeholder="ابحث بالاسم أو البريد...">
+          <div class="subs-filters" id="adminSubFilters">
+            <button class="chip-btn active" type="button" data-subfilter="all" onclick="setSubFilter('all')"><span data-ar="الكل" data-en="All">الكل</span> <b id="subCountAll">0</b></button>
+            <button class="chip-btn" type="button" data-subfilter="subscribed" onclick="setSubFilter('subscribed')"><span data-ar="مشتركين" data-en="Subscribed">مشتركين</span> <b id="subCountSub">0</b></button>
+            <button class="chip-btn" type="button" data-subfilter="none" onclick="setSubFilter('none')"><span data-ar="بدون باقة" data-en="No plan">بدون باقة</span> <b id="subCountNone">0</b></button>
+          </div>
         </div>
+        <div class="subs-list" id="adminSubsList"></div>
       </div>
 
       <div class="admin-section">
@@ -1029,7 +1023,7 @@ if (document.documentElement.className.indexOf('omni-plink') > -1 && window.__om
 <script src="assets/js/supabase-client.js"></script>
 <script src="assets/js/templates.js"></script>
 <script src="assets/js/audio-trim.js?v=2"></script>
-<script src="assets/js/app.js?v=10"></script>
+<script src="assets/js/app.js?v=11"></script>
 <script src="assets/js/nx-meta.js?v=6"></script>
 <script src="assets/js/nx-hero.js"></script>
 <script src="assets/js/nx-landing.js"></script>
