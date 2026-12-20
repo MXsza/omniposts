@@ -1426,9 +1426,18 @@ const TEMPLATES = [
         "id": "songUrl",
         "groupAr": "بيانات أساسية",
         "groupEn": "Core Info",
+        "type": "url",
+        "labelAr": "رابط الأغنية المباشر (MP3/M4A)",
+        "labelEn": "Direct Song URL",
+        "def": ""
+      },
+      {
+        "id": "songFile",
+        "groupAr": "بيانات أساسية",
+        "groupEn": "Core Info",
         "type": "audio",
-        "labelAr": "الأغنية (رابط مباشر أو رفع)",
-        "labelEn": "Song",
+        "labelAr": "أو رفع ملف صوتي",
+        "labelEn": "Upload Audio",
         "def": ""
       },
       {

@@ -40,6 +40,7 @@ let invitations = [];
 let activeCat = 'all';
 let tplSearch = '';
 let tplUsage = null; // template id -> number of invitations made with it
+let lastIssuedId = null; // the invitation just issued, highlighted on the issued page
 let tplSort = 'popular';
 let draftSongData = '';
 let draftSongFile = null;      // the picked file, kept so the designer can re-trim
@@ -1424,9 +1425,18 @@ async function issueInvitation(e){
   draftSongFile = null;
   draftSongMeta = null;
   if (!currentUser.unlimited && typeof issued.credits === 'number' && isFinite(issued.credits)) currentUser.credits = issued.credits;
+  lastIssuedId = inv.remoteId || inv.id;
   saveState();
+  // The designer is done with the form: fold it away and take them straight
+  // to the links of the invitation they just issued.
+  const builder = $('dynamicBuilderForm');
+  if (builder) builder.classList.add('hidden');
+  const slot = $('dynamicFieldsSlot');
+  if (slot) slot.innerHTML = '';
+  activeBuilderTpl = null;
   renderDashboard();
-  toast(lang==='ar'?'تم إصدار الدعوة والرابطين بنجاح':'Invitation & links issued');
+  navigate('issued');
+  toast(lang==='ar'?'تم إصدار الدعوة — الروابط جاهزة في الدعوات الصادرة':'Invitation issued — its links are on the issued page');
 }
 
 function getPlanLabel(u){
@@ -1526,7 +1536,12 @@ function renderIssuedPage(){
   }
   // Published invitations first: they are the ones with working links. A row
   // that only lives in this browser is shown as such, with its own issue button.
-  const ordered = mine.slice().sort((a, b) => (b.remoteId ? 1 : 0) - (a.remoteId ? 1 : 0));
+  const isJustIssued = (inv) => !!lastIssuedId && (inv.id === lastIssuedId || inv.remoteId === lastIssuedId);
+  const ordered = mine.slice().sort((a, b) => {
+    const an = isJustIssued(a) ? 0 : 1, bn = isJustIssued(b) ? 0 : 1;
+    if (an !== bn) return an - bn;
+    return (b.remoteId ? 1 : 0) - (a.remoteId ? 1 : 0);
+  });
   list.innerHTML = ordered.map(inv => {
     const tplObj = TEMPLATES.find(t => t.id === inv.tplId);
     const tplName = tplObj ? (lang==='ar'?tplObj.nameAr:tplObj.nameEn) : (inv.tplId || '');
@@ -1549,10 +1564,14 @@ function renderIssuedPage(){
         <button class="btn btn-outline btn-sm" type="button" onclick="openInvById('${inv.id}')">${lang==='ar'?'معاينة الضيف':'Preview Guest'}</button>
         <button class="btn btn-outline btn-sm" type="button" onclick="copyGuestLink('${inv.id}')">${lang==='ar'?'نسخ رابط الضيوف':'Copy Guest Link'}</button>
         <button class="btn btn-outline btn-sm" type="button" onclick="copyStatsLink('${inv.id}')">${lang==='ar'?'نسخ رابط إحصائيات العميل':'Copy Client Stats Link'}</button>${delBtn}`;
+    const justNow = isJustIssued(inv);
+    const newBadge = justNow
+      ? `<span class="status-pill" style="margin-inline-start:8px;background:#C49B55;color:#2B2118;font-weight:700">${lang==='ar'?'جديد':'New'}</span>`
+      : '';
     return `
-    <div class="inv-card-item">
+    <div class="inv-card-item"${justNow ? ' style="outline:2px solid #C49B55;outline-offset:2px"' : ''}>
       <div>
-        <strong style="font-size:16px">${title}</strong>${badge}
+        <strong style="font-size:16px">${title}</strong>${newBadge}${badge}
         <div class="small muted">${esc(tplName)} · ${esc(inv.venue || (lang==='ar'?'بدون قاعة محددة':'No venue'))} · ${rsvpCount} ${lang==='ar'?'رد':'replies'}</div>
         ${links}
       </div>
@@ -1785,9 +1804,18 @@ async function issueLocalInvitation(id){
   inv.slug = issued.slug || '';
   inv.publishedAt = new Date().toISOString();
   if (!currentUser.unlimited && typeof issued.credits === 'number' && isFinite(issued.credits)) currentUser.credits = issued.credits;
+  lastIssuedId = inv.remoteId || inv.id;
   saveState();
+  // The designer is done with the form: fold it away and take them straight
+  // to the links of the invitation they just issued.
+  const builder = $('dynamicBuilderForm');
+  if (builder) builder.classList.add('hidden');
+  const slot = $('dynamicFieldsSlot');
+  if (slot) slot.innerHTML = '';
+  activeBuilderTpl = null;
   renderDashboard();
-  toast(lang==='ar'?'تم إصدار الدعوة والرابطين بنجاح':'Invitation & links issued');
+  navigate('issued');
+  toast(lang==='ar'?'تم إصدار الدعوة — الروابط جاهزة في الدعوات الصادرة':'Invitation issued — its links are on the issued page');
 }
 
 function openInvById(id){
