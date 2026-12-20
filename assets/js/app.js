@@ -217,7 +217,7 @@ async function restoreSession(){
         return;
       }
       if (evt === 'SIGNED_OUT'){
-        setTimeout(() => { currentUser = null; users = []; renderAuth(); navigate('home'); }, 0);
+        setTimeout(() => { stopDashboardLive(); currentUser = null; users = []; renderAuth(); navigate('home'); }, 0);
       }
     });
   }catch(e){}
@@ -1610,7 +1610,7 @@ async function refreshDashboardInvitations(){
 
   let rows = [];
   try{ rows = await window.OmniSupabase.listMyInvitations(); }catch(e){ rows = []; }
-  if (!Array.isArray(rows) || !rows.length){ renderDashboard(); return; }
+  if (!Array.isArray(rows) || !rows.length){ renderDashboard(); startDashboardLive(); return; }
 
   let changed = false;
   rows.forEach(row => {
@@ -1658,6 +1658,46 @@ async function refreshDashboardInvitations(){
   }
   if (changed) saveState();
   renderDashboard();
+  startDashboardLive();
+}
+
+// --- Live dashboard numbers ------------------------------------------------
+// One realtime channel per signed-in designer: a change to their own profile
+// row or to one of their invitations re-reads the numbers, so the cards move
+// while the page is open. Events are coalesced, and the channel is closed on
+// sign-out so nothing keeps listening for a session that ended.
+let dashLiveChannel = null;
+let dashLiveTimer = null;
+
+function scheduleDashboardLiveRefresh(){
+  clearTimeout(dashLiveTimer);
+  dashLiveTimer = setTimeout(() => { refreshDashboardInvitations(); }, 400);
+}
+
+async function startDashboardLive(){
+  if (!currentUser || dashLiveChannel) return;
+  const client = await sbClient();
+  if (!client || typeof client.channel !== 'function') return;
+  const uid = currentUser.id;
+  try{
+    dashLiveChannel = client
+      .channel('dash-live-' + uid)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'invitations', filter: 'owner_id=eq.' + uid }, scheduleDashboardLiveRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: 'id=eq.' + uid }, scheduleDashboardLiveRefresh)
+      .subscribe((status) => { window.__dashLiveStatus = status; });
+  }catch(e){
+    dashLiveChannel = null;
+  }
+}
+
+function stopDashboardLive(){
+  clearTimeout(dashLiveTimer);
+  dashLiveTimer = null;
+  const ch = dashLiveChannel;
+  dashLiveChannel = null;
+  window.__dashLiveStatus = 'closed';
+  if (!ch) return;
+  try{ ch.unsubscribe(); }catch(e){}
 }
 
 // Issue an invitation that until now existed only in this browser.
