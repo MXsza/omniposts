@@ -1608,9 +1608,20 @@ async function refreshDashboardInvitations(){
     }
   }catch(e){}
 
-  let rows = [];
-  try{ rows = await window.OmniSupabase.listMyInvitations(); }catch(e){ rows = []; }
-  if (!Array.isArray(rows) || !rows.length){ renderDashboard(); startDashboardLive(); return; }
+  let rows = null;
+  try{ rows = await window.OmniSupabase.listMyInvitations(); }catch(e){ rows = null; }
+  // A failed read keeps whatever this browser already shows; an empty answer is
+  // the database saying there are no invitations, so the last published copy
+  // has to go too (otherwise deleting the final invitation leaves a ghost row).
+  if (!Array.isArray(rows)){ renderDashboard(); startDashboardLive(); return; }
+  if (!rows.length){
+    const before = invitations.length;
+    invitations = invitations.filter(i => !i.remoteId);
+    if (invitations.length !== before) saveState();
+    renderDashboard();
+    startDashboardLive();
+    return;
+  }
 
   let changed = false;
   rows.forEach(row => {
