@@ -738,3 +738,11 @@ html.omni-stats-clean #omniBoot .ob-actions a{display:none}
   .sub-line .admin-num{width:64px}
   .plan-btn{flex:1 1 auto;text-align:center}
 }
+
+/* Admin numbers: six cards that fit any width, with a refresh control above */
+.admin-stats-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.admin-stats-head .small{max-width:640px;line-height:1.6}
+.admin-kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.admin-kpis .kpi{display:flex;flex-direction:column;gap:2px}
+.admin-kpis .kpi strong{line-height:1.15}
+#adminRefreshBtn.is-busy{opacity:.6;cursor:progress}

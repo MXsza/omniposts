@@ -2313,19 +2313,66 @@ async function loadDesigners(){
   }));
 }
 
-let subFilter = 'all';
-function setSubFilter(f){ subFilter = f; renderAdmin(); }
+// Numbers for the admin cards. They come from public.admin_payment_stats(),
+// an owner-only database function, so the page shows what the database holds
+// rather than what this browser remembers.
+async function loadAdminStats(){
+  const client = await sbClient();
+  if (!client || !isOwner()) return null;
+  try{
+    const { data, error } = await client.rpc('admin_payment_stats');
+    if (error) return null;
+    return data;
+  }catch(e){ return null; }
+}
 
+// The refresh button: ask the database again for every number on this page.
+async function refreshAdminData(){
+  const btn = $('adminRefreshBtn');
+  if (btn){ btn.disabled = true; btn.classList.add('is-busy'); }
+  try{
+    await renderAdmin();
+    toast(lang==='ar'?'تم تحديث الأرقام من قاعدة البيانات':'Numbers refreshed from the database');
+  } finally {
+    if (btn){ btn.disabled = false; btn.classList.remove('is-busy'); }
+  }
+}
+
+let subFilter = 'all';
+function setSubFilter(f){ subFilter = f; renderAdminView(); }
+
+let adminServerRows = [];
+let adminStatsCache = null;
+let adminSearchTimer = null;
+
+// Fetching phase: everything this page shows comes from the database.
 async function renderAdmin(){
   if (!isOwner()) return;
   await loadDesigners();
-  // Real invitation counts come from the database, not from this browser.
-  let serverRows = [];
+  adminStatsCache = await loadAdminStats();
   try{
-    if (window.OmniSupabase && typeof window.OmniSupabase.listAllInvitations === 'function'){
-      serverRows = await window.OmniSupabase.listAllInvitations();
-    }
-  }catch(e){ serverRows = []; }
+    adminServerRows = (window.OmniSupabase && typeof window.OmniSupabase.listAllInvitations === 'function')
+      ? await window.OmniSupabase.listAllInvitations()
+      : [];
+  }catch(e){ adminServerRows = []; }
+  // These two load their own values and fill their own blocks.
+  loadPaymentSettings();
+  loadTemplatePreviewUrls();
+  renderAdminView();
+}
+
+// Typing in the search box re-renders from the data already loaded instead of
+// asking the database again on every keystroke.
+function onAdminSearch(){
+  clearTimeout(adminSearchTimer);
+  adminSearchTimer = setTimeout(renderAdminView, 160);
+}
+
+// Rendering phase: no network, only what the last fetch returned.
+function renderAdminView(){
+  if (!isOwner()) return;
+  const stats = adminStatsCache;
+  const serverRows = adminServerRows;
   const hasServerCount = Array.isArray(serverRows) && serverRows.length > 0;
   const issuedTotal = hasServerCount ? serverRows.length : invitations.length;
   const issuedBy = uid => hasServerCount
@@ -2341,22 +2388,33 @@ async function renderAdmin(){
   const vipCount = designers.filter(u => u.plan === 'vip').length;
   const customCount = designers.filter(u => u.plan === 'custom').length;
 
+  const money = n => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   const kpisEl = $('adminKpis');
   if (kpisEl){
+    const total = stats ? stats.users_total : designers.length;
+    const whopCount = stats ? stats.whop_count : 0;
+    const whopUsd = stats ? stats.whop_usd : 0;
+    const manCount = stats ? stats.manual_count : 0;
+    const manEgp = stats ? stats.manual_egp : 0;
     kpisEl.innerHTML = `
-      <div class="kpi"><span>${lang==='ar'?'إجمالي المسجلين':'Total Registered'}</span><strong>${designers.length}</strong></div>
-      <div class="kpi"><span>${lang==='ar'?'عليهم باقة':'On a Plan'}</span><strong style="color:var(--teal)">${withPlan.length}</strong></div>
-      <div class="kpi"><span>${lang==='ar'?'بدون باقة':'No Plan'}</span><strong style="color:var(--amber)">${withoutPlan}</strong></div>
-      <div class="kpi"><span>${lang==='ar'?'كروت متبقية عند الجميع':'Credits Left (All)'}</span><strong>${totalCredits}</strong> <span class="small muted">/ ${issuedTotal} ${lang==='ar'?'صادرة':'issued'}</span></div>`;
+      <div class="kpi"><span>${lang==='ar'?'عدد المستخدمين':'Users'}</span><strong>${total}</strong></div>
+      <div class="kpi"><span>${lang==='ar'?'اشتراكات الدفع المصري (تفعيل يدوي)':'Egyptian manual activations'}</span><strong style="color:var(--teal)">${manCount}</strong><span class="small muted">${lang==='ar'?`إجمالي ${money(manEgp)} جنيه`:`${money(manEgp)} EGP total`}</span></div>
+      <div class="kpi"><span>${lang==='ar'?'فلوس Whop':'Whop revenue'}</span><strong style="color:var(--wine,#6E1B33)">$${money(whopUsd)}</strong><span class="small muted">${whopCount ? (lang==='ar'?`${whopCount} دفعة`:`${whopCount} payments`) : (lang==='ar'?'مفيش دفعات مسجّلة':'No payments recorded')}</span></div>
+      <div class="kpi"><span>${lang==='ar'?'إجمالي الدعوات الصادرة':'Total Issued Invites'}</span><strong>${issuedTotal}</strong></div>
+      <div class="kpi"><span>${lang==='ar'?'عليهم باقة':'On a Plan'}</span><strong>${withPlan.length}</strong></div>
+      <div class="kpi"><span>${lang==='ar'?'بدون باقة':'No Plan'}</span><strong style="color:var(--amber)">${withoutPlan}</strong></div>`;
   }
 
   const pbEl = $('adminPlanBreakdown');
   if (pbEl){
+    const pl = (stats && stats.plans) || {};
     pbEl.innerHTML = `
-      <div class="plan-stat-chip"><span>Starter (25)</span><strong>${starterCount}</strong></div>
-      <div class="plan-stat-chip"><span>Pro (60)</span><strong>${proCount}</strong></div>
-      <div class="plan-stat-chip"><span>Agency VIP (100)</span><strong>${vipCount}</strong></div>
-      <div class="plan-stat-chip"><span>${lang==='ar'?'باقة مخصصة':'Custom'}</span><strong>${customCount}</strong></div>`;
+      <div class="plan-stat-chip"><span>Starter (25)</span><strong>${pl.starter != null ? pl.starter : starterCount}</strong></div>
+      <div class="plan-stat-chip"><span>Pro (60)</span><strong>${pl.pro != null ? pl.pro : proCount}</strong></div>
+      <div class="plan-stat-chip"><span>Agency VIP (100)</span><strong>${pl.vip != null ? pl.vip : vipCount}</strong></div>
+      <div class="plan-stat-chip"><span>${lang==='ar'?'باقة مخصصة':'Custom'}</span><strong>${pl.custom != null ? pl.custom : customCount}</strong></div>
+      <div class="plan-stat-chip"><span>${lang==='ar'?'بدون باقة':'No Plan'}</span><strong>${pl.none != null ? pl.none : withoutPlan}</strong></div>
+      <div class="plan-stat-chip"><span>${lang==='ar'?'كروت متبقية عند الجميع':'Credits Left (All)'}</span><strong>${stats ? stats.credits_left : totalCredits}</strong></div>`;
   }
 
   const q = ($('adminSearch') ? $('adminSearch').value : '').trim().toLowerCase();
@@ -2422,11 +2480,6 @@ async function renderAdmin(){
     }
   }
 
-  // Egyptian payment numbers (Vodafone Cash + WhatsApp) from platform_settings
-  loadPaymentSettings();
-
-  // Render per-template preview URL inputs (server values load on first render)
-  loadTemplatePreviewUrls();
   const grid = $('adminTplUrlsGrid');
   if (grid){
     grid.innerHTML = TEMPLATES.map((t, idx) => {
