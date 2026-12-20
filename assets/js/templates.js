@@ -3,6 +3,7 @@
 const TEMPLATES = [
   {
     "id": "qasr_crystal",
+    "addedAt": "2026-12-18",
     "category": "wedding",
     "nameAr": "قصر الكريستال والورود",
     "nameEn": "Crystal & Roses Palace",
@@ -285,6 +286,7 @@ const TEMPLATES = [
   },
   {
     "id": "layla_zomorod",
+    "addedAt": "2026-12-18",
     "category": "wedding",
     "nameAr": "ليلة الزمرد الملكي",
     "nameEn": "Royal Emerald Arch",
@@ -556,6 +558,7 @@ const TEMPLATES = [
   },
   {
     "id": "harir_kuhli",
+    "addedAt": "2026-12-18",
     "category": "wedding",
     "nameAr": "حرير الكحلي والورود",
     "nameEn": "Royal Navy Silk & Roses",
@@ -855,6 +858,7 @@ const TEMPLATES = [
   },
   {
     "id": "qasr_al_tawous",
+    "addedAt": "2026-12-18",
     "category": "wedding",
     "nameAr": "قصر الطاووس",
     "nameEn": "Peacock Palace",
@@ -1154,6 +1158,7 @@ const TEMPLATES = [
   },
   {
     "id": "barq_al_dhahab",
+    "addedAt": "2026-12-19",
     "category": "wedding",
     "nameAr": "بريق الذهب والليل",
     "nameEn": "Golden Night Glow",
@@ -1448,6 +1453,7 @@ const TEMPLATES = [
   },
   {
     "id": "lulu_porcelain",
+    "addedAt": "2026-12-18",
     "category": "wedding",
     "nameAr": "لؤلؤ وبورسلان",
     "nameEn": "Pearl & Porcelain Blue",
@@ -1747,6 +1753,7 @@ const TEMPLATES = [
   },
   {
     "id": "thurya_blush",
+    "addedAt": "2026-12-18",
     "category": "wedding",
     "nameAr": "ثريا الورد واللؤلؤ",
     "nameEn": "Pearl Rose Chandelier",
@@ -2046,6 +2053,7 @@ const TEMPLATES = [
   },
   {
     "id": "harir_burgundy",
+    "addedAt": "2026-12-18",
     "category": "wedding",
     "nameAr": "حرير البرجندي والورود",
     "nameEn": "Burgundy Silk & Roses",

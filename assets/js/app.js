@@ -39,6 +39,7 @@ let currentUser = null;  // {id, name, email, is_owner, active, credits, plan, u
 let invitations = [];
 let activeCat = 'all';
 let tplSearch = '';
+let tplUsage = null; // template id -> number of invitations made with it
 let tplSort = 'popular';
 let draftSongData = '';
 let draftSongFile = null;      // the picked file, kept so the designer can re-trim
@@ -511,6 +512,21 @@ function setTplSort(mode){
   if (bp) bp.classList.toggle('active', mode === 'popular');
   renderCatalog();
 }
+// How many invitations each template has produced, counted in the database.
+// Public aggregate only (template id + count); the loader never blocks the page.
+async function loadTemplateUsage(){
+  try{
+    const client = await sbClient();
+    if (!client || typeof client.rpc !== 'function') return;
+    const { data, error } = await client.rpc('template_usage_counts');
+    if (error || !Array.isArray(data)) return;
+    const map = {};
+    data.forEach(row => { map[row.tpl_id] = Number(row.uses) || 0; });
+    tplUsage = map;
+    if (tplSort === 'popular') renderCatalog();
+  }catch(e){}
+}
+
 function resetTplFilters(){
   activeCat = 'all';
   tplSearch = '';
@@ -542,7 +558,13 @@ function renderCatalog(){
     });
   }
   if (tplSort === 'newest'){
-    list.sort((a, b) => b.i - a.i);
+    // Real upload dates: newest first, the default order breaking ties.
+    list.sort((a, b) => String(b.t.addedAt || '').localeCompare(String(a.t.addedAt || '')) || a.i - b.i);
+  } else if (tplSort === 'popular' && tplUsage){
+    // Most used first. With no invitation made with any template yet, the
+    // default order stays exactly as it is.
+    const used = list.some(x => (tplUsage[x.t.id] || 0) > 0);
+    if (used) list.sort((a, b) => ((tplUsage[b.t.id] || 0) - (tplUsage[a.t.id] || 0)) || a.i - b.i);
   }
 
   const countLine = $('tplCountLine');
@@ -2718,6 +2740,7 @@ async function init(){
   await restoreSession();
   renderIcons();
   applyLang();
+  loadTemplateUsage();
 
   // A password-recovery link lands on the site with auth tokens in the hash.
   // config.js captures the hash before the Supabase client consumes it.
