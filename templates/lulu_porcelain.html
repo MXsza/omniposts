@@ -141,16 +141,14 @@ html, body {
   text-align: center;
 }
 
-/* Calm Fade-Up Scroll Reveal (no blur) */
-.rv {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0);
-  transition:
-    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms),
-    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
-  will-change: opacity, transform;
+/* Instant crisp visibility — no blur, no appear animation (same as بريق الذهب والليل) */
+.rv, .rv.in {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+  will-change: auto;
 }
-.rv.in { opacity: 1; transform: translate3d(0, 0, 0); }
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1; transform: none; transition: none; }
   .petal { display: none; }
