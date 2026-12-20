@@ -486,8 +486,22 @@ function getCatLabel(catId){
   if (!found) return catId;
   return lang === 'ar' ? found.ar : found.en;
 }
+// Arabic text people type differently: أ/إ/آ for ا, ة for ه, ى for ي, plus
+// diacritics and tatweel. Search compares the normalised forms so "ليله"
+// still finds "ليلة" and "لولو" finds "لؤلؤ".
+function normArSearch(s){
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .trim();
+}
 function onTplSearch(val){
-  tplSearch = String(val || '').trim().toLowerCase();
+  tplSearch = normArSearch(val);
   renderCatalog();
 }
 function setTplSort(mode){
@@ -524,7 +538,7 @@ function renderCatalog(){
     list = list.filter(x => {
       const catObj = CATEGORIES.find(c => c.id === x.t.category);
       const hay = [x.t.id, x.t.nameAr, x.t.nameEn, x.code, x.t.category, catObj?catObj.ar:'', catObj?catObj.en:''].join(' ').toLowerCase();
-      return hay.includes(tplSearch);
+      return normArSearch(hay).includes(tplSearch);
     });
   }
   if (tplSort === 'newest'){
