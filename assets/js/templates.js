@@ -451,15 +451,7 @@ const TEMPLATES = [
         "labelEn": "Dress Code",
         "def": "إطلالة رسمية أنيقة بدرجات الزمردي والعاجي والذهبي الدافئ."
       },
-      {
-        "id": "closingMessage",
-        "groupAr": "الحكاية والبرنامج",
-        "groupEn": "Story & Schedule",
-        "type": "text",
-        "labelAr": "الرسالة الختامية",
-        "labelEn": "Closing Blessing",
-        "def": ""
-      },
+      
       {
         "id": "accent",
         "groupAr": "الألوان والصور والصوت",

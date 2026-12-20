@@ -683,6 +683,7 @@ function onSelectBuilderTemplate(tplId){
   const form = $('dynamicBuilderForm');
   const slot = $('dynamicFieldsSlot');
   const tpl = TEMPLATES.find(x => x.id === tplId);
+  const switched = !activeBuilderTpl || activeBuilderTpl.id !== tplId;
   activeBuilderTpl = tpl || null;
   draftMedia = {};
   draftSongFile = null;
@@ -694,6 +695,9 @@ function onSelectBuilderTemplate(tplId){
     wishes: true, rsvp: true
   };
   if (!tpl){ form.classList.add('hidden'); slot.innerHTML = ''; return; }
+  // A different template starts clean: no value typed for the previous
+  // template may carry over into this one's fields.
+  if (switched && slot) slot.innerHTML = '';
   renderBuilderUI();
   form.classList.remove('hidden');
 }
