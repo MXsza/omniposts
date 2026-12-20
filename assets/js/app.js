@@ -1763,7 +1763,12 @@ function applyGuestBackdrop(iframe, tplMeta){
   }
 }
 
-function openInvModal(inv, isPreview){
+// isPublicLink: the visitor arrived on the invitation's own link (/i/<slug>).
+// That page is the guest's whole world, so it carries no close button back to
+// the site; previews from the dashboard and the gallery keep theirs.
+function openInvModal(inv, isPreview, isPublicLink){
+  const invCloseBtn = $('invCloseBtn');
+  if (invCloseBtn) invCloseBtn.classList.toggle('hidden', !!isPublicLink);
   clearInterval(tpl1Timer);
   if (window.NXMeta) NXMeta.invitation(inv);
   const shell = $('invShell');
@@ -2624,7 +2629,7 @@ async function handlePrettyLink(){
     );
     return true;
   }
-  openInvModal(inv, false);
+  openInvModal(inv, false, true);
   omniBootDone();
   return true;
 }
