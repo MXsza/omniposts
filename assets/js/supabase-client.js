@@ -248,10 +248,11 @@
       wish: entry.wish || ''
     };
     if (token) row.client_token = token;
-    const { error } = token
-      ? await sb.from('rsvps').upsert(row, { onConflict: 'invitation_id,client_token', ignoreDuplicates: true })
-      : await sb.from('rsvps').insert(row);
-    return error ? { ok: false, error: error.message } : { ok: true };
+    const { error } = await sb.from('rsvps').insert(row);
+    // 23505 = the database already holds this device's reply for this
+    // invitation: the guest tapped send twice, which is not a failure.
+    if (error && error.code !== '23505') return { ok: false, error: error.message };
+    return { ok: true };
   }
 
   const IMAGE_EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/avif': 'avif' };
