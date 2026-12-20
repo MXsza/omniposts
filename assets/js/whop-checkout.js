@@ -137,16 +137,22 @@
       }
     });
 
-    // The headline count is the pack's own count; the bonus and the total live
-    // in the gift line under it, so this line never repeats the gift number.
-    // Digits stay Western in both languages: the Arabic-Indic forms were hard
-    // to read at this size.
-    document.querySelectorAll('#nx-pricing .nx-plan-per').forEach(function (el, i) {
+    // One pass per card: a pack without a bonus shows a plain count line, a pack
+    // with one shows the gift block (base → total). Digits stay Western in both
+    // languages: the Arabic-Indic forms were hard to tell apart at card size.
+    document.querySelectorAll('#nx-pricing .nx-plan').forEach(function (card, i) {
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
       var base = pack.base || pack.credits;
-      el.innerHTML = '<b>' + base + '</b> <span data-ar="تصميم دعوة" data-en="invitation designs">' +
-        (ar ? 'تصميم دعوة' : 'invitation designs') + '</span>';
+      var unit = ar ? 'تصميم دعوة' : 'invitation designs';
+      var per = card.querySelector('.nx-plan-per');
+      if (per) {
+        per.innerHTML = '<b>' + base + '</b> <span data-ar="تصميم دعوة" data-en="invitation designs">' + unit + '</span>';
+      }
+      var gBase = card.querySelector('.nx-gift-nums .g-base');
+      var gTotal = card.querySelector('.nx-gift-nums .g-total');
+      if (gBase) gBase.textContent = base;
+      if (gTotal) gTotal.textContent = pack.credits;
     });
 
     document.querySelectorAll('#page-pricing .price-num').forEach(function (el, i) {
@@ -168,14 +174,22 @@
       }
     });
 
-    document.querySelectorAll('#page-pricing .per-unit').forEach(function (el, i) {
+    document.querySelectorAll('#page-pricing .price-card').forEach(function (card, i) {
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
       var base = pack.base || pack.credits;
-      var text = ar ? base + ' تصميم دعوة' : base + ' invitation designs';
-      el.setAttribute('data-ar', ar ? text : el.getAttribute('data-ar') || text);
-      el.setAttribute('data-en', ar ? el.getAttribute('data-en') || text : text);
-      el.textContent = text;
+      var unit = ar ? 'تصميم دعوة' : 'invitation designs';
+      var per = card.querySelector('.per-unit');
+      if (per) {
+        var text = base + ' ' + unit;
+        per.setAttribute('data-ar', ar ? text : (per.getAttribute('data-ar') || text));
+        per.setAttribute('data-en', ar ? (per.getAttribute('data-en') || text) : text);
+        per.textContent = text;
+      }
+      var gBase = card.querySelector('.nx-gift-nums .g-base');
+      var gTotal = card.querySelector('.nx-gift-nums .g-total');
+      if (gBase) gBase.textContent = base;
+      if (gTotal) gTotal.textContent = pack.credits;
     });
   }
 

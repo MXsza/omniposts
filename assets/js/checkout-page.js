@@ -21,6 +21,7 @@
     vip: { credits: 130, base: 100, bonus: 30, usd: 55, ar: 'Agency VIP', en: 'Agency VIP' }
   };
 
+  var GIFT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7S10.5 3 8 3a2.5 2.5 0 0 0 0 5h4Z"/><path d="M12 7s1.5-4 4-4a2.5 2.5 0 0 1 0 5h-4Z"/></svg>';
   var ELEMENTS_SRC = 'https://cdn.whop.com/elements/amber/elements.js';
   var LANG_KEY = 'op_v2_lang';
 
@@ -101,10 +102,14 @@
       var bonus = (pack && pack.bonus) || 0;
       if (bonus > 0) {
         el.gift.hidden = false;
-        el.gift.innerHTML = t(
-          '<b>' + base + ' تصميم دعوة</b> + <b>' + bonus + ' تصميم دعوة هدية</b> · لفترة محدودة — تحصل على <b>' + credits + ' تصميم دعوة بدل ' + base + '</b>',
-          '<b>' + base + ' designs</b> + <b>' + bonus + ' bonus</b> · limited time — you get <b>' + credits + ' instead of ' + base + '</b>'
-        );
+        el.gift.innerHTML =
+          '<div class="co-gift-head">' + GIFT_ICON + '<b>' +
+            t('هدية +' + bonus + ' تصميم دعوة', '+' + bonus + ' designs free') + '</b></div>' +
+          '<div class="co-gift-nums"><b class="g-base">' + base + '</b>' +
+            '<span class="g-arrow" aria-hidden="true">→</span>' +
+            '<b class="g-total">' + credits + '</b>' +
+            '<span class="g-unit">' + t('تصميم دعوة', 'invitation designs') + '</span></div>' +
+          '<div class="co-gift-when">' + t('لفترة محدودة', 'Limited time') + '</div>';
       } else {
         el.gift.hidden = true;
         el.gift.innerHTML = '';
