@@ -2216,6 +2216,19 @@ async function openStats(id){
 }
 function setStatsFilter(f){ statsFilter = f; renderStats(); }
 
+// The report is read by the designer's client, so the date is written the way
+// a person reads it, not as the stored ISO value (which reverses in RTL).
+function formatStatsDate(value, l){
+  if (!value) return '';
+  const d = new Date(value);
+  if (isNaN(d)) return String(value).replace('T', ' ');
+  try{
+    const date = d.toLocaleDateString(l === 'ar' ? 'ar-EG' : 'en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const time = d.toLocaleTimeString(l === 'ar' ? 'ar-EG' : 'en-GB', { hour:'numeric', minute:'2-digit' });
+    return `${date} — ${time}`;
+  }catch(e){ return String(value).replace('T', ' '); }
+}
+
 function renderStats(){
   const inv = invitations.find(i => i.id === activeStatsId);
   const backBtn = $('statsBackBtn');
@@ -2230,7 +2243,7 @@ function renderStats(){
   const tplObj = TEMPLATES.find(t => t.id === inv.tplId);
   const tplName = tplObj ? (lang==='ar'?tplObj.nameAr:tplObj.nameEn) : '';
   $('statsTitle').textContent = inv.name2 ? `${inv.name1} & ${inv.name2}` : (inv.name1 || tplName);
-  $('statsMeta').textContent = [tplName, inv.venue, inv.datetime ? inv.datetime.replace('T',' ') : ''].filter(Boolean).join(' · ');
+  $('statsMeta').textContent = [tplName, inv.venue, formatStatsDate(inv.datetime, lang)].filter(Boolean).join(' · ');
 
   const rsvps = Array.isArray(inv.rsvps) ? inv.rsvps : [];
   const yes = rsvps.filter(r => r.status === 'yes');

@@ -397,7 +397,32 @@
           wish: String((wish && wish.value) || '').trim().slice(0, 600)
         };
         if (!entry.name) return;
-        window.OmniSupabase.submitRsvpRemote(invId, entry).catch(function(){});
+        // One reply per guest per invitation. The button is closed while the
+        // write is in flight, and the same name is not written twice from this
+        // browser (the reply list is private, so the check is kept here).
+        if (doc.__omniRsvpSending) return;
+        doc.__omniRsvpSending = true;
+        const btn = form.querySelector('button[type=submit]') || form.querySelector('.pill-btn');
+        if (btn) btn.disabled = true;
+        const done = function(){
+          doc.__omniRsvpSending = false;
+          if (btn) btn.disabled = false;
+        };
+        const sentKey = 'omni_rsvp_' + invId;
+        let sent = [];
+        try { sent = JSON.parse(win.localStorage.getItem(sentKey) || '[]'); } catch (e) { sent = []; }
+        const key = entry.name.toLowerCase();
+        if (Array.isArray(sent) && sent.indexOf(key) > -1) { done(); return; }
+        window.OmniSupabase.submitRsvpRemote(invId, entry).then(function(res){
+          if (res && res.ok){
+            try {
+              sent = Array.isArray(sent) ? sent : [];
+              sent.push(key);
+              win.localStorage.setItem(sentKey, JSON.stringify(sent));
+            } catch (e) {}
+          }
+          setTimeout(done, 1200);
+        }).catch(function(){ done(); });
       } catch (e) {}
     }, true);
   }
@@ -415,8 +440,19 @@
           try {
             const w = t.contentWindow, d = t.contentDocument;
             if (!d || d.querySelector('#rName')) return;
+            // A guest may already be typing: keep what they wrote across the
+            // template's own re-render instead of clearing their reply.
+            const keep = {};
+            ['rName', 'rPhone', 'rStatus', 'rCount', 'rWish'].forEach(function(id){
+              const el = d.getElementById(id);
+              if (el) keep[id] = el.value;
+            });
             ['renderInvitation', 'renderAll', 'buildSections'].forEach(function(fn){
               if (typeof w[fn] === 'function') { try { w[fn](); } catch (e) {} }
+            });
+            Object.keys(keep).forEach(function(id){
+              const el = d.getElementById(id);
+              if (el && keep[id]) el.value = keep[id];
             });
           } catch (e) {}
         }, 1500);
