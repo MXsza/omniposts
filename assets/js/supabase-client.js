@@ -229,13 +229,28 @@
   async function submitRsvpRemote(invitationId, entry){
     const sb = await getClient();
     if (!sb) return { ok: false, reason: 'not_configured' };
-    const { error } = await sb.from('rsvps').insert({
+    // A random token that belongs to this browser, not to the guest's name:
+    // two guests called "محمد" keep their own replies, while a second send
+    // from the same device for the same invitation is ignored by the database.
+    let token = '';
+    try {
+      token = window.localStorage.getItem('omni_client_token') || '';
+      if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)){
+        token = 'ct_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        window.localStorage.setItem('omni_client_token', token);
+      }
+    } catch (e) { token = ''; }
+    const row = {
       invitation_id: invitationId,
       guest_name: entry.name,
       status: entry.status,
       guest_count: Math.max(1, parseInt(entry.count || 1, 10)),
       wish: entry.wish || ''
-    });
+    };
+    if (token) row.client_token = token;
+    const { error } = token
+      ? await sb.from('rsvps').upsert(row, { onConflict: 'invitation_id,client_token', ignoreDuplicates: true })
+      : await sb.from('rsvps').insert(row);
     return error ? { ok: false, error: error.message } : { ok: true };
   }
 
@@ -411,13 +426,12 @@
         const sentKey = 'omni_rsvp_' + invId;
         let sent = [];
         try { sent = JSON.parse(win.localStorage.getItem(sentKey) || '[]'); } catch (e) { sent = []; }
-        const key = entry.name.toLowerCase();
-        if (Array.isArray(sent) && sent.indexOf(key) > -1) { done(); return; }
+        if (Array.isArray(sent) && sent.indexOf(entry.name) > -1) { done(); return; }
         window.OmniSupabase.submitRsvpRemote(invId, entry).then(function(res){
           if (res && res.ok){
             try {
               sent = Array.isArray(sent) ? sent : [];
-              sent.push(key);
+              sent.push(entry.name);
               win.localStorage.setItem(sentKey, JSON.stringify(sent));
             } catch (e) {}
           }
