@@ -338,3 +338,12 @@ html[dir="ltr"] .nx-stats::before{transform-origin:left}
   .nx-gift-total .t-full{display:none}
   .nx-gift-total .t-short{display:inline}
 }
+
+/* The only lines that may differ between plans: the count, the gift and a
+   discount. This is the discount line, set apart from the shared features. */
+.nx-plan-save{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:4px 10px;border-radius:999px;
+  background:rgba(46,125,110,.10);border:1px solid rgba(46,125,110,.30);color:#1F6357;
+  font-family:var(--nx-ar);font-size:12px;font-weight:700;align-self:flex-start}
+.nx-plan--pro .nx-plan-save{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28);color:#F3E6D2}
+.plan-save{display:inline-flex;margin:8px 0 2px;padding:4px 10px;border-radius:999px;background:rgba(46,125,110,.10);
+  border:1px solid rgba(46,125,110,.30);color:#1F6357;font-size:12px;font-weight:700}
