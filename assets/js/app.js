@@ -1564,9 +1564,30 @@ async function confirmDeleteInvitation(){
 async function refreshDashboardInvitations(){
   if (!currentUser) return;
   if (!window.OmniSupabase || typeof window.OmniSupabase.listMyInvitations !== 'function') return;
+
+  // The cards read the database, not a copy: pull the account row (credits,
+  // plan, activation) again every time the dashboard opens, so a change made in
+  // the database shows up without editing anything here.
+  try{
+    const client = await sbClient();
+    const session = client ? (await client.auth.getSession()).data.session : null;
+    if (session && session.user){
+      const row = await loadProfileRow(session.user);
+      if (row){
+        const fresh = profileToUser(row, session.user);
+        currentUser.credits = fresh.credits;
+        currentUser.plan = fresh.plan;
+        currentUser.active = fresh.active;
+        currentUser.is_owner = fresh.is_owner;
+        currentUser.unlimited = fresh.unlimited;
+        renderAuth();
+      }
+    }
+  }catch(e){}
+
   let rows = [];
   try{ rows = await window.OmniSupabase.listMyInvitations(); }catch(e){ rows = []; }
-  if (!Array.isArray(rows) || !rows.length) return;
+  if (!Array.isArray(rows) || !rows.length){ renderDashboard(); return; }
 
   let changed = false;
   rows.forEach(row => {
