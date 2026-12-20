@@ -1205,6 +1205,10 @@ function editInvitation(id){
     return;
   }
   editingInvId = inv.id;
+  // The edit form lives on the dashboard page, but this button sits on the
+  // issued list. Without moving there, the designer stays on the list with the
+  // form they are editing hidden behind it.
+  navigate('dashboard');
   $('dTpl').value = inv.tplId || TEMPLATES[0].id;
   onSelectBuilderTemplate(inv.tplId || TEMPLATES[0].id);
 
