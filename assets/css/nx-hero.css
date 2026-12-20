@@ -346,10 +346,12 @@ html[dir="ltr"] .nx-stats::before{transform-origin:left}
   .nx-gift-card{margin-top:9px;padding:9px 10px 10px;gap:4px;border-radius:12px}
   .nx-gift-head{font-size:11px;gap:5px}
   .nx-gift-head svg{width:13px;height:13px}
-  .nx-gift-nums{gap:5px}
+  .nx-gift-nums{gap:4px}
   .nx-gift-nums .g-base{font-size:14px}
   .nx-gift-nums .g-arrow{font-size:12px}
   .nx-gift-nums .g-total{font-size:22px}
-  .nx-gift-nums .g-unit{font-size:10px}
+  /* The phone cards are ~120px wide: keep "60 → 75" on one line and drop the
+     unit underneath instead of letting the arrow dangle. */
+  .nx-gift-nums .g-unit{flex-basis:100%;font-size:10px;margin-top:2px}
   .nx-gift-when{font-size:9.5px;padding:1px 6px}
 }
