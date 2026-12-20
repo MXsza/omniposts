@@ -2398,8 +2398,8 @@ function renderAdminView(){
     const manEgp = stats ? stats.manual_egp : 0;
     kpisEl.innerHTML = `
       <div class="kpi"><span>${lang==='ar'?'عدد المستخدمين':'Users'}</span><strong>${total}</strong></div>
-      <div class="kpi"><span>${lang==='ar'?'اشتراكات الدفع المصري (تفعيل يدوي)':'Egyptian manual activations'}</span><strong style="color:var(--teal)">${manCount}</strong><span class="small muted">${lang==='ar'?`إجمالي ${money(manEgp)} جنيه`:`${money(manEgp)} EGP total`}</span></div>
-      <div class="kpi"><span>${lang==='ar'?'فلوس Whop':'Whop revenue'}</span><strong style="color:var(--wine,#6E1B33)">$${money(whopUsd)}</strong><span class="small muted">${whopCount ? (lang==='ar'?`${whopCount} دفعة`:`${whopCount} payments`) : (lang==='ar'?'مفيش دفعات مسجّلة':'No payments recorded')}</span></div>
+      <div class="kpi"><span>${lang==='ar'?'اشتراكات الدفع المصري':'Egyptian payment subscriptions'}</span><strong style="color:var(--teal)">${manCount}</strong><span class="small muted">${lang==='ar'?`فلوس الاشتراكات: ${money(manEgp)} جنيه`:`Subscription money: ${money(manEgp)} EGP`}</span></div>
+      <div class="kpi"><span>${lang==='ar'?'اشتراكات Whop':'Whop subscriptions'}</span><strong style="color:var(--wine,#6E1B33)">$${money(whopUsd)}</strong><span class="small muted">${whopCount ? (lang==='ar'?`${whopCount} اشتراك مدفوع`:`${whopCount} paid subscriptions`) : (lang==='ar'?'مفيش اشتراكات مسجّلة':'No subscriptions recorded')}</span></div>
       <div class="kpi"><span>${lang==='ar'?'إجمالي الدعوات الصادرة':'Total Issued Invites'}</span><strong>${issuedTotal}</strong></div>
       <div class="kpi"><span>${lang==='ar'?'عليهم باقة':'On a Plan'}</span><strong>${withPlan.length}</strong></div>
       <div class="kpi"><span>${lang==='ar'?'بدون باقة':'No Plan'}</span><strong style="color:var(--amber)">${withoutPlan}</strong></div>`;
