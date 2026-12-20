@@ -17,8 +17,8 @@
   // Edge Function; these are overwritten by whatever it answers with.
   var PACKS = {
     starter: { credits: 25, usd: 19, ar: 'Starter', en: 'Starter' },
-    pro: { credits: 60, usd: 35, ar: 'Pro', en: 'Pro' },
-    vip: { credits: 100, usd: 55, ar: 'Agency VIP', en: 'Agency VIP' }
+    pro: { credits: 75, usd: 35, ar: 'Pro', en: 'Pro' },
+    vip: { credits: 130, usd: 55, ar: 'Agency VIP', en: 'Agency VIP' }
   };
 
   var ELEMENTS_SRC = 'https://cdn.whop.com/elements/amber/elements.js';

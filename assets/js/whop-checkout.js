@@ -18,8 +18,8 @@
   // authority on what is charged; these copies only draw the price on screen.
   var PACKS = {
     starter: { credits: 25, usd: 19, egp: 990, ar: 'Starter', en: 'Starter', label: 'Starter - 25' },
-    pro: { credits: 60, usd: 35, egp: 1990, ar: 'Pro', en: 'Pro', label: 'Pro - 60' },
-    vip: { credits: 100, usd: 55, egp: 2990, ar: 'Agency VIP', en: 'Agency VIP', label: 'Agency VIP - 100' }
+    pro: { credits: 75, usd: 35, egp: 1990, ar: 'Pro', en: 'Pro', label: 'Pro - 75' },
+    vip: { credits: 130, usd: 55, egp: 2990, ar: 'Agency VIP', en: 'Agency VIP', label: 'Agency VIP - 130' }
   };
   var ORDER = ['starter', 'pro', 'vip'];
 
@@ -142,7 +142,7 @@
       }
     });
 
-    var arabicDigits = { 25: '٢٥', 60: '٦٠', 100: '١٠٠' };
+    var arabicDigits = { 25: '٢٥', 75: '٧٥', 130: '١٣٠' };
 
     document.querySelectorAll('#nx-pricing .nx-plan-per').forEach(function (el, i) {
       var pack = PACKS[ORDER[i]];

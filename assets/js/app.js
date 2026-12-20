@@ -1388,8 +1388,8 @@ async function issueInvitation(e){
 function getPlanLabel(u){
   if (u.unlimited) return lang==='ar'?'إدارة ∞':'Admin ∞';
   if (u.plan === 'starter') return 'Starter (25)';
-  if (u.plan === 'pro') return 'Pro (60)';
-  if (u.plan === 'vip') return 'Agency VIP (100)';
+  if (u.plan === 'pro') return 'Pro (75)';
+  if (u.plan === 'vip') return 'Agency VIP (130)';
   if (u.plan === 'custom') return lang==='ar'?'باقة مخصصة':'Custom Pack';
   return lang==='ar'?'بدون باقة':'No Plan';
 }
@@ -2410,8 +2410,8 @@ function renderAdminView(){
     const pl = (stats && stats.plans) || {};
     pbEl.innerHTML = `
       <div class="plan-stat-chip"><span>Starter (25)</span><strong>${pl.starter != null ? pl.starter : starterCount}</strong></div>
-      <div class="plan-stat-chip"><span>Pro (60)</span><strong>${pl.pro != null ? pl.pro : proCount}</strong></div>
-      <div class="plan-stat-chip"><span>Agency VIP (100)</span><strong>${pl.vip != null ? pl.vip : vipCount}</strong></div>
+      <div class="plan-stat-chip"><span>Pro (75)</span><strong>${pl.pro != null ? pl.pro : proCount}</strong></div>
+      <div class="plan-stat-chip"><span>Agency VIP (130)</span><strong>${pl.vip != null ? pl.vip : vipCount}</strong></div>
       <div class="plan-stat-chip"><span>${lang==='ar'?'باقة مخصصة':'Custom'}</span><strong>${pl.custom != null ? pl.custom : customCount}</strong></div>
       <div class="plan-stat-chip"><span>${lang==='ar'?'بدون باقة':'No Plan'}</span><strong>${pl.none != null ? pl.none : withoutPlan}</strong></div>
       <div class="plan-stat-chip"><span>${lang==='ar'?'كروت متبقية عند الجميع':'Credits Left (All)'}</span><strong>${stats ? stats.credits_left : totalCredits}</strong></div>`;
@@ -2471,8 +2471,8 @@ function renderAdminView(){
           <div class="sub-line sub-line-plans">
             <span class="sub-lbl">${lang==='ar'?'تفعيل باقة':'Activate plan'}</span>
             <button class="plan-btn starter" type="button" onclick="adminActivatePlan('${u.id}','starter',25)">Starter <b>+25</b></button>
-            <button class="plan-btn pro" type="button" onclick="adminActivatePlan('${u.id}','pro',60)">Pro <b>+60</b></button>
-            <button class="plan-btn vip" type="button" onclick="adminActivatePlan('${u.id}','vip',100)">Agency VIP <b>+100</b></button>
+            <button class="plan-btn pro" type="button" onclick="adminActivatePlan('${u.id}','pro',75)">Pro <b>+75</b></button>
+            <button class="plan-btn vip" type="button" onclick="adminActivatePlan('${u.id}','vip',130)">Agency VIP <b>+130</b></button>
             <button class="plan-btn none" type="button" onclick="adminClearPlan('${u.id}')">${lang==='ar'?'إزالة الباقة':'Remove plan'}</button>
           </div>
         </article>`;

@@ -45,10 +45,12 @@
 // Packs — the single source of truth for price and credits.
 // USD prices confirmed with Mohamed (Dec 19 2026): 19 / 35 / 55.
 // ---------------------------------------------------------------------------
+// Pro and Agency VIP carry a limited-time bonus: Pro pays 60 + 15 = 75,
+// Agency VIP 100 + 30 = 130. Prices did not change.
 const PACKS = [
   { id: 'starter', name: 'Starter', credits: 25, usd: 19 },
-  { id: 'pro', name: 'Pro', credits: 60, usd: 35 },
-  { id: 'vip', name: 'Agency VIP', credits: 100, usd: 55 }
+  { id: 'pro', name: 'Pro', credits: 75, usd: 35 },
+  { id: 'vip', name: 'Agency VIP', credits: 130, usd: 55 }
 ];
 
 const WHOP_API = 'https://api.whop.com/api/v1';
