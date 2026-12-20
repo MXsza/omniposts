@@ -154,6 +154,8 @@
 .nx-plan-price .nx-money{display:inline-flex;align-items:baseline;gap:5px}
 .nx-plan-price .nx-sep{opacity:.5}
 .nx-plan-per{font-family:var(--nx-ar);font-size:13.5px;color:var(--nx-muted);margin-top:6px;font-feature-settings:"tnum"}
+.nx-plan-per b{font-family:var(--nx-lat);font-size:18px;font-weight:800;color:var(--nx-ink);letter-spacing:-.01em;margin-inline-end:3px}
+.nx-plan--pro .nx-plan-per b{color:#fff}
 .nx-plan ul{list-style:none;margin:var(--nx-s5) 0 var(--nx-s7);padding:var(--nx-s5) 0 0;border-top:1px solid var(--nx-line);
   display:flex;flex-direction:column;gap:var(--nx-s3);font-family:var(--nx-ar);font-size:15px;line-height:1.7;color:var(--nx-body)}
 .nx-plan li{display:flex;align-items:flex-start;gap:9px}
@@ -271,6 +273,7 @@
   .nx-plan-price b{font-size:22px;letter-spacing:-.02em}
   .nx-plan-price span{font-size:10px;margin-top:2px}
   .nx-plan-per{font-size:11px;margin-top:5px;line-height:1.45}
+  .nx-plan-per b{font-size:14px}
   .nx-per-rate{display:none}
   .nx-plan ul{margin:10px 0;padding-top:10px;gap:6px;font-size:11px;line-height:1.45}
   .nx-plan li{gap:5px}

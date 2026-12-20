@@ -91,7 +91,7 @@
     }
     if (el.summary) {
       el.summary.innerHTML =
-        '<span><b>' + (credits || '—') + '</b> ' + t('دعوة', 'invitations') + '</span>' +
+        '<span><b>' + (credits || '—') + '</b> ' + t('تصميم دعوة', 'invitation designs') + '</span>' +
         '<span><b>$' + (usd || '—') + '</b> ' + t('دفعة واحدة', 'one-time') + '</span>';
     }
     if (el.gift) {
@@ -102,8 +102,8 @@
       if (bonus > 0) {
         el.gift.hidden = false;
         el.gift.innerHTML = t(
-          '<b>' + base + ' دعوة</b> + <b>' + bonus + ' دعوة هدية</b> · لفترة محدودة — تحصل على <b>' + credits + ' دعوة بدل ' + base + '</b>',
-          '<b>' + base + ' invites</b> + <b>' + bonus + ' bonus</b> · limited time — you get <b>' + credits + ' instead of ' + base + '</b>'
+          '<b>' + base + ' تصميم دعوة</b> + <b>' + bonus + ' تصميم دعوة هدية</b> · لفترة محدودة — تحصل على <b>' + credits + ' تصميم دعوة بدل ' + base + '</b>',
+          '<b>' + base + ' designs</b> + <b>' + bonus + ' bonus</b> · limited time — you get <b>' + credits + ' instead of ' + base + '</b>'
         );
       } else {
         el.gift.hidden = true;
@@ -178,7 +178,7 @@
     if (el.sucPack) {
       el.sucPack.hidden = confirming;
       el.sucPack.textContent = name
-        ? t('باقة ' + name + ' — ' + credits + ' دعوة', name + ' — ' + credits + ' invitations')
+        ? t('باقة ' + name + ' — ' + credits + ' تصميم دعوة', name + ' — ' + credits + ' invitation designs')
         : t('تم استلام دفعتك', 'Your payment went through');
     }
     if (el.sucStats) {
@@ -186,10 +186,10 @@
       // activation is still in flight, say what is being added instead.
       el.sucStats.innerHTML = confirming ? ''
         : (phase === 'confirmed' && typeof s.balance === 'number')
-          ? '<span>' + t('رصيدك الجديد', 'New balance') + ' <b>' + s.balance + '</b> ' + t('دعوة', 'invitations') + '</span>'
+          ? '<span>' + t('رصيدك الجديد', 'New balance') + ' <b>' + s.balance + '</b> ' + t('تصميم دعوة', 'invitation designs') + '</span>'
           : t(
-              '<span>هيتضاف <b>+' + credits + '</b> دعوة</span>',
-              '<span>Adding <b>' + credits + '</b> invitations to your account</span>'
+              '<span>هيتضاف <b>+' + credits + '</b> تصميم دعوة</span>',
+              '<span>Adding <b>' + credits + '</b> invitation designs to your account</span>'
             );
     }
     if (el.sucNote) {

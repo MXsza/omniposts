@@ -137,16 +137,16 @@
       }
     });
 
-    var arabicDigits = { 25: '٢٥', 60: '٦٠', 75: '٧٥', 100: '١٠٠', 130: '١٣٠' };
-
     // The headline count is the pack's own count; the bonus and the total live
     // in the gift line under it, so this line never repeats the gift number.
+    // Digits stay Western in both languages: the Arabic-Indic forms were hard
+    // to read at this size.
     document.querySelectorAll('#nx-pricing .nx-plan-per').forEach(function (el, i) {
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
       var base = pack.base || pack.credits;
-      var count = ar ? (arabicDigits[base] || String(base)) : String(base);
-      el.innerHTML = count + ' <span data-ar="دعوة" data-en="invites">' + (ar ? 'دعوة' : 'invites') + '</span>';
+      el.innerHTML = '<b>' + base + '</b> <span data-ar="تصميم دعوة" data-en="invitation designs">' +
+        (ar ? 'تصميم دعوة' : 'invitation designs') + '</span>';
     });
 
     document.querySelectorAll('#page-pricing .price-num').forEach(function (el, i) {
@@ -172,7 +172,7 @@
       var pack = PACKS[ORDER[i]];
       if (!pack) return;
       var base = pack.base || pack.credits;
-      var text = ar ? base + ' دعوة' : base + ' invites';
+      var text = ar ? base + ' تصميم دعوة' : base + ' invitation designs';
       el.setAttribute('data-ar', ar ? text : el.getAttribute('data-ar') || text);
       el.setAttribute('data-en', ar ? el.getAttribute('data-en') || text : text);
       el.textContent = text;
